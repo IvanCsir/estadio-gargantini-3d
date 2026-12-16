@@ -503,16 +503,30 @@ function textMask(cols, rows, text, px, sx = 1) {
     g.setTransform(sx, 0, 0, 1, 0, 0); g.fillText(text, cols / 2 / sx, rows / 2 + 1);
   });
 }
-// Escudo pintado: óvalo blanco con las iniciales entrelazadas (versión simplificada)
-function emblemMask(cols, rows, rx, ry) {
-  return maskFrom(cols, rows, g => {
-    g.setTransform(rx / ry, 0, 0, 1, cols / 2, rows / 2);
-    g.lineWidth = 1.05; g.beginPath(); g.arc(0, 0, ry - .6, 0, Math.PI * 2); g.stroke();
-    g.lineWidth = .8; g.beginPath(); g.arc(0, 0, ry - 2.1, 0, Math.PI * 2); g.stroke();
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `italic 900 ${ry * 1.25}px Arial Black, Arial, sans-serif`;
-    g.fillText('IR', 0, .6);
-  });
+// Escudo como está pintado en la Popular Sur (blanco sobre transparente; el azul lo pone la tribuna):
+// sin leyenda, un aro blanco grueso y, adentro, el monograma CSIR en trazo lleno y ancho: la C grande
+// abierta a la derecha y, entrelazadas, la S, la I y la R. Visto desde la cancha.
+function crestCanvas() {
+  const N = 1024, R = 488, D = Math.PI / 180, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'), s = x => x * R;
+  g.translate(N / 2, N / 2); g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = 'round';
+  g.lineWidth = s(.13); g.beginPath(); g.arc(0, 0, s(.9), 0, Math.PI * 2); g.stroke();          // aro
+  // Cada pieza primero borra un margen alrededor (así se ven entrelazadas) y después se pinta
+  const piece = (path, w, cap = 'butt', gap = .07) => {
+    const pass = (op, lw) => { g.globalCompositeOperation = op; g.lineWidth = lw; g.lineCap = cap; g.beginPath(); path(); g.stroke(); };
+    if (gap) pass('destination-out', w + s(gap));
+    pass('source-over', w);
+    g.globalCompositeOperation = 'source-over';
+  };
+  const k = 1.17, p = (x, y) => [s(x * k), s(y * k)];                                               // el monograma, más grande
+  piece(() => g.arc(0, 0, s(.68), 48 * D, 305 * D), s(.145));                                           // C
+  piece(() => { g.ellipse(...p(-.07, -.235), s(.25 * k), s(.2 * k), 0, -12 * D, 90 * D, true);           // S
+                g.ellipse(...p(-.02, .165), s(.29 * k), s(.2 * k), 0, -90 * D, 168 * D); }, s(.12));
+  piece(() => { g.moveTo(...p(-.15, -.25)); g.lineTo(...p(-.15, .22)); }, s(.1), 'square');             // I
+  piece(() => { g.moveTo(...p(-.02, .22)); g.lineTo(...p(-.02, -.25)); g.lineTo(...p(.08, -.25));        // R
+                g.arc(...p(.08, -.135), s(.115 * k), -90 * D, 90 * D); g.lineTo(...p(-.02, -.02)); }, s(.1), 'square');
+  piece(() => { g.moveTo(...p(.06, -.02)); g.lineTo(...p(.21, .22)); }, s(.1), 'butt', .035);              // pata de la R
+  return c;
 }
 function signTex(text, w = 1024, h = 96, bg = '#0d2350', fg = '#ffffff', font = 64) {
   return canvasTex(w, h, (g) => {
@@ -522,7 +536,7 @@ function signTex(text, w = 1024, h = 96, bg = '#0d2350', fg = '#ffffff', font = 
   });
 }
 const fenceTex = canvasTex(64, 64, (g, w, h) => {
-  g.clearRect(0, 0, w, h); g.strokeStyle = '#d6dbe0'; g.lineWidth = 2;
+  g.clearRect(0, 0, w, h); g.strokeStyle = '#d6dbe0'; g.lineWidth = 3;
   g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h); g.moveTo(w, 0); g.lineTo(0, h); g.stroke();
 }, [1, 1]);
 M.navyConcrete = std(0x3a4a72, { roughness: .85 });
@@ -534,7 +548,9 @@ M.benchArm = std(0x2552b8, { roughness: .45, metalness: .3 });
 M.vipSeat = std(0xffffff, { roughness: .42 });
 M.chrome = std(0xe3e7ec, { metalness: .9, roughness: .22 });
 M.blindex = new THREE.MeshPhysicalMaterial({ color: 0xd6eef2, metalness: 0, roughness: .04, transparent: true, opacity: .2, side: THREE.DoubleSide, depthWrite: false });
-M.blindexEdge = std(0x8cc7b6, { transparent: true, opacity: .6, roughness: .15 });
+M.palcoGlass = std(0x46688c, { metalness: .55, roughness: .08 });
+M.palcoFrame = std(0x2c3138, { metalness: .5, roughness: .35 });
+M.blindexEdge =std(0x8cc7b6, { transparent: true, opacity: .6, roughness: .15 });
 // Butaca VIP: asiento y respaldo de plástico con laterales y apoyabrazos
 const vipSeatGeo = (() => {
   const shell = [
@@ -727,18 +743,28 @@ function buildStand(cfg) {
     im.receiveShadow = true; im.castShadow = false; im.userData.stand = cfg;
     grp.add(im); pickables.push(im);
   } else if (cfg.emblem) {
-    // Tribuna pintada de azul con el escudo en blanco (pintura sobre contrahuellas y pisadas)
-    const n = Math.floor(L), mask = emblemMask(n, rows, cfg.emblem.rx, cfg.emblem.ry);
-    const cells = [];
-    for (let r = 0; r < rows; r++) for (let c = 0; c < n; c++) if (mask(c, r)) cells.push([c - n / 2 + .5, r]);
-    const rise = new THREE.InstancedMesh(new THREE.BoxGeometry(1, riser * .98, .03), M.white, cells.length);
-    const step = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .02, tread), M.white, cells.length);
-    cells.forEach(([u, r], i) => {
-      tmp.position.set(u, base + r * riser + riser / 2, v0 + r * tread - .016); tmp.updateMatrix(); rise.setMatrixAt(i, tmp.matrix);
-      tmp.position.set(u, base + (r + 1) * riser + .011, v0 + r * tread + tread / 2); tmp.updateMatrix(); step.setMatrixAt(i, tmp.matrix);
-    });
-    rise.receiveShadow = step.receiveShadow = true;
-    grp.add(rise, step);
+    // Tribuna pintada de azul con el escudo en blanco: el escudo se dibuja en alta resolución y se pega como
+    // pintura sobre cada contrahuella y cada pisada. En el escudo, "t" cuenta filas: la contrahuella de la fila r
+    // ocupa de r a r + .72 y la pisada el resto, así visto desde la cancha el dibujo queda continuo.
+    const e = cfg.emblem, cy = e.cy ?? rows / 2;
+    const tex = new THREE.CanvasTexture(crestCanvas()); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const pos = [], uv = [], idx = [];
+    const quad = vs => {
+      const k = pos.length / 3;
+      for (const [u, y, z, t] of vs) { pos.push(u, y, z); uv.push(.5 - u / (2 * e.rx), (t - cy) / (2 * e.ry) + .5); }
+      idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    };
+    const rx = e.rx;
+    for (let r = Math.max(0, Math.floor(cy - e.ry)); r <= Math.min(rows - 1, Math.ceil(cy + e.ry)); r++) {
+      const y0 = base + r * riser, y1 = y0 + riser, z = v0 + r * tread;
+      quad([[rx, y0, z - .02, r], [-rx, y0, z - .02, r], [-rx, y1, z - .02, r + .72], [rx, y1, z - .02, r + .72]]);
+      quad([[rx, y1 + .012, z, r + .72], [-rx, y1 + .012, z, r + .72], [-rx, y1 + .012, z + tread, r + 1], [rx, y1 + .012, z + tread, r + 1]]);
+    }
+    const eg = new THREE.BufferGeometry();
+    eg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); eg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    eg.setIndex(idx); eg.computeVertexNormals();
+    const em = new THREE.Mesh(eg, new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, roughness: .85, side: THREE.DoubleSide }));
+    em.receiveShadow = true; grp.add(em);
   } else {
     // Escalones con franjas pintadas
     const n = Math.floor(L);
@@ -764,16 +790,30 @@ function buildStand(cfg) {
       railGeo.push(new THREE.BoxGeometry(L - 2, .06, .06).translate(0, h, v));
       for (let u = -L / 2 + 1; u <= L / 2 - 1; u += 3) railGeo.push(new THREE.BoxGeometry(.06, 1.05, .06).translate(u, h - .52, v));
     }
-    if (railGeo.length) { const rails = new THREE.Mesh(mergeGeometries(railGeo), cfg.railMat || M.metal); rails.castShadow = true; grp.add(rails); }
+    if (cfg.barriers) {
+      // Paravalanchas cortos y escalonados (tramos de caño con dos patas), como en la Popular Sur
+      railGeo.length = 0;
+      const { every, seg, gap, mat } = cfg.barriers, H = 1.0;
+      for (let r = every - 1, k = 0; r < rows - 2; r += every, k++) {
+        const h = cfg.stepH(r), v = v0 + (r + 1) * tread - .1, off = k % 2 ? (seg + gap) / 2 : 0;
+        for (let u = -L / 2 + 1.5 + off; u + seg <= L / 2 - 1.5; u += seg + gap) {
+          railGeo.push(new THREE.BoxGeometry(seg, .07, .07).translate(u + seg / 2, h + H, v));
+          railGeo.push(new THREE.BoxGeometry(seg, .05, .05).translate(u + seg / 2, h + H * .55, v));
+          for (const p of [u + .1, u + seg - .1]) railGeo.push(new THREE.BoxGeometry(.07, H, .07).translate(p, h + H / 2, v));
+        }
+      }
+      const rails = new THREE.Mesh(mergeGeometries(railGeo), mat); rails.castShadow = true; grp.add(rails);
+    } else if (railGeo.length && !cfg.noBarriers) { const rails = new THREE.Mesh(mergeGeometries(railGeo), cfg.railMat || M.metal); rails.castShadow = true; grp.add(rails); }
     // Alambrado sobre el muro del foso
     const fh = cfg.fenceH ?? 2.6, wt = base + (cfg.wall ?? 1);
-    const ft = fenceTex.clone(); ft.repeat.set(L / .9, fh / .9); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.needsUpdate = true;
+    const fc = cfg.fenceCell ?? .9;   // lado del rombo
+    const ft = fenceTex.clone(); ft.repeat.set(L / fc, fh / fc); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.needsUpdate = true;
     const fence = new THREE.Mesh(new THREE.PlaneGeometry(L, fh), new THREE.MeshStandardMaterial({ map: ft, transparent: true, alphaTest: .35, side: THREE.DoubleSide, metalness: .4, roughness: .5 }));
     fence.position.set(0, wt + fh / 2, .17); grp.add(fence);
     const posts = [];
     for (let u = -L / 2; u <= L / 2 + .01; u += 3) posts.push(new THREE.BoxGeometry(.09, fh + .2, .09).translate(u, wt + fh / 2 + .1, .17));
     posts.push(new THREE.BoxGeometry(L, .08, .08).translate(0, wt + fh + .1, .17));
-    grp.add(new THREE.Mesh(mergeGeometries(posts), M.metal));
+    grp.add(new THREE.Mesh(mergeGeometries(posts), cfg.fencePostMat || M.metal));
   }
   // Escaleras de circulación: medio escalón por fila y barandas verdes
   if (aisles.length) {
@@ -825,7 +865,7 @@ function buildStand(cfg) {
         for (const [v, h] of pv) { const y = lerp(a.y, b.y, (v - a.z) / (b.z - a.z)); rails.push(new THREE.BoxGeometry(.04, y - h, .04).translate(au + s, (y + h) / 2, v)); }
       }
     });
-    grp.add(new THREE.Mesh(mergeGeometries(steps), M.aisle));
+    grp.add(new THREE.Mesh(mergeGeometries(steps), cfg.aisleMat || M.aisle));
     if (rails.length) { const rm = new THREE.Mesh(mergeGeometries(rails), M.mint); rm.castShadow = true; grp.add(rm); }
   }
   if (lift) {
@@ -985,12 +1025,34 @@ const OESTE = buildStand({
       colGeo.push(beam(V(u, rhF - .8, rv0 + .6), V(u, rhF - .1, rv0 + 2.6), .06));
     }
     g.add(new THREE.Mesh(mergeGeometries(colGeo), std(0x3d2a1f, { metalness: .4, roughness: .5 })));
-    // Edificio blanco vidriado (cabinas) hacia el sur
+    // Edificio blanco de palcos hacia el sur: dos niveles vidriados de frente y en los costados
     const wb = st.stepH(16), wv0 = st.v0 + 17 * st.tread, wh = st.top + 5.2 - wb, wd = st.vEnd + 1.2 - wv0;
-    const cu = st.cabin;
-    box(16, wh, wd, M.white, cu, wb + wh / 2, wv0 + wd / 2, g);
-    box(15.4, 2.6, .1, M.glass, cu, st.top + 2.6, wv0 - .04, g, false);
-    box(15.4, .7, .1, M.navy, cu, st.top + .6, wv0 - .04, g, false);
+    const cu = st.cabin, cw = 16;
+    box(cw, wh, wd, M.white, cu, wb + wh / 2, wv0 + wd / 2, g);
+    box(cw - .6, .8, .12, M.navy, cu, st.top + .55, wv0 - .05, g, false);          // losa entre los dos niveles
+    {
+      const pg = [], pf = [], fv = wv0 - .04;
+      const levels = [[wb + .2, st.top + .1], [st.top + 1.05, st.top + 4.65]];
+      // frente: paños de ~1,9 m con parantes y travesaños
+      const n = 8, a = cu - (cw - .8) / 2, b = cu + (cw - .8) / 2, pw = (b - a) / n;
+      for (const [y0, y1] of levels) {
+        pg.push(new THREE.BoxGeometry(b - a, y1 - y0, .02).translate((a + b) / 2, (y0 + y1) / 2, fv));
+        for (let i = 0; i <= n; i++) pf.push(new THREE.BoxGeometry(.08, y1 - y0, .08).translate(a + i * pw, (y0 + y1) / 2, fv - .03));
+        for (const y of [y0, y1, y0 + .95]) pf.push(new THREE.BoxGeometry(b - a + .08, .07, .07).translate((a + b) / 2, y, fv - .03));
+      }
+      // costados norte y sur: ventanales en ambos niveles
+      const c0 = wv0 + .5, c1 = wv0 + wd - .6, m = 3, cwp = (c1 - c0) / m;
+      for (const s of [-1, 1]) {
+        const x = cu + s * (cw / 2 + .02);
+        for (const [y0, y1] of levels) {
+          pg.push(new THREE.BoxGeometry(.02, y1 - y0, c1 - c0).translate(x, (y0 + y1) / 2, (c0 + c1) / 2));
+          for (let i = 0; i <= m; i++) pf.push(new THREE.BoxGeometry(.08, y1 - y0, .08).translate(x + s * .03, (y0 + y1) / 2, c0 + i * cwp));
+          for (const y of [y0, y1]) pf.push(new THREE.BoxGeometry(.07, .07, c1 - c0 + .08).translate(x + s * .03, y, (c0 + c1) / 2));
+        }
+      }
+      g.add(new THREE.Mesh(mergeGeometries(pg), M.palcoGlass));
+      g.add(new THREE.Mesh(mergeGeometries(pf), M.palcoFrame));
+    }
     box(17.4, .3, wd + 1.6, M.dark, cu, wb + wh + .15, wv0 + wd / 2 - .5, g);
     // Cartel de la platea sobre el muro, del lado norte
     const ban = new THREE.Mesh(new THREE.PlaneGeometry(17, .6), new THREE.MeshStandardMaterial({ map: signTex('PLATEA OESTE', 1536, 64, '#1f2b4b', '#fff', 44), roughness: .6 }));
@@ -1013,15 +1075,28 @@ const ESTE = buildStand({
 });
 const SUR = buildStand({
   id: 'sur', name: 'Popular Sur «Don Salvador Iúdica»', sub: 'Cabecera sur · la más grande', short: 'IÚDICA', banner: null,
-  // OSM: x -36 … 44 (80 m, corrida 4 m al este) y 18 m de profundidad: la más grande, con 23 escalones
-  kind: 'popular', origin: V(4, 0, 54.6), dir: V(0, 0, 1), L: 80.5, rows: 23, tread: .7, riser: .4, base: .9, wall: 1.1,
-  // Gradas grises claras con el escudo grande pintado en blanco (como se ve desde el dron)
-  bodyMat: std(0x9097a3, { roughness: .9 }), emblem: { rx: 8.5, ry: 10 }, fenceH: 2.4, railMat: M.navyConcrete, def: [10, .5],
+  // OSM: x -36 … 44 (80 m, corrida 4 m al este) y 18 m de profundidad: la más grande, con 29 escalones
+  kind: 'popular', origin: V(4, 0, 54.6), dir: V(0, 0, 1), L: 80.5, rows: 29, tread: .6, riser: .4, base: .9, wall: 1.1,
+  // Gradas pintadas de azul oscuro con el escudo grande en blanco (aro doble con el monograma CSIR),
+  // alambrado con postes azules adelante, paravalanchas cortos escalonados y paredón arriba, como en las fotos
+  bodyMat: std(0x223265, { roughness: .88 }), emblem: { rx: 6.6, ry: 14.3, text: 'CSIR', cy: 14.5 }, fenceH: 4.4, fenceCell: .4,
+  fencePostMat: std(0x2f4f9a, { roughness: .5, metalness: .3 }),
+  barriers: { every: 4, seg: 4, gap: 3.5, mat: std(0x7486b3, { roughness: .5, metalness: .35 }) },
+  mapCol: ['#2a3e78', '#31478a'], def: [10, .5],
   aisles: [-28, 28], railRows: 0,
+  aisleMat: std(0x223265, { roughness: .88 }),   // las escaleras también van pintadas de azul
   extra(st, g) {
+    // Paredón al fondo, arriba de la última grada, con columnas de luz encima
+    box(st.L, 1.4, .3, st.bodyMat, 0, st.top + .7, st.vEnd + .15, g);
+    const lp = [];
+    for (const u of [-30, -10, 10, 30]) {
+      lp.push(new THREE.CylinderGeometry(.06, .08, 4, 8).translate(u, st.top + 1.4 + 2, st.vEnd + .15));
+      lp.push(new THREE.BoxGeometry(1.6, .06, .06).translate(u, st.top + 5.3, st.vEnd + .15));
+    }
+    g.add(new THREE.Mesh(mergeGeometries(lp), M.metal));
     // Cartelito sobre el borde superior
     const s = new THREE.Mesh(new THREE.PlaneGeometry(4.6, .9), new THREE.MeshStandardMaterial({ map: signTex('DON SALVADOR IÚDICA', 512, 100, '#1f2b4b', '#fff', 50) }));
-    s.rotation.y = Math.PI; s.position.set(-24, st.top + .7, st.vEnd + .3); g.add(s);
+    s.rotation.y = Math.PI; s.position.set(-24, st.top + .7, st.vEnd + .33); g.add(s);
   },
 });
 const NORTE = buildStand({
@@ -1622,7 +1697,7 @@ function drawMini() {
   for (let r = 0; r < st.rows; r++) {
     const y = MY1 - (r + 1) * rh;
     mg.fillStyle = r % 2 ? '#2d5bb4' : '#3466c2';
-    if (st.kind === 'popular') mg.fillStyle = r % 2 ? '#56627c' : '#616e8a';
+    if (st.kind === 'popular') mg.fillStyle = st.mapCol ? st.mapCol[r % 2] : r % 2 ? '#56627c' : '#616e8a';
     mg.fillRect(MX0, y + 1, MX1 - MX0, rh - 2);
   }
   if (st.vip) {
@@ -1645,7 +1720,7 @@ function drawMini() {
     const [p0, p1] = st.palco;
     mg.fillStyle = 'rgba(160,110,80,.28)'; mg.fillRect(ux(p0 - 1), MY0, ux(p1 + 1) - ux(p0 - 1), MY1 - rr * rh - MY0);
     mg.fillStyle = '#c9d6ef'; mg.font = '600 15px Inter'; mg.textAlign = 'center';
-    mg.fillText('Palcos', ux((p0 + p1) / 2), MY0 + 16); mg.fillText('Cabinas', ux(st.cabin), MY0 + 16);
+    mg.fillText('Palcos', ux((p0 + p1) / 2), MY0 + 16); mg.fillText('Palcos', ux(st.cabin), MY0 + 16);
     mg.fillText('VIP', ux(0), MY1 - (st.vip.r1 - 1) * rh);
   }
   mg.fillStyle = '#3f8a3a'; mg.fillRect(MX0, MY1 + 8, MX1 - MX0, 30);
