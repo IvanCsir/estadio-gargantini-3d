@@ -47,15 +47,13 @@ h1 span{color:var(--blue)}
 .camctl button{width:36px;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(11,29,66,.88);color:#fff;display:grid;place-items:center}
 .camctl button:hover{background:var(--blue)}
 .camctl button[aria-pressed="true"]{background:#fff;color:var(--navy)}
-/* Cruceta táctil para moverse sin teclado (solo en pantallas táctiles o chicas) */
-.dpad{position:absolute;left:12px;bottom:70px;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:5px;user-select:none;-webkit-user-select:none;touch-action:none;z-index:2}
-.dpad button{width:48px;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(11,29,66,.78);color:#fff;display:grid;place-items:center;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-.dpad button.on,.dpad button:active{background:var(--blue)}
-.dpad button[aria-pressed="true"]{background:#fff;color:var(--navy)}
-.dpad .up{grid-area:1/2}.dpad .lf{grid-area:2/1}.dpad .dn{grid-area:3/2}.dpad .rt{grid-area:2/3}
-.dpad .run{grid-area:2/2;font-family:'Barlow Condensed';font-weight:800;font-size:13px;letter-spacing:1px}
-@media (pointer:coarse),(max-width:900px){.dpad{display:grid}}
-.hint{position:absolute;left:12px;bottom:12px;right:60px;pointer-events:none}
+/* Joystick táctil para moverse sin teclado (solo en pantallas táctiles o chicas): chico y translúcido */
+.stick{position:absolute;left:10px;bottom:62px;width:84px;height:84px;border-radius:50%;display:none;background:rgba(11,29,66,.38);border:1.5px solid rgba(255,255,255,.35);touch-action:none;user-select:none;-webkit-user-select:none;z-index:2;-webkit-tap-highlight-color:transparent}
+.stick i{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 1px 6px rgba(0,0,0,.35);pointer-events:none;transition:background .15s}
+.stick.run i{background:#8fb3f2}
+@media (pointer:coarse),(max-width:900px){.stick{display:block}}
+.hint{position:absolute;left:12px;bottom:12px;right:60px;pointer-events:none;transition:opacity .4s}
+.hint.gone{opacity:0}
 .hint span{display:inline-flex;gap:7px;align-items:center;background:rgba(11,29,66,.88);color:#fff;border-radius:8px;padding:7px 11px;font-size:12.5px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-family:'Barlow Condensed';font-size:22px;letter-spacing:2px;text-transform:uppercase;background:#0b1d42;transition:opacity .6s}
 .loading.off{opacity:0;pointer-events:none}
@@ -140,13 +138,7 @@ input[type=range]{accent-color:var(--blue);width:100%}
         <button id="bOut" title="Alejar" aria-label="Alejar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/></svg></button>
         <button id="bReset" title="Centrar vista" aria-label="Centrar vista"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
       </div>
-      <div class="dpad" id="dpad" aria-label="Moverse">
-        <button class="up" data-k="KeyW" aria-label="Avanzar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
-        <button class="lf" data-k="KeyA" aria-label="Moverse a la izquierda"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <button class="run" id="bRun" aria-label="Correr" aria-pressed="false">CORRER</button>
-        <button class="rt" data-k="KeyD" aria-label="Moverse a la derecha"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
-        <button class="dn" data-k="KeyS" aria-label="Retroceder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-      </div>
+      <div class="stick" id="stick" aria-label="Moverse: arrastrá en la dirección; al llegar al borde corrés"><i></i></div>
       <div class="hint"><span id="hint" role="status">Tocá la cancha o una grada · Arrastrá para girar</span></div>
       <div class="loading" id="loading">Armando La Catedral…</div>
     </div>
@@ -1691,18 +1683,28 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
-// Cruceta táctil: mantener apretada una flecha = tener la tecla apretada
-$('dpad').querySelectorAll('button[data-k]').forEach(b => {
-  const k = b.dataset.k, up = () => { keys[k] = false; b.classList.remove('on'); };
-  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); keys[k] = true; b.classList.add('on'); });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, up);
-  b.addEventListener('contextmenu', e => e.preventDefault());
-});
-$('bRun').addEventListener('click', e => {
-  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
-  e.currentTarget.setAttribute('aria-pressed', on); keys.ShiftLeft = on;
-});
-
+// En el celular el texto de ayuda de abajo ocupa lugar: se va apenas la persona toca la vista
+if (matchMedia('(pointer:coarse),(max-width:900px)').matches) {
+  const hideHint = () => { $('hint').parentElement.classList.add('gone'); canvas.removeEventListener('pointerdown', hideHint); $('stick').removeEventListener('pointerdown', hideHint); };
+  canvas.addEventListener('pointerdown', hideHint); $('stick').addEventListener('pointerdown', hideHint);
+}
+// Joystick táctil: arrastrar desde el centro mueve en esa dirección; llegando al borde se corre
+{
+  const st = $('stick'), knob = st.firstElementChild, R = 34;
+  let pid = null;
+  const set = (dx, dy) => {
+    const m = Math.hypot(dx, dy), k = m > R ? R / m : 1; dx *= k; dy *= k;
+    knob.style.transform = `translate(${dx}px,${dy}px)`;
+    const T = .3 * R;
+    keys.KeyW = dy < -T; keys.KeyS = dy > T; keys.KeyA = dx < -T; keys.KeyD = dx > T;
+    const run = Math.min(m, R) > R * .92; keys.ShiftLeft = run; st.classList.toggle('run', run);
+  };
+  const move = e => { const r = st.getBoundingClientRect(); set(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); };
+  st.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; st.setPointerCapture(pid); move(e); });
+  st.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) st.addEventListener(ev, e => { if (e.pointerId === pid) { pid = null; set(0, 0); } });
+  st.addEventListener('contextmenu', e => e.preventDefault());
+}
 // ---------- Movimiento en primera persona ----------
 function walk(dt) {
   const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
