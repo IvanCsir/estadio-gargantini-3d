@@ -339,7 +339,9 @@ const facade = canvasTex(256, 128, (g, w, h) => {
 const facadeMat = new THREE.MeshStandardMaterial({ map: facade, roughness: .9 });
 [[160, -20, 30, 12, 46], [165, 45, 44, 15, 26], [205, 5, 20, 9, 60], [150, 90, 28, 11, 22]].forEach(([x, z, w, h, d]) => box(w, h, d, facadeMat, x, h / 2, z));
 
-// Muro perimetral blanco con franja azul
+// Muro perimetral pintado de azul, con zócalo y coronamiento más oscuros
+M.wallBlue = std(0x26386f, { roughness: .85 });
+M.wallBlueDark = std(0x18244c, { roughness: .8 });
 {
   const W = 148, L = 172, H = 3.2;
   const segs = [[0, -L / 2, W, 0], [0, L / 2, W, 0], [-W / 2, 0, L, 1], [W / 2, 0, L, 1]];
@@ -352,8 +354,9 @@ const facadeMat = new THREE.MeshStandardMaterial({ map: facade, roughness: .9 })
     pieces.push([a, len / 2]);
     pieces.forEach(([p0, p1]) => {
       const l = p1 - p0, c = (p0 + p1) / 2;
-      const w1 = box(vert ? .4 : l, H, vert ? l : .4, M.white, vert ? x : x + c, H / 2, vert ? z + c : z);
-      box(vert ? .44 : l, .5, vert ? l : .44, M.blue, w1.position.x, H - .6, w1.position.z, scene, false);
+      const w1 = box(vert ? .4 : l, H, vert ? l : .4, M.wallBlue, vert ? x : x + c, H / 2, vert ? z + c : z);
+      box(vert ? .46 : l, .6, vert ? l : .46, M.wallBlueDark, w1.position.x, .3, w1.position.z, scene, false);   // zócalo
+      box(vert ? .5 : l, .16, vert ? l : .5, M.wallBlueDark, w1.position.x, H + .08, w1.position.z, scene, false); // coronamiento
     });
   });
 }
@@ -1233,21 +1236,52 @@ const NORTE = buildStand({
     }
     scene.add(new THREE.Mesh(mergeGeometries(posts), rust));
   }
-  // Ingreso desde la calle: el portón del muro perimetral que abre al playón, con cartel y molinetes;
-  // de ahí se cruza el playón hasta la escalera del foso en la punta de la platea
+  // Ingreso desde la calle: el edificio de entrada sobre el muro perimetral, todo pintado de azul, con
+  // «CLUB INDEPENDIENTE · escudo · SPORTIVO RIVADAVIA» en letras blancas arriba, una cornisa con ménsulas
+  // y abajo dos puertas y el portón de rejas entre pilastras. Adentro, del lado del playón, los molinetes;
+  // de ahí se cruza el playón hasta la escalera del foso en la punta de la platea.
   {
-    const gx = -74, gz = -30, gw = 8, gh = 4.2, gate = [];
-    for (const s of [-1, 1]) gate.push(new THREE.BoxGeometry(.4, gh, .4).translate(gx, gh / 2, gz + s * gw / 2));
-    gate.push(new THREE.BoxGeometry(.4, .7, gw + .4).translate(gx, gh - .35, gz));
-    for (const s of [-1, 1]) gate.push(new THREE.BoxGeometry(2.6, 2.4, .05).translate(gx + 1.4, 1.2, gz + s * (gw / 2 - .1)));   // rejas abiertas hacia adentro
+    const gx = -74, gz = -30, BW = 12, BH = 6.6, BD = 3.8, xf = gx - BD;     // xf: frente, hacia la avenida
+    box(BD + .2, BH, BW, M.wallBlue, gx - BD / 2 + .1, BH / 2, gz);
+    flat(6.8, 172, std(0xb3aea4, { roughness: .95 }), -77.6, 0, .035);                               // vereda a lo largo del muro
+    const dk = [], drk = std(0x0f1626, { roughness: .7, metalness: .3 });
+    dk.push(new THREE.BoxGeometry(.12, .7, BW + .02).translate(xf - .06, .35, gz));                    // zócalo
+    dk.push(new THREE.BoxGeometry(.4, .28, BW + .4).translate(xf - .2, 4.15, gz));                    // cornisa
+    for (let z = gz - BW / 2 + .5; z <= gz + BW / 2 - .4; z += .85) dk.push(new THREE.BoxGeometry(.24, .26, .16).translate(xf - .12, 3.88, z));   // ménsulas
+    dk.push(new THREE.BoxGeometry(.32, .2, BW + .3).translate(xf - .1, BH + .1, gz));                 // coronamiento
+    dk.push(new THREE.BoxGeometry(BD + .4, .2, .3).translate(gx - BD / 2, BH + .1, gz - BW / 2), new THREE.BoxGeometry(BD + .4, .2, .3).translate(gx - BD / 2, BH + .1, gz + BW / 2));
+    for (const z of [gz - BW / 2 + .25, gz - 2.3, gz + 2.3, gz + BW / 2 - .25]) dk.push(new THREE.BoxGeometry(.14, 3.4, .5).translate(xf - .07, 2.4, z));   // pilastras
+    const dm = new THREE.Mesh(mergeGeometries(dk), M.wallBlueDark); dm.castShadow = true; scene.add(dm);
+    // vanos: portón de rejas en el medio y una puerta a cada lado
+    const gate = [];
+    const opening = (z, w, h) => box(.06, h, w, M.dark, xf - .01, h / 2 + .7, z, scene, false);
+    opening(gz, 3.4, 3); opening(gz - 4.15, 1.5, 2.6); opening(gz + 4.15, 1.5, 2.6);
+    for (let z = gz - 1.62; z <= gz + 1.63; z += .18) gate.push(new THREE.BoxGeometry(.05, 3, .05).translate(xf - .06, 2.2, z));
+    for (const y of [.78, 2.1, 3.65]) gate.push(new THREE.BoxGeometry(.07, .08, 3.4).translate(xf - .07, y, gz));
+    for (const z of [gz - 4.15, gz + 4.15]) {
+      gate.push(new THREE.BoxGeometry(.06, 2.5, 1.36).translate(xf - .04, 1.95, z));                 // hoja de chapa
+      gate.push(new THREE.BoxGeometry(.08, .06, 1.5).translate(xf - .07, 3.3, z));
+    }
+    scene.add(new THREE.Mesh(mergeGeometries(gate), drk));
+    // letras y escudo en blanco
+    const lt = canvasTex(2048, 330, (g, w, h) => {
+      g.clearRect(0, 0, w, h); g.fillStyle = '#fff'; g.textBaseline = 'alphabetic';
+      const word = (t, x, y, px, align) => { g.font = `800 ${px}px "Barlow Condensed", "Arial Narrow", Arial, sans-serif`; g.textAlign = align; g.fillText(t, x, y); };
+      const cx = w / 2, R = 150;
+      word('CLUB', cx - R - 40, 140, 90, 'right'); word('INDEPENDIENTE', cx - R - 40, 290, 122, 'right');
+      word('SPORTIVO', cx + R + 40, 140, 90, 'left'); word('RIVADAVIA', cx + R + 40, 290, 122, 'left');
+      g.drawImage(crestCanvas(), cx - R, h / 2 - R, 2 * R, 2 * R);
+    }, [1, 1]);
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(BW - .4, (BW - .4) * 330 / 2048), new THREE.MeshStandardMaterial({ map: lt, alphaTest: .5, roughness: .6 }));
+    sg.rotation.y = -Math.PI / 2; sg.position.set(xf - .02, 5.4, gz); scene.add(sg);
+    // molinetes del lado del playón
+    const mol = [];
     for (let i = -2; i <= 2; i++) {
       const z = gz + i * 1.3;
-      gate.push(new THREE.BoxGeometry(.3, .95, .45).translate(gx + 2.4, .475, z));
-      if (i < 2) gate.push(beam(V(gx + 2.4, .9, z + .2), V(gx + 2.4, .9, z + .75), .025));
+      mol.push(new THREE.BoxGeometry(.3, .95, .45).translate(gx + 2.4, .475, z));
+      if (i < 2) mol.push(beam(V(gx + 2.4, .9, z + .2), V(gx + 2.4, .9, z + .75), .025));
     }
-    const gm = new THREE.Mesh(mergeGeometries(gate), M.navy); gm.castShadow = true; scene.add(gm);
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(gw, .6), new THREE.MeshStandardMaterial({ map: signTex('INGRESO PLATEA OESTE', 1024, 80, '#1f2b4b', '#fff', 56), roughness: .6, side: THREE.DoubleSide }));
-    sg.rotation.y = -Math.PI / 2; sg.position.set(gx - .22, gh - .35, gz); scene.add(sg);
+    const mm = new THREE.Mesh(mergeGeometries(mol), M.navy); mm.castShadow = true; scene.add(mm);
   }
   for (const xr of [-67, -56]) {
     for (let z = z0 + 4; z < (xr > -64 ? cz - cl / 2 - 1.5 : -52); z += 2.7) {
