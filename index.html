@@ -258,15 +258,34 @@ const grassTex = canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = '#6f8a4c'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 5000; i++) { const k = rnd(); g.fillStyle = `rgba(${40 + k * 60},${70 + k * 60},${20 + k * 30},.35)`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
 }, [700, 700]);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 }));
+// Boca del túnel: hueco en el piso junto a la línea de banda oeste. Escalera que baja hacia la Platea Oeste.
+const PIT = { x0: -41, x1: -36.6, z0: -2, z1: 2, depth: 2.65 };
+// Plano horizontal (w × l, centrado en cx, cz) con el hueco de la boca del túnel recortado
+function holedPlane(w, l, cx, cz) {
+  const hx0 = PIT.x0 - cx, hx1 = PIT.x1 - cx, hy0 = cz - PIT.z1, hy1 = cz - PIT.z0, W = w / 2, Lh = l / 2;
+  const sh = new THREE.Shape();
+  if (hx0 <= -W) {
+    // el hueco toca el borde izquierdo: contorno con muesca
+    sh.moveTo(-W, -Lh); sh.lineTo(W, -Lh); sh.lineTo(W, Lh); sh.lineTo(-W, Lh);
+    sh.lineTo(-W, hy1); sh.lineTo(hx1, hy1); sh.lineTo(hx1, hy0); sh.lineTo(-W, hy0); sh.closePath();
+  } else {
+    sh.moveTo(-W, -Lh); sh.lineTo(W, -Lh); sh.lineTo(W, Lh); sh.lineTo(-W, Lh); sh.closePath();
+    const h = new THREE.Path(); h.moveTo(hx0, hy0); h.lineTo(hx0, hy1); h.lineTo(hx1, hy1); h.lineTo(hx1, hy0); h.closePath();
+    sh.holes.push(h);
+  }
+  const g = new THREE.ShapeGeometry(sh), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + W) / w, (p.getY(i) + Lh) / l);
+  return g;
+}
+const ground = new THREE.Mesh(holedPlane(9000, 9000, 0, 0), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 
-function flat(w, l, mat, x, z, y = 0.02, rotY = 0) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), mat);
+function flat(w, l, mat, x, z, y = 0.02, rotY = 0, holed = false) {
+  const m = new THREE.Mesh(holed ? holedPlane(w, l, x, z) : new THREE.PlaneGeometry(w, l), mat);
   m.rotation.x = -Math.PI / 2; m.rotation.z = rotY; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
 }
 // Playón interno del estadio
-flat(142, 168, std(0xb7ab95), 0, 0, 0.015);
+flat(142, 168, std(0xb7ab95), 0, 0, 0.015, 0, true);
 // Avenida Boulogne Sur Mer (al oeste)
 const roadTex = canvasTex(64, 256, (g, w, h) => {
   g.fillStyle = '#3d3f43'; g.fillRect(0, 0, w, h);
@@ -346,7 +365,7 @@ const pitchTex = canvasTex(1024, 1434, (g, w, h) => {
   for (const cx of [-35, 35]) for (const cz of [-50, 50]) { g.beginPath(); g.arc(X(cx), Z(cz), 1 * s, 0, Math.PI * 2); g.stroke(); }
   g.restore();
 });
-const pitch = flat(SW, SL, new THREE.MeshStandardMaterial({ map: pitchTex, roughness: .95 }), 0, 0, 0.03);
+const pitch = flat(SW, SL, new THREE.MeshStandardMaterial({ map: pitchTex, roughness: .95 }), 0, 0, 0.03, 0, true);
 pitch.userData.field = true;
 
 // Arcos
@@ -406,25 +425,31 @@ const seatGeo = mergeGeometries([
   new THREE.BoxGeometry(.42, .06, .36).translate(0, .42, 0),
   new THREE.BoxGeometry(.42, .4, .06).translate(0, .62, .19),
 ]);
-// Banco corrido de listones con estructura de caño (como los de la Platea Oeste). Largo de referencia: 3.6 m
-const BENCH_L = 3.6;
+// Banco de la Platea Oeste: planchuelas de chapa pintadas de azul oscuro sobre estructura de caño,
+// cuatro en el asiento y dos en el respaldo inclinado, y en cada punta el caño curvo que hace de apoyabrazos.
+// Largo de referencia: 3 m (se estira para llenar cada tramo).
+const BENCH_L = 3.0;
 const benchGeo = (() => {
-  const B = BENCH_L, slats = [], frame = [];
-  for (let i = 0; i < 3; i++) slats.push(new THREE.BoxGeometry(B, .035, .1).translate(0, .44, -.13 + i * .125));
-  for (let i = 0; i < 2; i++) slats.push(new THREE.BoxGeometry(B, .09, .03).translate(0, .63 + i * .15, .23));
-  const n = 4;
+  const B = BENCH_L, slats = [], frame = [], P = (x, y, z) => new THREE.Vector3(x, y, z);
+  for (let i = 0; i < 4; i++) slats.push(new THREE.BoxGeometry(B, .022, .075).translate(0, .455, -.16 + i * .1));
+  for (let i = 0; i < 2; i++) slats.push(new THREE.BoxGeometry(B, .085, .02).rotateX(.12).translate(0, .63 + i * .15, .262 + i * .018));
+  const n = 3;
   for (let k = 0; k < n; k++) {
-    const x = -B / 2 + .06 + k * (B - .12) / (n - 1);
-    frame.push(new THREE.BoxGeometry(.04, .42, .04).translate(x, .21, -.15));
-    frame.push(new THREE.BoxGeometry(.04, .86, .04).translate(x, .43, .25));
-    frame.push(new THREE.BoxGeometry(.04, .04, .44).translate(x, .42, .05));
+    const x = -B / 2 + .12 + k * (B - .24) / (n - 1);
+    frame.push(new THREE.BoxGeometry(.032, .44, .032).translate(x, .22, -.15));     // pata delantera
+    frame.push(beam(P(x, 0, .24), P(x, .86, .305), .017));                          // pata trasera que sube al respaldo
+    frame.push(new THREE.BoxGeometry(.03, .03, .46).translate(x, .43, .04));        // travesaño del asiento
+    frame.push(beam(P(x, .05, -.15), P(x, .05, .24), .012));                        // pie
   }
-  for (const x of [-B / 2 + .02, B / 2 - .02]) {
-    // caño curvo del extremo (apoyabrazos)
-    frame.push(new THREE.BoxGeometry(.035, .035, .36).translate(x, .68, .05));
-    frame.push(new THREE.BoxGeometry(.035, .26, .035).translate(x, .55, -.13));
+  // Apoyabrazos azules, uno entre cada lugar (~50 cm) a lo largo de todo el banco:
+  // caño recto en L, sube desde el frente del asiento y va derecho hacia atrás hasta el respaldo
+  const arms = [], na = Math.round(B / .5);
+  for (let k = 0; k <= na; k++) {
+    const x = -B / 2 + .03 + k * (B - .06) / na;
+    arms.push(new THREE.BoxGeometry(.03, .25, .03).translate(x, .58, -.17));   // parante vertical
+    arms.push(new THREE.BoxGeometry(.03, .03, .46).translate(x, .69, .05));    // tramo horizontal
   }
-  return { slats: mergeGeometries(slats), frame: mergeGeometries(frame) };
+  return { slats: mergeGeometries(slats), frame: mergeGeometries(frame), arms: mergeGeometries(arms) };
 })();
 function maskFrom(cols, rows, draw) {
   const c = document.createElement('canvas'); c.width = cols; c.height = rows;
@@ -467,8 +492,65 @@ const fenceTex = canvasTex(64, 64, (g, w, h) => {
 M.navyConcrete = std(0x3a4a72, { roughness: .85 });
 M.mint = std(0x9fd5c3, { roughness: .5, metalness: .2 });
 M.aisle = std(0x9c9a95);
-M.benchSlat = std(0xffffff, { roughness: .7 });
-M.benchFrame = std(0x3a4150, { roughness: .5, metalness: .3 });
+M.benchSlat = std(0xffffff, { roughness: .55, metalness: .25 });
+M.benchFrame = std(0x1f2639, { roughness: .5, metalness: .35 });
+M.benchArm = std(0x2552b8, { roughness: .45, metalness: .3 });
+M.vipSeat = std(0xffffff, { roughness: .42 });
+M.chrome = std(0xe3e7ec, { metalness: .9, roughness: .22 });
+M.blindex = new THREE.MeshPhysicalMaterial({ color: 0xd6eef2, metalness: 0, roughness: .04, transparent: true, opacity: .2, side: THREE.DoubleSide, depthWrite: false });
+M.blindexEdge = std(0x8cc7b6, { transparent: true, opacity: .6, roughness: .15 });
+// Butaca VIP: asiento y respaldo de plástico con laterales y apoyabrazos
+const vipSeatGeo = (() => {
+  const shell = [
+    new THREE.BoxGeometry(.46, .07, .42).translate(0, .46, -.02),
+    new THREE.BoxGeometry(.46, .04, .05).translate(0, .47, -.22),
+    new THREE.BoxGeometry(.44, .52, .06).rotateX(.14).translate(0, .78, .2),
+    new THREE.BoxGeometry(.4, .06, .07).rotateX(.14).translate(0, 1.03, .23),
+  ];
+  const frame = [];
+  for (const x of [-.255, .255]) {
+    frame.push(new THREE.BoxGeometry(.04, .5, .36).translate(x, .25, .03));
+    frame.push(new THREE.BoxGeometry(.055, .045, .34).translate(x, .65, .02));
+  }
+  return { shell: mergeGeometries(shell), frame: mergeGeometries(frame) };
+})();
+// Blindex del sector VIP: laterales escalonados con pasamanos cromado y frente vidriado
+function vipGlass(st, g) {
+  const { u0, u1, r1 } = st.vip, t = st.tread, R = st.riser, H = 1.1;
+  const v1 = st.v0 + (r1 + 1) * t, h0 = st.stepH(0);
+  const topAt = v => h0 + H + (v - st.v0) * R / t;
+  const glass = [], edges = [], chrome = [], posts = [];
+  for (const u of [u0, u1]) {
+    // panel lateral: abajo sigue los escalones, arriba la pendiente
+    const sh = new THREE.Shape();
+    sh.moveTo(st.v0, st.base + .05);
+    for (let r = 0; r <= r1; r++) { const h = st.stepH(r) + .05; sh.lineTo(st.v0 + r * t, h); sh.lineTo(st.v0 + (r + 1) * t, h); }
+    sh.lineTo(v1, topAt(v1)); sh.lineTo(st.v0, topAt(st.v0)); sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: .016, bevelEnabled: false });
+    geo.rotateY(-Math.PI / 2); geo.translate(u + .008, 0, 0);
+    glass.push(geo);
+    chrome.push(beam(V(u, topAt(st.v0 - .05) + .04, st.v0 - .05), V(u, topAt(v1) + .04, v1), .028));
+    for (let r = 0; r <= r1 + 1; r += 3) {
+      const v = st.v0 + Math.min(r, r1 + 1) * t - (r > r1 ? .05 : -.04), h = st.stepH(Math.min(r, r1)), top = topAt(v);
+      posts.push(new THREE.BoxGeometry(.07, top - h + .04, .07).translate(u, (top + h) / 2, v));
+      edges.push(new THREE.BoxGeometry(.03, top - h - .1, .03).translate(u, (top + h) / 2, v + .06));
+    }
+  }
+  // Frente: murete azul con blindex sobre el pasillo del foso (y sobre el muro en la zona del túnel)
+  const front = (a, b, floor, v, curb) => {
+    const len = b - a, c = (a + b) / 2, n = Math.max(1, Math.round(len / 1.6)), pw = len / n;
+    if (curb) posts.push(new THREE.BoxGeometry(len, curb, .2).translate(c, floor + curb / 2, v));
+    const gb = floor + curb, gh = .95;
+    for (let i = 0; i < n; i++) glass.push(new THREE.BoxGeometry(pw - .06, gh, .016).translate(a + (i + .5) * pw, gb + gh / 2, v));
+    for (let i = 0; i <= n; i++) posts.push(new THREE.BoxGeometry(.06, gh + .05, .06).translate(a + i * pw, gb + gh / 2, v));
+    chrome.push(beam(V(a, gb + gh + .05, v), V(b, gb + gh + .05, v), .028));
+  };
+  front(u0, u1, st.base, st.v0 - .12, .35);
+  const gm = new THREE.Mesh(mergeGeometries(glass.map(x => x.index ? x.toNonIndexed() : x)), M.blindex); gm.renderOrder = 2; g.add(gm);
+  g.add(new THREE.Mesh(mergeGeometries(edges), M.blindexEdge));
+  const cm = new THREE.Mesh(mergeGeometries(chrome), M.chrome); cm.castShadow = true; g.add(cm);
+  const pm = new THREE.Mesh(mergeGeometries(posts), M.navy); pm.castShadow = true; g.add(pm);
+}
 
 function buildStand(cfg) {
   const { rows, tread, riser, base, L } = cfg;
@@ -495,10 +577,7 @@ function buildStand(cfg) {
     m.castShadow = m.receiveShadow = true; m.userData.stand = cfg;
     grp.add(m); pickables.push(m);
   };
-  if (cfg.raised) {
-    const { u0, u1, minH } = cfg.raised;
-    body(-L / 2, u0); body(u0, u1, minH); body(u1, L / 2);
-  } else body(-L / 2, L / 2);
+  body(-L / 2, L / 2);
 
   // Cartel con el nombre sobre el muro del foso
   if (cfg.banner) {
@@ -512,30 +591,56 @@ function buildStand(cfg) {
   const aisles = cfg.aisles || [];
   if (cfg.kind === 'platea' && cfg.benches) {
     // Bancos corridos entre escaleras
-    const ranges = [];
-    let a = -L / 2 + .5;
-    [...aisles].sort((x, y) => x - y).forEach(au => { ranges.push([a, au - .8]); a = au + .8; });
-    ranges.push([a, L / 2 - .5]);
+    // Tramos libres entre huecos (escaleras y, en las filas del VIP, el sector vidriado)
+    const mkRanges = gaps => {
+      const out = []; let a = -L / 2 + .5;
+      [...gaps].sort((x, y) => x[0] - y[0]).forEach(([g0, g1]) => { if (g0 > a) out.push([a, g0]); a = Math.max(a, g1); });
+      out.push([a, L / 2 - .5]); return out;
+    };
+    const gaps = aisles.map(au => [au - .8, au + .8]), vip = cfg.vip;
+    const rangesAll = mkRanges(gaps), rangesVip = vip ? mkRanges([...gaps, [vip.u0 - .3, vip.u1 + .3]]) : rangesAll;
     const list = [];
-    for (let r = 0; r < rows; r++) ranges.forEach(([r0, r1]) => {
-      const R = r1 - r0, n = Math.max(1, Math.round(R / 3.8)), B = (R - (n - 1) * .14) / n;
+    for (let r = 0; r < rows; r++) (vip && r <= vip.r1 ? rangesVip : rangesAll).forEach(([r0, r1]) => {
+      const R = r1 - r0, n = Math.max(1, Math.round(R / 3.1)), B = (R - (n - 1) * .2) / n;
       for (let i = 0; i < n; i++) {
-        const u = r0 + B / 2 + i * (B + .14);
+        const u = r0 + B / 2 + i * (B + .2);
         if (cfg.skip && (cfg.skip(u - B / 2 + .2, r) || cfg.skip(u + B / 2 - .2, r) || cfg.skip(u, r))) continue;
         list.push([u, r, B / BENCH_L]);
       }
     });
     const slats = new THREE.InstancedMesh(benchGeo.slats, M.benchSlat, list.length);
     const frame = new THREE.InstancedMesh(benchGeo.frame, M.benchFrame, list.length);
+    const arms = new THREE.InstancedMesh(benchGeo.arms, M.benchArm, list.length);
     list.forEach(([u, r, s], i) => {
       tmp.position.set(u, cfg.stepH(r), v0 + r * tread + tread * .42); tmp.scale.set(s, 1, 1); tmp.updateMatrix();
-      slats.setMatrixAt(i, tmp.matrix); frame.setMatrixAt(i, tmp.matrix);
-      col.setHSL(.62, .26, .32 + rnd() * .05); slats.setColorAt(i, col);
+      slats.setMatrixAt(i, tmp.matrix); frame.setMatrixAt(i, tmp.matrix); arms.setMatrixAt(i, tmp.matrix);
+      // azul oscuro gastado por el sol: algunos bancos más lavados que otros
+      col.setHSL(.62, .5 - rnd() * .08, .24 + rnd() * .05, THREE.SRGBColorSpace); slats.setColorAt(i, col);
     });
     tmp.scale.set(1, 1, 1);
-    slats.castShadow = true; slats.receiveShadow = true; frame.castShadow = true;
-    slats.userData.stand = frame.userData.stand = cfg;
-    grp.add(slats, frame); pickables.push(slats, frame);
+    slats.castShadow = true; slats.receiveShadow = true; frame.castShadow = true; arms.castShadow = true;
+    slats.userData.stand = frame.userData.stand = arms.userData.stand = cfg;
+    grp.add(slats, frame, arms); pickables.push(slats, frame, arms);
+    if (vip) {
+      // Sector VIP: butacas individuales rebatibles, azul marino
+      const { u0, u1, r1 } = vip, sp = .52, n = Math.floor((u1 - u0 - .8) / sp) + 1, uc = (u0 + u1) / 2;
+      const vl = [];
+      for (let r = 0; r <= r1; r++) for (let k = 0; k < n; k++) {
+        const u = uc + (k - (n - 1) / 2) * sp;
+        if (cfg.skip && cfg.skip(u, r)) continue;
+        vl.push([u, r]);
+      }
+      const shell = new THREE.InstancedMesh(vipSeatGeo.shell, M.vipSeat, vl.length);
+      const legs = new THREE.InstancedMesh(vipSeatGeo.frame, M.benchFrame, vl.length);
+      vl.forEach(([u, r], i) => {
+        tmp.position.set(u, cfg.stepH(r), v0 + r * tread + tread * .42); tmp.updateMatrix();
+        shell.setMatrixAt(i, tmp.matrix); legs.setMatrixAt(i, tmp.matrix);
+        col.setHSL(.635, .62, .2 + rnd() * .04, THREE.SRGBColorSpace); shell.setColorAt(i, col);
+      });
+      shell.castShadow = shell.receiveShadow = true; legs.castShadow = true;
+      shell.userData.stand = legs.userData.stand = cfg;
+      grp.add(shell, legs); pickables.push(shell, legs);
+    }
   } else if (cfg.kind === 'platea') {
     const cols = cfg.cols;
     const mask = textMask(cols, rows, cfg.seatText, Math.round(rows * .85), 2);
@@ -603,12 +708,15 @@ function buildStand(cfg) {
   if (aisles.length) {
     const steps = [], rails = [];
     aisles.forEach(au => {
+      let last = 0;
       for (let r = 0; r < rows - 1; r++) {
         if (cfg.skip && cfg.skip(au, r + 1)) break;
         steps.push(new THREE.BoxGeometry(1.4, riser / 2, tread / 2).translate(au, cfg.stepH(r) + riser / 4, v0 + r * tread + tread * .75));
+        last = r;
       }
       steps.push(new THREE.BoxGeometry(1.4, (cfg.stepH(0) - base) / 2, .5).translate(au, base + (cfg.stepH(0) - base) / 4, v0 - .25));
-      const rr = Math.min(rows - 1, cfg.railRows ?? 8);
+      if (cfg.noRail && cfg.noRail.includes(au)) return;   // escaleras sin baranda
+      const rr = Math.min(rows - 1, cfg.railRows ?? 8, last);
       for (const s of [-.78, .78]) {
         const a = V(au + s, base + .95, v0 - .6), b = V(au + s, cfg.stepH(rr) + .95, v0 + rr * tread + tread * .5);
         rails.push(beam(a, b, .03));
@@ -620,7 +728,7 @@ function buildStand(cfg) {
       }
     });
     grp.add(new THREE.Mesh(mergeGeometries(steps), M.aisle));
-    const rm = new THREE.Mesh(mergeGeometries(rails), M.mint); rm.castShadow = true; grp.add(rm);
+    if (rails.length) { const rm = new THREE.Mesh(mergeGeometries(rails), M.mint); rm.castShadow = true; grp.add(rm); }
   }
   grp.updateMatrixWorld(true);
   cfg.labelPos = grp.localToWorld(new THREE.Vector3(0, top + 4, vEnd * .55));
@@ -651,17 +759,22 @@ const roofTex = canvasTex(64, 64, (g, w, h) => {
   for (let x = 0; x < w; x += 8) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(255,220,180,.08)'; g.fillRect(x + 3, 0, 2, h); }
 }, [1, 1]);
 const OESTE = buildStand({
-  id: 'oeste', name: 'Platea Oeste', sub: 'La histórica · bancos y palcos', short: 'OESTE', banner: null,
-  kind: 'platea', benches: true, origin: V(-41, 0, 0), dir: V(-1, 0, 0), L: 104, rows: 22, tread: .85, riser: .42,
+  id: 'oeste', name: 'Platea Oeste', sub: 'La histórica · bancos, VIP y palcos', short: 'OESTE', banner: null,
+  vip: { u0: -8.5, u1: 8.5, r1: 17 },
+  // No ocupa todo el lateral: va desde la cabecera sur hasta pasando la mitad de la cancha (z -16 … 52);
+  // del lado norte queda el playón de entrada que llega hasta la Popular Norte.
+  kind: 'platea', benches: true, origin: V(-41, 0, 18), dir: V(-1, 0, 0), L: 68, rows: 22, tread: .85, riser: .42,
   base: .9, v0: 3.4, wall: 1.15, bodyMat: M.navyConcrete,
-  raised: { u0: -2.7, u1: 2.7, minH: 2.8 },
-  aisles: [-40, -26, -13, 13, 26, 40], railRows: 21,
-  def: [9, .3],
-  skip: (u, r) => (u > -44.5 && u < 30.5 && r >= 18) || (u > 34.5 && u < 50.5 && r >= 17) || (Math.abs(u) < 2.9 && .9 + (r + 1) * .42 < 2.9),
+  palco: [-30, 14], cabin: 26,
+  // Escaleras: la de la entrada (norte), la que llega al blindex del VIP y, del otro lado, dos sin baranda
+  aisles: [-30, -9.6, 14, 25], noRail: [14, 25], railRows: 21,
+  def: [9, .5],
+  skip: (u, r) => (u > -30.5 && u < 14.5 && r >= 18) || (u > 17.5 && u < 34 && r >= 17),
   extra(st, g) {
+    vipGlass(st, g);
     // Palcos: bloque largo arriba, con zócalo azul y ventanales
     const pr = 18, pb = st.stepH(pr - 1), pv0 = st.v0 + pr * st.tread;
-    const u0 = -44, u1 = 30, len = u1 - u0, uc = (u0 + u1) / 2;
+    const [u0, u1] = st.palco, len = u1 - u0, uc = (u0 + u1) / 2;
     const ph = st.top + 3.3 - pb, pd = st.vEnd + .7 - pv0;
     box(len, ph, pd, M.white, uc, pb + ph / 2, pv0 + pd / 2, g);
     const ft = palcoTex.clone(); ft.repeat.set(len / 4.1, 1); ft.needsUpdate = true;
@@ -683,18 +796,13 @@ const OESTE = buildStand({
     g.add(new THREE.Mesh(mergeGeometries(colGeo), std(0x3d2a1f, { metalness: .4, roughness: .5 })));
     // Edificio blanco vidriado (cabinas) hacia el sur
     const wb = st.stepH(16), wv0 = st.v0 + 17 * st.tread, wh = st.top + 5.2 - wb, wd = st.vEnd + 1.2 - wv0;
-    box(16, wh, wd, M.white, 42.5, wb + wh / 2, wv0 + wd / 2, g);
-    box(15.4, 2.6, .1, M.glass, 42.5, st.top + 2.6, wv0 - .04, g, false);
-    box(15.4, .7, .1, M.navy, 42.5, st.top + .6, wv0 - .04, g, false);
-    box(17.4, .3, wd + 1.6, M.dark, 42.5, wb + wh + .15, wv0 + wd / 2 - .5, g);
-    // Boca del túnel en el muro del foso (bajo el sector elevado)
-    const mouth = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.5), new THREE.MeshBasicMaterial({ color: 0x07090d }));
-    mouth.rotation.y = Math.PI; mouth.position.set(0, 1.25, -.03); g.add(mouth);
-    box(4.2, .3, .3, M.blue, 0, 2.65, -.1, g, false);
-    box(.3, 2.8, .3, M.blue, -1.95, 1.4, -.1, g, false);
-    box(.3, 2.8, .3, M.blue, 1.95, 1.4, -.1, g, false);
-    // Cartel de la platea sobre el muro, a un costado del túnel
-    const ban = new THREE.Mesh(new THREE.PlaneGeometry(22, .6), new THREE.MeshStandardMaterial({ map: signTex('PLATEA OESTE', 1536, 64, '#1f2b4b', '#fff', 44), roughness: .6 }));
+    const cu = st.cabin;
+    box(16, wh, wd, M.white, cu, wb + wh / 2, wv0 + wd / 2, g);
+    box(15.4, 2.6, .1, M.glass, cu, st.top + 2.6, wv0 - .04, g, false);
+    box(15.4, .7, .1, M.navy, cu, st.top + .6, wv0 - .04, g, false);
+    box(17.4, .3, wd + 1.6, M.dark, cu, wb + wh + .15, wv0 + wd / 2 - .5, g);
+    // Cartel de la platea sobre el muro, del lado norte
+    const ban = new THREE.Mesh(new THREE.PlaneGeometry(17, .6), new THREE.MeshStandardMaterial({ map: signTex('PLATEA OESTE', 1536, 64, '#1f2b4b', '#fff', 44), roughness: .6 }));
     ban.rotation.y = Math.PI; ban.position.set(-20, st.base + .7, -.02); g.add(ban);
   },
 });
@@ -738,10 +846,61 @@ const NORTE = buildStand({
   },
 });
 
-// ---------- Túnel y vestuarios (debajo de la Platea Oeste) ----------
-// El pasillo corre bajo el sector elevado de la platea; los vestuarios quedan más atrás, bajo las filas altas.
-const tunnel = new THREE.Group(); scene.add(tunnel);
+// ---------- Playón de entrada (lado oeste, entre la Platea Oeste y la Popular Norte) ----------
 {
+  const x0 = -73.6, x1 = -41.2, z0 = -85.6, z1 = -16.6, w = x1 - x0, l = z1 - z0;
+  const pave = canvasTex(256, 256, (g, W, H) => {
+    g.fillStyle = '#a9a69f'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '60,58,55' : '235,232,225'},${rnd() * .08})`; g.fillRect(rnd() * W, rnd() * H, 2, 2); }
+    g.strokeStyle = 'rgba(70,68,64,.45)'; g.lineWidth = 2;
+    for (let i = 0; i <= W; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, H); g.moveTo(0, i); g.lineTo(W, i); g.stroke(); }
+  }, [w / 8, l / 8]);
+  flat(w, l, new THREE.MeshStandardMaterial({ map: pave, roughness: .95 }), (x0 + x1) / 2, (z0 + z1) / 2, .025);
+  // demarcación de estacionamiento y autos
+  const lineMat = new THREE.MeshBasicMaterial({ color: 0xe9e6dc });
+  const carCols = [0xd8dadd, 0x2b2f36, 0x9aa1aa, 0x7a1f24, 0xeeeeee, 0x23407a, 0x50555c, 0xc9c2b0];
+  const glassCar = std(0x1d2733, { roughness: .2, metalness: .5 });
+  for (const xr of [-67, -56]) {
+    for (let z = z0 + 4; z < z1 - 4; z += 2.7) {
+      flat(5, .1, lineMat, xr, z - 1.35, .03);
+      if (rnd() < .38) continue;
+      const g = new THREE.Group(); g.position.set(xr + (rnd() - .5) * .3, 0, z); g.rotation.y = (rnd() - .5) * .06; scene.add(g);
+      const cm = std(carCols[Math.floor(rnd() * carCols.length)], { roughness: .35, metalness: .45 });
+      box(4.2, .7, 1.78, cm, 0, .6, 0, g);
+      box(2.3, .55, 1.6, glassCar, -.2, 1.22, 0, g);
+      box(2.2, .06, 1.5, cm, -.2, 1.52, 0, g, false);
+      box(3.3, .34, 1.7, M.dark, 0, .22, 0, g, false);
+    }
+  }
+  // columnas de alumbrado
+  for (const z of [-78, -58, -38, -22]) {
+    box(.18, 9, .18, M.metal, -61.5, 4.5, z);
+    box(1.6, .12, .4, M.dark, -61.5, 9, z, scene, false);
+  }
+}
+
+// ---------- Túnel y vestuarios (bajo tierra, debajo de la Platea Oeste) ----------
+// La boca sale desde el piso junto a la línea de banda; una escalera baja al pasillo que corre
+// por debajo de la platea hasta los vestuarios, que quedan bajo las filas altas.
+const tunnel = new THREE.Group(); tunnel.position.y = -PIT.depth - .05; scene.add(tunnel);
+{
+  // Boca: paredes laterales del hueco, escalera, dintel bajo el muro de la platea y barandas en superficie
+  const pitWall = std(0xd9dde3, { roughness: .85 }), n = 12, run = (PIT.x1 - PIT.x0) / n, rise = PIT.depth / n;
+  const pitLen = PIT.x1 - PIT.x0, pitC = (PIT.x0 + PIT.x1) / 2, D = PIT.depth + .05;
+  for (let i = 0; i < n; i++) {
+    const top = -(i + 1) * rise, xr = PIT.x1 - i * run;
+    box(run, top + D, PIT.z1 - PIT.z0, M.aisle, xr - run / 2, (top - D) / 2, 0, scene, false);
+    box(run, .03, PIT.z1 - PIT.z0, M.white, xr - .05, top + .015, 0, scene, false);   // nariz del escalón
+  }
+  for (const s of [-1, 1]) {
+    box(pitLen, D + .05, .2, pitWall, pitC, -D / 2 + .025, s * (PIT.z1 + .1), scene, false);
+    box(pitLen + .2, .14, .28, M.navy, pitC, .07, s * (PIT.z1 + .14), scene, false);     // cordón
+    const rails = [beam(V(PIT.x1, 1.05, s * (PIT.z1 + .14)), V(PIT.x0, 1.05, s * (PIT.z1 + .14)), .03)];
+    for (let x = PIT.x1; x >= PIT.x0 - .01; x -= pitLen / 3) rails.push(new THREE.BoxGeometry(.05, 1, .05).translate(x, .55, s * (PIT.z1 + .14)));
+    const rm = new THREE.Mesh(mergeGeometries(rails), M.metal); rm.castShadow = true; scene.add(rm);
+  }
+  box(.4, .3, PIT.z1 - PIT.z0 + .4, M.navyConcrete, PIT.x0 - .1, -.15, 0, scene, false);   // dintel bajo el muro
+
   const wallMat = std(0xe9edf2, { roughness: .8 });
   const floorTex = canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = '#8d96a1'; g.fillRect(0, 0, w, h); g.strokeStyle = '#7b848f'; g.lineWidth = 2;
@@ -755,13 +914,13 @@ const tunnel = new THREE.Group(); scene.add(tunnel);
     const c = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), ceilMat);
     c.rotation.x = Math.PI / 2; c.position.set((x0 + x1) / 2, 2.5, (z0 + z1) / 2); c.castShadow = true; tunnel.add(c);
   };
-  slab(-50, -41, -2, 2);           // pasillo (bajo el sector elevado)
+  slab(-50, -41, -2, 2);           // pasillo (bajo la platea)
   slab(-62.2, -50, -11.2, 11.2);   // vestuarios
   const H = 2.5, t = .15;
   const wall = (x0, x1, z0, z1, mat = wallMat) => { const w = Math.max(Math.abs(x1 - x0), t), d = Math.max(Math.abs(z1 - z0), t); return box(w, H, d, mat, (x0 + x1) / 2, H / 2, (z0 + z1) / 2, tunnel); };
   // pasillo: paredes a z = ±2 con puertas en x ∈ [-57, -54.6]
   for (const s of [-1, 1]) {
-    wall(-41.3, -54.6, 2 * s, 2 * s); wall(-57, -62.2, 2 * s, 2 * s);
+    wall(-41, -54.6, 2 * s, 2 * s); wall(-57, -62.2, 2 * s, 2 * s);
     wall(-50, -62.2, 11.2 * s, 11.2 * s);           // pared exterior del vestuario
     wall(-50, -50, 2 * s, 11.2 * s);                 // frente del vestuario
     box(13.2, .5, .02, M.blue, -47.95, 1.1, 2 * s - .09 * s, tunnel, false);
@@ -788,6 +947,9 @@ const ZONES = [
   [-56.8, -54.8, -10.6, 10.6],    // puertas
 ];
 const inZones = (x, z) => ZONES.some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+// Bajo tierra: la escalera de la boca y todo lo que queda debajo de la platea
+const underground = (x, z) => x < PIT.x1 && (Math.abs(z) < 1.7 || x < PIT.x0);
+const floorAt = (x, z) => !underground(x, z) ? 0 : -PIT.depth * clamp((PIT.x1 - x) / (PIT.x1 - PIT.x0), 0, 1);
 
 // Edificios altos y una grúa al sudeste (se ven detrás de la Popular Sur)
 {
@@ -1036,7 +1198,7 @@ const HINTS = {
   overview: 'Tocá la cancha o una grada · Arrastrá para girar',
   platea: 'WASD o flechas · Shift para correr · Arrastrá para mirar · Tocá una butaca para sentarte',
   popular: 'WASD o flechas · Shift para correr · Arrastrá para mirar · Tocá un escalón para pararte ahí',
-  field: 'WASD o flechas · Shift para correr · Arrastrá para mirar · El túnel está bajo la Platea Oeste',
+  field: 'WASD o flechas · Shift para correr · Arrastrá para mirar · La boca del túnel está junto a la banda oeste, entre los bancos de suplentes',
 };
 function ui(force) {
   const m = force || (mode === 'moving' ? (cur ? 'stand' : 'overview') : mode);
@@ -1055,14 +1217,17 @@ function ui(force) {
 function spotText() {
   if (!cur) return '';
   if (fp.row < 0) return 'Pasillo del foso';
-  if (cur.kind === 'platea') return `Fila ${fp.row + 1} · Asiento ${Math.round(fp.lat * (cur.cols - 1)) + 1}`;
+  if (cur.kind === 'platea') {
+    const vp = cur.vip, u = (fp.lat - .5) * (cur.L - 1.2), inVip = vp && fp.row <= vp.r1 && u > vp.u0 && u < vp.u1;
+    return `${inVip ? 'Sector VIP · ' : ''}Fila ${fp.row + 1} · ${inVip ? 'Butaca' : 'Asiento'} ${Math.round(fp.lat * (cur.cols - 1)) + 1}`;
+  }
   const side = fp.lat < .33 ? 'sector izquierdo' : fp.lat > .67 ? 'sector derecho' : 'sector central';
   return `Escalón ${fp.row + 1} · ${side}`;
 }
 function badge(m) {
   let t = 'Vista general', s = '';
   if (m === 'stand' && cur) { t = cur.name.replace(/«|»/g, ''); s = spotText() + (fp.seated ? '' : ' · caminando'); }
-  else if (m === 'field') { const inT = camera.position.x < -41; t = inT ? 'Túnel y vestuarios' : 'Campo de juego'; s = inT ? 'Debajo de la Platea Oeste' : '100 × 70 m'; }
+  else if (m === 'field') { const inT = camera.position.y < 1.2; t = inT ? 'Túnel y vestuarios' : 'Campo de juego'; s = inT ? 'Debajo de la Platea Oeste' : '100 × 70 m'; }
   $('badgeTitle').textContent = t; $('badgeSub').textContent = s;
 }
 
@@ -1080,6 +1245,11 @@ function drawMini() {
     if (st.kind === 'popular') mg.fillStyle = r % 2 ? '#56627c' : '#616e8a';
     mg.fillRect(MX0, y + 1, MX1 - MX0, rh - 2);
   }
+  if (st.vip) {
+    const ux = u => MX0 + (u / (st.L - 1.2) + .5) * (MX1 - MX0), y0 = MY1 - (st.vip.r1 + 1) * rh;
+    mg.fillStyle = '#1c2f73'; mg.fillRect(ux(st.vip.u0), y0, ux(st.vip.u1) - ux(st.vip.u0), MY1 - y0);
+    mg.fillStyle = '#bfe3ef'; mg.fillRect(ux(st.vip.u0) - 1, y0, 2, MY1 - y0); mg.fillRect(ux(st.vip.u1) - 1, y0, 2, MY1 - y0);
+  }
   if (st.skip) {
     // sectores sin lugares (palcos, cabinas, túnel)
     const N = 160, cw = (MX1 - MX0) / N;
@@ -1092,9 +1262,11 @@ function drawMini() {
   if (st.id === 'oeste') {
     const ux = u => MX0 + (u / (st.L - 1.2) + .5) * (MX1 - MX0);
     const rr = Math.floor((st.v0 + 18 * st.tread - 6.5 - st.v0) / st.tread);
-    mg.fillStyle = 'rgba(160,110,80,.28)'; mg.fillRect(ux(-45), MY0, ux(31) - ux(-45), MY1 - rr * rh - MY0);
+    const [p0, p1] = st.palco;
+    mg.fillStyle = 'rgba(160,110,80,.28)'; mg.fillRect(ux(p0 - 1), MY0, ux(p1 + 1) - ux(p0 - 1), MY1 - rr * rh - MY0);
     mg.fillStyle = '#c9d6ef'; mg.font = '600 15px Inter'; mg.textAlign = 'center';
-    mg.fillText('Palcos', ux(-7), MY0 + 16); mg.fillText('Cabinas', ux(42.5), MY0 + 16);
+    mg.fillText('Palcos', ux((p0 + p1) / 2), MY0 + 16); mg.fillText('Cabinas', ux(st.cabin), MY0 + 16);
+    mg.fillText('VIP', ux(0), MY1 - (st.vip.r1 - 1) * rh);
   }
   mg.fillStyle = '#3f8a3a'; mg.fillRect(MX0, MY1 + 8, MX1 - MX0, 30);
   mg.fillStyle = '#e8f0e4'; mg.font = '600 15px Inter'; mg.textAlign = 'center'; mg.fillText('Cancha', w / 2, MY1 + 28);
@@ -1220,10 +1392,12 @@ function walk(dt) {
 function moveField(dt) {
   const m = walk(dt); if (!m) return;
   const p = camera.position;
-  if (inZones(p.x + m.dx, p.z + m.dz)) { p.x += m.dx; p.z += m.dz; }
-  else if (inZones(p.x + m.dx, p.z)) p.x += m.dx;
-  else if (inZones(p.x, p.z + m.dz)) p.z += m.dz;
-  p.y = 1.7;
+  // solo se entra o sale de abajo por la escalera de la boca, no por los costados del hueco
+  const ok = (x, z) => inZones(x, z) && (underground(p.x, p.z) === underground(x, z) || (Math.abs(p.z) < 1.7 && Math.abs(z) < 1.7));
+  if (ok(p.x + m.dx, p.z + m.dz)) { p.x += m.dx; p.z += m.dz; }
+  else if (ok(p.x + m.dx, p.z)) p.x += m.dx;
+  else if (ok(p.x, p.z + m.dz)) p.z += m.dz;
+  p.y = floorAt(p.x, p.z) + 1.7;
   badge('field');
 }
 function moveStand(dt) {
@@ -1235,9 +1409,12 @@ function moveStand(dt) {
     loc.z = clamp(loc.z, .7, st.vEnd - .25);
     let row = clamp(Math.floor((loc.z - st.v0) / st.tread), -1, st.rows - 1);
     if (st.skip && row >= 0 && st.skip(loc.x, row)) return;   // no atravesar el palco
+    if (st.vip && row >= 0 && row <= st.vip.r1) {              // ni el blindex del VIP
+      const px = st.group.worldToLocal(camera.position.clone()).x;
+      if ([st.vip.u0, st.vip.u1].some(b => (px < b) !== (loc.x < b))) return;
+    }
     fp.row = row; fp.lat = clamp(loc.x / (st.L - 1.2) + .5, 0, 1);
-    let ground = st.stepH(row);
-    if (st.raised && loc.x > st.raised.u0 && loc.x < st.raised.u1) ground = Math.max(ground, st.raised.minH);
+    const ground = st.stepH(row);
     const w = st.group.localToWorld(V(loc.x, 0, loc.z));
     camera.position.x = w.x; camera.position.z = w.z;
     fp.y = ground + 1.6;
