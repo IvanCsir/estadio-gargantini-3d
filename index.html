@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Catedral en 3D · Estadio Bautista Gargantini</title>
+<meta name="description" content="Recorré en 3D el estadio Bautista Gargantini de Independiente Rivadavia, en el Parque General San Martín de Mendoza.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0b1d42; --navy2:#13295a; --blue:#1d4ea8; --blue2:#3a74d8;
+  --paper:#f2f0ea; --card:#fbfaf7; --ink:#10203f; --muted:#5f6b82; --line:#dcdfe6;
+  --green:#e6f0e2; --greenInk:#2d6a32;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.top{background:linear-gradient(180deg,#071533,#0d2350);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px}
+.top .mark{width:34px;height:34px;border-radius:9px;background:var(--blue);display:grid;place-items:center;font-family:'Barlow Condensed';font-weight:800;font-size:18px;letter-spacing:.5px}
+.top .brand{font-family:'Barlow Condensed';font-weight:800;letter-spacing:2px;text-transform:uppercase;line-height:1;font-size:17px}
+.top .brand span{display:block;color:#8fb3f2;font-size:13px;letter-spacing:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 28px 60px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:16px}
+.kicker{margin:0 0 4px;font-family:'Barlow Condensed';font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blue);font-size:15px;display:flex;gap:6px;align-items:center}
+h1{margin:0;font-family:'Barlow Condensed';font-weight:800;font-size:clamp(40px,6vw,64px);line-height:.95;text-transform:uppercase;letter-spacing:-.5px;color:var(--navy)}
+h1 span{color:var(--blue)}
+.stadium{text-align:right;font-family:'Barlow Condensed';text-transform:uppercase}
+.stadium small{display:block;letter-spacing:2px;color:var(--muted);font-weight:700;font-size:14px}
+.stadium strong{font-size:22px;letter-spacing:1.5px;color:var(--navy)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.viewer{position:relative;border-radius:14px;overflow:hidden;background:#0b1d42;aspect-ratio:16/11;min-height:380px;box-shadow:0 10px 30px rgba(11,29,66,.18)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#c.pick{cursor:pointer}
+#c.grab{cursor:grab}
+.labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:rgba(11,29,66,.88);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:5px 9px;font-family:'Barlow Condensed';font-weight:700;letter-spacing:1.2px;font-size:14px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.lbl::before{content:"";width:6px;height:6px;border-radius:50%;background:#8fb3f2}
+.lbl:hover{background:var(--blue)}
+.badge{position:absolute;left:12px;top:12px;background:rgba(11,29,66,.9);color:#fff;border-radius:9px;padding:8px 12px;display:flex;gap:9px;align-items:center;font-family:'Barlow Condensed';letter-spacing:1px}
+.badge strong{display:block;text-transform:uppercase;font-size:16px;line-height:1.1}
+.badge span{display:block;font-family:Inter;font-size:12px;letter-spacing:0;color:#c9d6ef}
+.badge span:empty{display:none}
+.camctl{position:absolute;right:12px;bottom:56px;display:flex;flex-direction:column;gap:6px}
+.camctl button{width:36px;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(11,29,66,.88);color:#fff;display:grid;place-items:center}
+.camctl button:hover{background:var(--blue)}
+.camctl button[aria-pressed="true"]{background:#fff;color:var(--navy)}
+.hint{position:absolute;left:12px;bottom:12px;right:60px;pointer-events:none}
+.hint span{display:inline-flex;gap:7px;align-items:center;background:rgba(11,29,66,.88);color:#fff;border-radius:8px;padding:7px 11px;font-size:12.5px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-family:'Barlow Condensed';font-size:22px;letter-spacing:2px;text-transform:uppercase;background:#0b1d42;transition:opacity .6s}
+.loading.off{opacity:0;pointer-events:none}
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;grid-row:span 2;align-self:start}
+.side h2{margin:0;font-family:'Barlow Condensed';font-size:22px;font-weight:700;color:var(--navy)}
+.side>p{margin:0 0 4px;color:var(--muted);font-size:13px}
+.item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 10px;color:var(--ink)}
+.item:hover{border-color:var(--blue2)}
+.item .ic{width:16px;height:16px;border-radius:4px;background:#c7d4ec;flex:none;display:grid;place-items:center}
+.item strong{display:block;font-size:14px;font-weight:600}
+.item small{display:block;color:var(--muted);font-size:11.5px}
+.item .go{margin-left:auto;color:var(--muted)}
+.item.field{background:var(--green);border-color:#c9dcc3}
+.item.field strong{color:var(--greenInk)}
+.item.on{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.item.on small,.item.on .go{color:#b9c8e6}
+.item.on strong{color:#fff}
+.point{border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.point[hidden]{display:none}
+.point-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.point-head span{font-weight:700;font-size:14px}
+.point-head small{color:var(--muted);font-size:12px}
+#mini{width:100%;height:auto;border-radius:8px;display:block;cursor:crosshair;background:#13295a}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.sliders label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input[type=range]{accent-color:var(--blue);width:100%}
+.timebar{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.timebar label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.timebar input[type=time]{font:inherit;border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:#fff}
+.timebar input[type=range]{flex:1;min-width:140px}
+.timebar .pre{display:flex;gap:6px}
+.timebar .pre button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 10px;font-weight:600;font-size:13px}
+.timebar .pre button:hover{border-color:var(--blue2)}
+.about{margin-top:34px;display:grid;grid-template-columns:1.3fr 1fr;gap:28px}
+.about h2{font-family:'Barlow Condensed';text-transform:uppercase;font-size:30px;margin:0 0 10px;color:var(--navy)}
+.about p{line-height:1.6;color:#2c3a57;margin:0 0 12px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fact small{display:block;font-family:'Barlow Condensed';letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.fact strong{font-size:15px}
+.note{font-size:12.5px;color:var(--muted)}
+.note a{color:var(--blue)}
+@media (max-width:900px){
+  .stage{grid-template-columns:1fr}
+  .side{grid-row:auto}
+  .about{grid-template-columns:1fr}
+  .head{flex-direction:column;align-items:flex-start}
+  .stadium{text-align:left}
+  .viewer{aspect-ratio:4/5}
+}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="mark">IR</div>
+  <div class="brand">La Catedral<span>en 3D</span></div>
+</header>
+
+<main class="wrap">
+  <section class="head">
+    <div>
+      <p class="kicker"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Parque General San Martín · Mendoza</p>
+      <h1>La Catedral <span>en 3D</span></h1>
+    </div>
+    <div class="stadium"><small>Estadio</small><strong>Bautista Gargantini</strong></div>
+  </section>
+
+  <section class="stage">
+    <div class="viewer" id="viewer">
+      <canvas id="c" tabindex="0" aria-label="Estadio en 3D. Usá las flechas para mirar alrededor."></canvas>
+      <div class="labels" id="labels"></div>
+      <div class="badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path id="badgeIcon" d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10"/></svg><div><strong id="badgeTitle">Vista general</strong><span id="badgeSub"></span></div></div>
+      <div class="camctl" aria-label="Controles de cámara">
+        <button id="bLabels" title="Ocultar nombres" aria-label="Ocultar nombres" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></button>
+        <button id="bIn" title="Acercar" aria-label="Acercar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="bOut" title="Alejar" aria-label="Alejar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/></svg></button>
+        <button id="bReset" title="Centrar vista" aria-label="Centrar vista"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+      </div>
+      <div class="hint"><span id="hint" role="status">Tocá la cancha o una grada · Arrastrá para girar</span></div>
+      <div class="loading" id="loading">Armando La Catedral…</div>
+    </div>
+
+    <aside class="side" aria-label="Selección de tribunas">
+      <h2>Recorré el estadio</h2>
+      <p id="sideHint">Elegí la cancha o una tribuna.</p>
+      <div id="list" style="display:flex;flex-direction:column;gap:7px"></div>
+      <div class="point" id="pointPanel" hidden>
+        <div class="point-head"><span>Elegí el punto</span><small id="rowInfo"></small></div>
+        <canvas id="mini" width="540" height="230"></canvas>
+        <div class="sliders">
+          <label>Fila<input type="range" id="rowR" min="1" max="20" value="10"></label>
+          <label>Posición lateral<input type="range" id="latR" min="0" max="1000" value="500"></label>
+        </div>
+      </div>
+    </aside>
+
+    <div class="timebar" role="group" aria-label="Hora del estadio">
+      <label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hora del día <input type="time" id="tTime" value="10:00"></label>
+      <input type="range" id="tRange" min="0" max="1439" value="600" aria-label="Ajustar hora del día">
+      <div class="pre"><button data-t="570">Mañana</button><button data-t="1065">Tarde</button><button data-t="1305">Noche</button></div>
+    </div>
+  </section>
+
+  <section class="about">
+    <div>
+      <h2>Sobre La Catedral</h2>
+      <p>El estadio Bautista Gargantini es la casa de Independiente Rivadavia desde el 5 de abril de 1925. Está dentro del Parque General San Martín, en la ciudad de Mendoza, con la cordillera de fondo, y por eso los hinchas lo llaman <em>La Catedral del Parque</em>.</p>
+      <p>En esta versión en 3D podés recorrer sus cuatro sectores (las plateas Oeste y Este y las populares Don Salvador Iúdica y Alfredo Luis Vila), elegir una fila y un lugar para ver la cancha desde ahí, bajar al campo de juego y entrar por el túnel a los vestuarios. Con la hora del día lo ves con la luz del sol mendocino o de noche, con las torres de iluminación prendidas.</p>
+      <p class="note">Proyecto de hinchas, sin relación oficial con el club. La planta de la cancha y las tribunas sale de <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> (© colaboradores de OpenStreetMap, ODbL). Las alturas, la cantidad de filas, los techos, los interiores y la numeración de asientos son aproximaciones del modelo 3D.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><small>Ubicación</small><strong>Parque Gral. San Martín, Mendoza</strong></div>
+      <div class="fact"><small>Inaugurado</small><strong>5 de abril de 1925</strong></div>
+      <div class="fact"><small>Capacidad</small><strong>Unos 24.000 espectadores</strong></div>
+      <div class="fact"><small>Campo de juego</small><strong>100 × 70 m</strong></div>
+      <div class="fact" style="grid-column:span 2"><small>Sectores</small><strong>Oeste · Este · Iúdica (Sur) · Vila (Norte)</strong></div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $ = id => document.getElementById(id);
+const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+let seed = 1925; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ---------- Renderer / escena ----------
+const canvas = $('c'), viewer = $('viewer');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xcfe3f3, 380, 2600);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 7000);
+camera.rotation.order = 'YXZ';
+
+// Norte = -z, Este = +x. La cancha está girada ~9° respecto del norte (dato de OpenStreetMap).
+const TILT = 0.164;
+
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...o });
+const M = {
+  concrete: std(0xbdb8ad), concreteDark: std(0x8f8b83), white: std(0xf2f3f4, { roughness: .7 }),
+  blue: std(0x1d4ea8, { roughness: .6 }), navy: std(0x0f2552, { roughness: .6 }),
+  metal: std(0xa3abb5, { metalness: .5, roughness: .45 }), dark: std(0x1c2027, { roughness: .6 }),
+  trunk: std(0x5a4636), leaf: std(0xffffff, { flatShading: true }),
+  glass: std(0x29425f, { metalness: .6, roughness: .12 }),
+  roof: std(0xe7e9ec, { metalness: .3, roughness: .5 }),
+};
+
+// ---------- Cielo, estrellas, luces ----------
+const skyU = { top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, glow: { value: 1 } };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(5000, 32, 16), new THREE.ShaderMaterial({
+  uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform vec3 top,bottom,sunCol,sunDir; uniform float glow; varying vec3 vP;
+  void main(){ vec3 d = normalize(vP); float h = clamp(d.y,0.,1.);
+    vec3 c = mix(bottom, top, pow(h,.5));
+    float s = max(dot(d, normalize(sunDir)),0.);
+    c += sunCol*(pow(s,900.)*3. + pow(s,10.)*.3*glow);
+    if(d.y<0.) c = bottom;
+    gl_FragColor = vec4(c,1.);
+    #include <colorspace_fragment>
+  }`
+}));
+sky.renderOrder = -1;
+scene.add(sky);
+{
+  const p = [];
+  for (let i = 0; i < 1800; i++) {
+    const u = rnd() * Math.PI * 2, y = 0.06 + rnd() * 0.94, r = Math.sqrt(1 - y * y);
+    p.push(Math.cos(u) * r * 4800, y * 4800, Math.sin(u) * r * 4800);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  var stars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  sky.add(stars);
+}
+const hemi = new THREE.HemisphereLight(0xbfd8ff, 0x55603f, 1);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 3);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 10, far: 700 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+scene.add(sun, sun.target);
+
+// ---------- Suelo y entorno ----------
+const grassTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#6f8a4c'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 5000; i++) { const k = rnd(); g.fillStyle = `rgba(${40 + k * 60},${70 + k * 60},${20 + k * 30},.35)`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
+}, [700, 700]);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+function flat(w, l, mat, x, z, y = 0.02, rotY = 0) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), mat);
+  m.rotation.x = -Math.PI / 2; m.rotation.z = rotY; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
+}
+// Playón interno del estadio
+flat(142, 168, std(0xb7ab95), 0, 0, 0.015);
+// Avenida Boulogne Sur Mer (al oeste)
+const roadTex = canvasTex(64, 256, (g, w, h) => {
+  g.fillStyle = '#3d3f43'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .05})`; g.fillRect(rnd() * w, rnd() * h, 1, 1); }
+  g.fillStyle = '#e8e2c8'; g.fillRect(w / 2 - 1.5, 0, 3, h * .5);
+  g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(4, 0, 1.5, h); g.fillRect(w - 5.5, 0, 1.5, h);
+}, [1, 40]);
+flat(20, 2400, new THREE.MeshStandardMaterial({ map: roadTex, roughness: .95 }), -132, 0, 0.03, -TILT * 0);
+// Canchitas de fútbol al sur y canchas de tenis
+const smallPitch = canvasTex(256, 384, (g, w, h) => {
+  g.fillStyle = '#3f9a52'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(10, 10, w - 20, h - 20);
+  g.beginPath(); g.moveTo(10, h / 2); g.lineTo(w - 10, h / 2); g.stroke();
+  g.beginPath(); g.arc(w / 2, h / 2, 34, 0, 7); g.stroke();
+});
+for (let i = 0; i < 4; i++) flat(22, 34, new THREE.MeshStandardMaterial({ map: smallPitch, roughness: .9 }), -42 + i * 26, 112, 0.04);
+const clay = canvasTex(128, 256, (g, w, h) => {
+  g.fillStyle = '#b8603a'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#f4efe6'; g.lineWidth = 2.5; g.strokeRect(14, 12, w - 28, h - 24); g.strokeRect(26, 12, w - 52, h - 24);
+  g.beginPath(); g.moveTo(26, h / 2); g.lineTo(w - 26, h / 2); g.moveTo(w / 2, 62); g.lineTo(w / 2, h - 62); g.moveTo(26, 62); g.lineTo(w - 26, 62); g.moveTo(26, h - 62); g.lineTo(w - 26, h - 62); g.stroke();
+});
+for (let i = 0; i < 6; i++) flat(17, 34, new THREE.MeshStandardMaterial({ map: clay, roughness: 1 }), -30 + i * 18.5, 215, 0.04);
+
+// Edificios de la universidad (al este)
+function box(w, h, d, mat, x, y, z, parent = scene, cast = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m;
+}
+const facade = canvasTex(256, 128, (g, w, h) => {
+  g.fillStyle = '#d9cfbd'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#4b5d72';
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 10; x++) g.fillRect(8 + x * 25, 10 + y * 30, 15, 16);
+}, [1, 1]);
+const facadeMat = new THREE.MeshStandardMaterial({ map: facade, roughness: .9 });
+[[160, -20, 30, 12, 46], [165, 45, 44, 15, 26], [205, 5, 20, 9, 60], [150, 90, 28, 11, 22]].forEach(([x, z, w, h, d]) => box(w, h, d, facadeMat, x, h / 2, z));
+
+// Muro perimetral blanco con franja azul
+{
+  const W = 148, L = 172, H = 3.2;
+  const segs = [[0, -L / 2, W, 0], [0, L / 2, W, 0], [-W / 2, 0, L, 1], [W / 2, 0, L, 1]];
+  segs.forEach(([x, z, len, vert]) => {
+    // Portones
+    const gates = vert ? [-30, 30] : [-18, 18];
+    const pieces = [];
+    let a = -len / 2;
+    gates.forEach(gc => { pieces.push([a, gc - 4]); a = gc + 4; });
+    pieces.push([a, len / 2]);
+    pieces.forEach(([p0, p1]) => {
+      const l = p1 - p0, c = (p0 + p1) / 2;
+      const w1 = box(vert ? .4 : l, H, vert ? l : .4, M.white, vert ? x : x + c, H / 2, vert ? z + c : z);
+      box(vert ? .44 : l, .5, vert ? l : .44, M.blue, w1.position.x, H - .6, w1.position.z, scene, false);
+    });
+  });
+}
+
+// ---------- Cancha ----------
+const SW = 80, SL = 112;
+const pitchTex = canvasTex(1024, 1434, (g, w, h) => {
+  const s = w / SW;
+  for (let i = 0; i < 18; i++) { g.fillStyle = i % 2 ? '#3d8a3a' : '#4a9a44'; g.fillRect(0, i * h / 18, w, h / 18 + 1); }
+  for (let i = 0; i < 26000; i++) { const k = rnd(); g.fillStyle = `rgba(${k < .5 ? 20 : 120},${k < .5 ? 60 : 160},20,${rnd() * .07})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
+  const X = m => (m + SW / 2) * s, Z = m => (m + SL / 2) * s;
+  g.strokeStyle = 'rgba(255,255,255,.93)'; g.fillStyle = 'rgba(255,255,255,.93)'; g.lineWidth = .12 * s;
+  g.strokeRect(X(-35), Z(-50), 70 * s, 100 * s);
+  g.beginPath(); g.moveTo(X(-35), Z(0)); g.lineTo(X(35), Z(0)); g.stroke();
+  g.beginPath(); g.arc(X(0), Z(0), 9.15 * s, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.arc(X(0), Z(0), .2 * s, 0, Math.PI * 2); g.fill();
+  for (const sg of [-1, 1]) {
+    const gz = sg * 50;
+    g.strokeRect(X(-20.16), Math.min(Z(gz), Z(gz - sg * 16.5)), 40.32 * s, 16.5 * s);
+    g.strokeRect(X(-9.16), Math.min(Z(gz), Z(gz - sg * 5.5)), 18.32 * s, 5.5 * s);
+    g.beginPath(); g.arc(X(0), Z(gz - sg * 11), .2 * s, 0, Math.PI * 2); g.fill();
+    const a = Math.acos(5.5 / 9.15), base = sg < 0 ? Math.PI / 2 : -Math.PI / 2;
+    g.beginPath(); g.arc(X(0), Z(gz - sg * 11), 9.15 * s, base - a, base + a); g.stroke();
+  }
+  g.save(); g.beginPath(); g.rect(X(-35), Z(-50), 70 * s, 100 * s); g.clip();
+  for (const cx of [-35, 35]) for (const cz of [-50, 50]) { g.beginPath(); g.arc(X(cx), Z(cz), 1 * s, 0, Math.PI * 2); g.stroke(); }
+  g.restore();
+});
+const pitch = flat(SW, SL, new THREE.MeshStandardMaterial({ map: pitchTex, roughness: .95 }), 0, 0, 0.03);
+pitch.userData.field = true;
+
+// Arcos
+const netTex = canvasTex(128, 128, (g, w, h) => {
+  g.clearRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 3;
+  for (let i = 0; i <= w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+}, [12, 4]);
+const netMat = new THREE.MeshStandardMaterial({ map: netTex, transparent: true, alphaTest: .4, side: THREE.DoubleSide, roughness: .8 });
+function goal(sg) {
+  const gz = sg * 50, g = new THREE.Group(); scene.add(g);
+  const post = new THREE.CylinderGeometry(.06, .06, 2.44, 10);
+  for (const x of [-3.66, 3.66]) { const m = new THREE.Mesh(post, M.white); m.position.set(x, 1.22, gz); m.castShadow = true; g.add(m); }
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 7.44, 10), M.white); bar.rotation.z = Math.PI / 2; bar.position.set(0, 2.44, gz); bar.castShadow = true; g.add(bar);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(7.32, 2.44), netMat); back.position.set(0, 1.22, gz + sg * 2); g.add(back);
+  const topN = new THREE.Mesh(new THREE.PlaneGeometry(7.32, 2), netMat); topN.rotation.x = Math.PI / 2; topN.position.set(0, 2.44, gz + sg * 1); g.add(topN);
+  for (const x of [-3.66, 3.66]) { const sN = new THREE.Mesh(new THREE.PlaneGeometry(2, 2.44), netMat); sN.rotation.y = Math.PI / 2; sN.position.set(x, 1.22, gz + sg); g.add(sN); }
+}
+goal(-1); goal(1);
+// Banderines
+for (const x of [-35, 35]) for (const z of [-50, 50]) {
+  box(.04, 1.5, .04, M.white, x, .75, z, scene, false);
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(.45, .3), std(0xf2c230, { side: THREE.DoubleSide })); f.position.set(x + .23, 1.33, z); scene.add(f);
+}
+
+// Carteles LED bajos
+const adTex = canvasTex(1024, 64, (g, w, h) => {
+  g.fillStyle = '#0d2350'; g.fillRect(0, 0, w, h);
+  g.font = 'bold 40px "Barlow Condensed", Arial'; g.textBaseline = 'middle';
+  const parts = ['INDEPENDIENTE RIVADAVIA', 'LA CATEDRAL', 'MENDOZA'];
+  let x = 18; let i = 0;
+  while (x < w) { g.fillStyle = i % 2 ? '#8fb3f2' : '#ffffff'; const t = parts[i % 3] + '   •   '; g.fillText(t, x, h / 2 + 2); x += g.measureText(t).width; i++; }
+}, [1, 1]);
+adTex.wrapS = THREE.RepeatWrapping;
+const adMat = new THREE.MeshStandardMaterial({ map: adTex, emissive: 0xffffff, emissiveMap: adTex, emissiveIntensity: .25, roughness: .5 });
+function adBoard(len, x, z, rotY) {
+  const t = adMat.clone(); t.map = adTex.clone(); t.map.repeat.set(len / 30, 1); t.map.needsUpdate = true; t.emissiveMap = t.map;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(len, .9, .12), t); m.position.set(x, .45, z); m.rotation.y = rotY; m.castShadow = true; scene.add(m); adMats.push(t);
+}
+const adMats = [];
+adBoard(88, 38.6, 0, -Math.PI / 2);
+adBoard(56, 0, -54, 0); adBoard(56, 0, 54, Math.PI);
+
+// Bancos de suplentes (lado oeste, a los costados del túnel)
+for (const z of [-9, 9]) {
+  const g = new THREE.Group(); g.position.set(-38.3, 0, z); scene.add(g);
+  box(1.6, .08, 7, M.navy, 0, 2.1, 0, g);
+  box(.08, 2.1, 7, M.navy, -.8, 1.05, 0, g);
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.8, 7), new THREE.MeshStandardMaterial({ color: 0x9cc0ee, transparent: true, opacity: .25, roughness: .1 }));
+  glass.position.set(0, 1.2, 0); g.add(glass);
+  for (let i = 0; i < 8; i++) box(.45, .5, .5, M.blue, -.45, .5, -3 + i * .85, g, false);
+}
+
+// ---------- Tribunas ----------
+const stands = [];
+const pickables = [];
+const seatGeo = mergeGeometries([
+  new THREE.BoxGeometry(.42, .06, .36).translate(0, .42, 0),
+  new THREE.BoxGeometry(.42, .4, .06).translate(0, .62, .19),
+]);
+// Banco corrido de listones con estructura de caño (como los de la Platea Oeste). Largo de referencia: 3.6 m
+const BENCH_L = 3.6;
+const benchGeo = (() => {
+  const B = BENCH_L, slats = [], frame = [];
+  for (let i = 0; i < 3; i++) slats.push(new THREE.BoxGeometry(B, .035, .1).translate(0, .44, -.13 + i * .125));
+  for (let i = 0; i < 2; i++) slats.push(new THREE.BoxGeometry(B, .09, .03).translate(0, .63 + i * .15, .23));
+  const n = 4;
+  for (let k = 0; k < n; k++) {
+    const x = -B / 2 + .06 + k * (B - .12) / (n - 1);
+    frame.push(new THREE.BoxGeometry(.04, .42, .04).translate(x, .21, -.15));
+    frame.push(new THREE.BoxGeometry(.04, .86, .04).translate(x, .43, .25));
+    frame.push(new THREE.BoxGeometry(.04, .04, .44).translate(x, .42, .05));
+  }
+  for (const x of [-B / 2 + .02, B / 2 - .02]) {
+    // caño curvo del extremo (apoyabrazos)
+    frame.push(new THREE.BoxGeometry(.035, .035, .36).translate(x, .68, .05));
+    frame.push(new THREE.BoxGeometry(.035, .26, .035).translate(x, .55, -.13));
+  }
+  return { slats: mergeGeometries(slats), frame: mergeGeometries(frame) };
+})();
+function maskFrom(cols, rows, draw) {
+  const c = document.createElement('canvas'); c.width = cols; c.height = rows;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, cols, rows);
+  g.fillStyle = '#fff'; g.strokeStyle = '#fff';
+  draw(g, cols, rows);
+  const d = g.getImageData(0, 0, cols, rows).data;
+  // vista desde la cancha: la izquierda del espectador es +u y arriba son las filas de atrás
+  return (col, row) => d[((rows - 1 - row) * cols + (cols - 1 - col)) * 4] > 110;
+}
+function textMask(cols, rows, text, px, sx = 1) {
+  return maskFrom(cols, rows, g => {
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `900 ${px}px Arial Black, Arial, sans-serif`;
+    g.setTransform(sx, 0, 0, 1, 0, 0); g.fillText(text, cols / 2 / sx, rows / 2 + 1);
+  });
+}
+// Escudo pintado: óvalo blanco con las iniciales entrelazadas (versión simplificada)
+function emblemMask(cols, rows, rx, ry) {
+  return maskFrom(cols, rows, g => {
+    g.setTransform(rx / ry, 0, 0, 1, cols / 2, rows / 2);
+    g.lineWidth = 1.05; g.beginPath(); g.arc(0, 0, ry - .6, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = .8; g.beginPath(); g.arc(0, 0, ry - 2.1, 0, Math.PI * 2); g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `italic 900 ${ry * 1.25}px Arial Black, Arial, sans-serif`;
+    g.fillText('IR', 0, .6);
+  });
+}
+function signTex(text, w = 1024, h = 96, bg = '#0d2350', fg = '#ffffff', font = 64) {
+  return canvasTex(w, h, (g) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `700 ${font}px "Barlow Condensed", Arial`; g.fillText(text, w / 2, h / 2 + 3);
+  });
+}
+const fenceTex = canvasTex(64, 64, (g, w, h) => {
+  g.clearRect(0, 0, w, h); g.strokeStyle = '#d6dbe0'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h); g.moveTo(w, 0); g.lineTo(0, h); g.stroke();
+}, [1, 1]);
+M.navyConcrete = std(0x3a4a72, { roughness: .85 });
+M.mint = std(0x9fd5c3, { roughness: .5, metalness: .2 });
+M.aisle = std(0x9c9a95);
+M.benchSlat = std(0xffffff, { roughness: .7 });
+M.benchFrame = std(0x3a4150, { roughness: .5, metalness: .3 });
+
+function buildStand(cfg) {
+  const { rows, tread, riser, base, L } = cfg;
+  const v0 = cfg.v0 ?? 1.2, vEnd = v0 + rows * tread, top = base + rows * riser;
+  Object.assign(cfg, { v0, vEnd, top });
+  cfg.stepH = r => r < 0 ? base : base + (r + 1) * riser;
+  const grp = new THREE.Group();
+  grp.position.copy(cfg.origin);
+  grp.rotation.y = Math.atan2(cfg.dir.x, cfg.dir.z);
+  scene.add(grp); cfg.group = grp;
+
+  // Cuerpo escalonado (perfil extruido a lo largo de la tribuna). minH levanta el piso (p. ej. sobre el túnel)
+  const body = (u0, u1, minH = 0) => {
+    const wallTop = Math.max(base + (cfg.wall ?? 1), minH + .5);
+    const pts = [[0, 0], [0, wallTop], [.35, wallTop], [.35, Math.max(base, minH)], [v0, Math.max(base, minH)]];
+    for (let i = 0; i < rows; i++) { const h = Math.max(base + (i + 1) * riser, minH); pts.push([v0 + i * tread, h], [v0 + (i + 1) * tread, h]); }
+    pts.push([vEnd + .35, top], [vEnd + .35, top + 1.2], [vEnd + .7, top + 1.2], [vEnd + .7, 0]);
+    const sh = new THREE.Shape();
+    let last = null;
+    pts.forEach(([x, y], i) => { if (last && Math.abs(last[0] - x) < 1e-6 && Math.abs(last[1] - y) < 1e-6) return; i ? sh.lineTo(x, y) : sh.moveTo(x, y); last = [x, y]; });
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: u1 - u0, bevelEnabled: false });
+    geo.rotateY(-Math.PI / 2); geo.translate(u1, 0, 0);
+    const m = new THREE.Mesh(geo, cfg.bodyMat || M.concrete);
+    m.castShadow = m.receiveShadow = true; m.userData.stand = cfg;
+    grp.add(m); pickables.push(m);
+  };
+  if (cfg.raised) {
+    const { u0, u1, minH } = cfg.raised;
+    body(-L / 2, u0); body(u0, u1, minH); body(u1, L / 2);
+  } else body(-L / 2, L / 2);
+
+  // Cartel con el nombre sobre el muro del foso
+  if (cfg.banner) {
+    const bw = Math.min(L * .5, 40);
+    const ban = new THREE.Mesh(new THREE.PlaneGeometry(bw, .85), new THREE.MeshStandardMaterial({ map: signTex(cfg.banner, 1536, 64, '#0d2350', '#fff', 44), roughness: .6 }));
+    ban.rotation.y = Math.PI; ban.position.set(cfg.bannerU ?? 0, base + (cfg.wall ?? 1) - .5, -.02); grp.add(ban);
+  }
+
+  const tmp = new THREE.Object3D(), col = new THREE.Color();
+  cfg.cols = Math.floor((L - 1.2) / .5);
+  const aisles = cfg.aisles || [];
+  if (cfg.kind === 'platea' && cfg.benches) {
+    // Bancos corridos entre escaleras
+    const ranges = [];
+    let a = -L / 2 + .5;
+    [...aisles].sort((x, y) => x - y).forEach(au => { ranges.push([a, au - .8]); a = au + .8; });
+    ranges.push([a, L / 2 - .5]);
+    const list = [];
+    for (let r = 0; r < rows; r++) ranges.forEach(([r0, r1]) => {
+      const R = r1 - r0, n = Math.max(1, Math.round(R / 3.8)), B = (R - (n - 1) * .14) / n;
+      for (let i = 0; i < n; i++) {
+        const u = r0 + B / 2 + i * (B + .14);
+        if (cfg.skip && (cfg.skip(u - B / 2 + .2, r) || cfg.skip(u + B / 2 - .2, r) || cfg.skip(u, r))) continue;
+        list.push([u, r, B / BENCH_L]);
+      }
+    });
+    const slats = new THREE.InstancedMesh(benchGeo.slats, M.benchSlat, list.length);
+    const frame = new THREE.InstancedMesh(benchGeo.frame, M.benchFrame, list.length);
+    list.forEach(([u, r, s], i) => {
+      tmp.position.set(u, cfg.stepH(r), v0 + r * tread + tread * .42); tmp.scale.set(s, 1, 1); tmp.updateMatrix();
+      slats.setMatrixAt(i, tmp.matrix); frame.setMatrixAt(i, tmp.matrix);
+      col.setHSL(.62, .26, .32 + rnd() * .05); slats.setColorAt(i, col);
+    });
+    tmp.scale.set(1, 1, 1);
+    slats.castShadow = true; slats.receiveShadow = true; frame.castShadow = true;
+    slats.userData.stand = frame.userData.stand = cfg;
+    grp.add(slats, frame); pickables.push(slats, frame);
+  } else if (cfg.kind === 'platea') {
+    const cols = cfg.cols;
+    const mask = textMask(cols, rows, cfg.seatText, Math.round(rows * .85), 2);
+    const list = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const lat = c / (cols - 1), u = (lat - .5) * (L - 1.2);
+      if (cfg.skip && cfg.skip(u, r)) continue;
+      list.push([u, r, mask(c, r)]);
+    }
+    const im = new THREE.InstancedMesh(seatGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .55 }), list.length);
+    list.forEach(([u, r, on], i) => {
+      tmp.position.set(u, base + (r + 1) * riser, v0 + r * tread + tread * .48); tmp.updateMatrix();
+      im.setMatrixAt(i, tmp.matrix);
+      col.set(on ? 0xf3f5f8 : 0x1f4fb0); if (!on && rnd() < .04) col.set(0x2a5cc0);
+      im.setColorAt(i, col);
+    });
+    im.receiveShadow = true; im.castShadow = false; im.userData.stand = cfg;
+    grp.add(im); pickables.push(im);
+  } else if (cfg.emblem) {
+    // Tribuna pintada de azul con el escudo en blanco (pintura sobre contrahuellas y pisadas)
+    const n = Math.floor(L), mask = emblemMask(n, rows, cfg.emblem.rx, cfg.emblem.ry);
+    const cells = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < n; c++) if (mask(c, r)) cells.push([c - n / 2 + .5, r]);
+    const rise = new THREE.InstancedMesh(new THREE.BoxGeometry(1, riser * .98, .03), M.white, cells.length);
+    const step = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .02, tread), M.white, cells.length);
+    cells.forEach(([u, r], i) => {
+      tmp.position.set(u, base + r * riser + riser / 2, v0 + r * tread - .016); tmp.updateMatrix(); rise.setMatrixAt(i, tmp.matrix);
+      tmp.position.set(u, base + (r + 1) * riser + .011, v0 + r * tread + tread / 2); tmp.updateMatrix(); step.setMatrixAt(i, tmp.matrix);
+    });
+    rise.receiveShadow = step.receiveShadow = true;
+    grp.add(rise, step);
+  } else {
+    // Escalones con franjas pintadas
+    const n = Math.floor(L);
+    const im = new THREE.InstancedMesh(new THREE.BoxGeometry(.98, riser * .96, .03), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85 }), n * rows);
+    let k = 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < n; c++) {
+      tmp.position.set(c + .5 - L / 2, base + r * riser + riser / 2, v0 + r * tread - .016); tmp.updateMatrix();
+      im.setMatrixAt(k, tmp.matrix);
+      col.set(Math.floor(c / 6) % 2 === 0 ? cfg.paint[0] : cfg.paint[1]);
+      im.setColorAt(k++, col);
+    }
+    grp.add(im);
+  }
+  if (cfg.kind === 'popular') {
+    // Barandas antiavalancha
+    const railGeo = [];
+    for (let r = 4; r < rows - 1; r += 5) {
+      const h = cfg.stepH(r) + 1.05, v = v0 + (r + 1) * tread - .08;
+      railGeo.push(new THREE.BoxGeometry(L - 2, .06, .06).translate(0, h, v));
+      for (let u = -L / 2 + 1; u <= L / 2 - 1; u += 3) railGeo.push(new THREE.BoxGeometry(.06, 1.05, .06).translate(u, h - .52, v));
+    }
+    if (railGeo.length) { const rails = new THREE.Mesh(mergeGeometries(railGeo), cfg.railMat || M.metal); rails.castShadow = true; grp.add(rails); }
+    // Alambrado sobre el muro del foso
+    const fh = cfg.fenceH ?? 2.6, wt = base + (cfg.wall ?? 1);
+    const ft = fenceTex.clone(); ft.repeat.set(L / .9, fh / .9); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.needsUpdate = true;
+    const fence = new THREE.Mesh(new THREE.PlaneGeometry(L, fh), new THREE.MeshStandardMaterial({ map: ft, transparent: true, alphaTest: .35, side: THREE.DoubleSide, metalness: .4, roughness: .5 }));
+    fence.position.set(0, wt + fh / 2, .17); grp.add(fence);
+    const posts = [];
+    for (let u = -L / 2; u <= L / 2 + .01; u += 3) posts.push(new THREE.BoxGeometry(.09, fh + .2, .09).translate(u, wt + fh / 2 + .1, .17));
+    posts.push(new THREE.BoxGeometry(L, .08, .08).translate(0, wt + fh + .1, .17));
+    grp.add(new THREE.Mesh(mergeGeometries(posts), M.metal));
+  }
+  // Escaleras de circulación: medio escalón por fila y barandas verdes
+  if (aisles.length) {
+    const steps = [], rails = [];
+    aisles.forEach(au => {
+      for (let r = 0; r < rows - 1; r++) {
+        if (cfg.skip && cfg.skip(au, r + 1)) break;
+        steps.push(new THREE.BoxGeometry(1.4, riser / 2, tread / 2).translate(au, cfg.stepH(r) + riser / 4, v0 + r * tread + tread * .75));
+      }
+      steps.push(new THREE.BoxGeometry(1.4, (cfg.stepH(0) - base) / 2, .5).translate(au, base + (cfg.stepH(0) - base) / 4, v0 - .25));
+      const rr = Math.min(rows - 1, cfg.railRows ?? 8);
+      for (const s of [-.78, .78]) {
+        const a = V(au + s, base + .95, v0 - .6), b = V(au + s, cfg.stepH(rr) + .95, v0 + rr * tread + tread * .5);
+        rails.push(beam(a, b, .03));
+        for (let r = 0; r <= rr; r += 2) {
+          const h = r === 0 ? base : cfg.stepH(r - 1), v = r === 0 ? v0 - .55 : v0 + (r - 1) * tread + tread * .75;
+          const t = (v - a.z) / (b.z - a.z), y = lerp(a.y, b.y, t);
+          rails.push(new THREE.BoxGeometry(.04, y - h, .04).translate(au + s, (y + h) / 2, v));
+        }
+      }
+    });
+    grp.add(new THREE.Mesh(mergeGeometries(steps), M.aisle));
+    const rm = new THREE.Mesh(mergeGeometries(rails), M.mint); rm.castShadow = true; grp.add(rm);
+  }
+  grp.updateMatrixWorld(true);
+  cfg.labelPos = grp.localToWorld(new THREE.Vector3(0, top + 4, vEnd * .55));
+  if (cfg.extra) cfg.extra(cfg, grp);
+  stands.push(cfg);
+  return cfg;
+}
+function beam(a, b, r) {
+  const d = b.clone().sub(a), len = d.length();
+  const g = new THREE.CylinderGeometry(r, r, len, 6); g.translate(0, len / 2, 0);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
+  g.translate(a.x, a.y, a.z); return g;
+}
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+// Facha de los palcos: zócalo azul, ventanales con marco blanco
+const palcoTex = canvasTex(256, 160, (g, w, h) => {
+  g.fillStyle = '#f1f2f0'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#1b2d63'; g.fillRect(0, h * .58, w, h * .42);
+  const gl = g.createLinearGradient(0, 0, 0, h * .55); gl.addColorStop(0, '#9fb9d4'); gl.addColorStop(1, '#4f6f93');
+  g.fillStyle = gl; g.fillRect(10, 10, w - 20, h * .5);
+  g.fillStyle = '#f1f2f0'; g.fillRect(w / 2 - 3, 10, 6, h * .5);
+  g.fillStyle = '#e4e6e3'; g.fillRect(0, 0, 4, h); g.fillRect(w - 4, 0, 4, h);
+});
+palcoTex.wrapS = THREE.RepeatWrapping;
+const roofTex = canvasTex(64, 64, (g, w, h) => {
+  g.fillStyle = '#5b3c2a'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 8) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(255,220,180,.08)'; g.fillRect(x + 3, 0, 2, h); }
+}, [1, 1]);
+const OESTE = buildStand({
+  id: 'oeste', name: 'Platea Oeste', sub: 'La histórica · bancos y palcos', short: 'OESTE', banner: null,
+  kind: 'platea', benches: true, origin: V(-41, 0, 0), dir: V(-1, 0, 0), L: 104, rows: 22, tread: .85, riser: .42,
+  base: .9, v0: 3.4, wall: 1.15, bodyMat: M.navyConcrete,
+  raised: { u0: -2.7, u1: 2.7, minH: 2.8 },
+  aisles: [-40, -26, -13, 13, 26, 40], railRows: 21,
+  def: [9, .3],
+  skip: (u, r) => (u > -44.5 && u < 30.5 && r >= 18) || (u > 34.5 && u < 50.5 && r >= 17) || (Math.abs(u) < 2.9 && .9 + (r + 1) * .42 < 2.9),
+  extra(st, g) {
+    // Palcos: bloque largo arriba, con zócalo azul y ventanales
+    const pr = 18, pb = st.stepH(pr - 1), pv0 = st.v0 + pr * st.tread;
+    const u0 = -44, u1 = 30, len = u1 - u0, uc = (u0 + u1) / 2;
+    const ph = st.top + 3.3 - pb, pd = st.vEnd + .7 - pv0;
+    box(len, ph, pd, M.white, uc, pb + ph / 2, pv0 + pd / 2, g);
+    const ft = palcoTex.clone(); ft.repeat.set(len / 4.1, 1); ft.needsUpdate = true;
+    const fac = new THREE.Mesh(new THREE.PlaneGeometry(len, ph), new THREE.MeshStandardMaterial({ map: ft, roughness: .35, metalness: .1 }));
+    fac.rotation.y = Math.PI; fac.position.set(uc, pb + ph / 2, pv0 - .02); g.add(fac);
+    // Techo de chapa marrón a un agua que vuela sobre las filas altas, con columnas
+    const rv0 = pv0 - 6.5, rv1 = st.vEnd + 1.4, rd = rv1 - rv0, rhF = st.top + 4.3, rhB = st.top + 3.7;
+    const rt = roofTex.clone(); rt.repeat.set(len / 3, rd / 3); rt.wrapS = rt.wrapT = THREE.RepeatWrapping; rt.needsUpdate = true;
+    const roofMat = new THREE.MeshStandardMaterial({ map: rt, roughness: .75, metalness: .25, side: THREE.DoubleSide });
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(len + 2, .16, Math.hypot(rd, rhF - rhB)), roofMat);
+    roof.position.set(uc, (rhF + rhB) / 2, rv0 + rd / 2); roof.rotation.x = Math.atan2(rhF - rhB, rd); roof.castShadow = roof.receiveShadow = true; g.add(roof);
+    box(len + 2, .55, .12, std(0x4a3022), uc, rhF - .2, rv0 - .02, g, false);
+    const colGeo = [];
+    for (let u = u0 + 1; u <= u1 + .5; u += 6.2) {
+      const r = Math.floor((rv0 + .6 - st.v0) / st.tread), hb = st.stepH(r);
+      colGeo.push(new THREE.BoxGeometry(.16, rhF - hb, .16).translate(u, (rhF + hb) / 2, rv0 + .6));
+      colGeo.push(beam(V(u, rhF - .8, rv0 + .6), V(u, rhF - .1, rv0 + 2.6), .06));
+    }
+    g.add(new THREE.Mesh(mergeGeometries(colGeo), std(0x3d2a1f, { metalness: .4, roughness: .5 })));
+    // Edificio blanco vidriado (cabinas) hacia el sur
+    const wb = st.stepH(16), wv0 = st.v0 + 17 * st.tread, wh = st.top + 5.2 - wb, wd = st.vEnd + 1.2 - wv0;
+    box(16, wh, wd, M.white, 42.5, wb + wh / 2, wv0 + wd / 2, g);
+    box(15.4, 2.6, .1, M.glass, 42.5, st.top + 2.6, wv0 - .04, g, false);
+    box(15.4, .7, .1, M.navy, 42.5, st.top + .6, wv0 - .04, g, false);
+    box(17.4, .3, wd + 1.6, M.dark, 42.5, wb + wh + .15, wv0 + wd / 2 - .5, g);
+    // Boca del túnel en el muro del foso (bajo el sector elevado)
+    const mouth = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.5), new THREE.MeshBasicMaterial({ color: 0x07090d }));
+    mouth.rotation.y = Math.PI; mouth.position.set(0, 1.25, -.03); g.add(mouth);
+    box(4.2, .3, .3, M.blue, 0, 2.65, -.1, g, false);
+    box(.3, 2.8, .3, M.blue, -1.95, 1.4, -.1, g, false);
+    box(.3, 2.8, .3, M.blue, 1.95, 1.4, -.1, g, false);
+    // Cartel de la platea sobre el muro, a un costado del túnel
+    const ban = new THREE.Mesh(new THREE.PlaneGeometry(22, .6), new THREE.MeshStandardMaterial({ map: signTex('PLATEA OESTE', 1536, 64, '#1f2b4b', '#fff', 44), roughness: .6 }));
+    ban.rotation.y = Math.PI; ban.position.set(-20, st.base + .7, -.02); g.add(ban);
+  },
+});
+const ESTE = buildStand({
+  id: 'este', name: 'Platea Este', sub: 'Lateral este · frente al palco', short: 'ESTE', banner: 'PLATEA ESTE',
+  kind: 'platea', origin: V(41, 0, 0), dir: V(1, 0, 0), L: 100, rows: 14, tread: .85, riser: .4, base: 2.2,
+  seatText: 'C.S.I.R.', def: [6, .5],
+});
+const SUR = buildStand({
+  id: 'sur', name: 'Popular Sur «Don Salvador Iúdica»', sub: 'Cabecera sur · la más grande', short: 'IÚDICA', banner: null,
+  kind: 'popular', origin: V(0, 0, 57), dir: V(0, 0, 1), L: 82, rows: 17, tread: .7, riser: .4, base: .9, wall: 1.1,
+  bodyMat: M.navyConcrete, emblem: { rx: 10.5, ry: 7.4 }, fenceH: 2.4, railMat: M.navyConcrete, def: [8, .5],
+  aisles: [-30, 30], railRows: 0,
+  extra(st, g) {
+    // Cartelito sobre el borde superior
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(4.6, .9), new THREE.MeshStandardMaterial({ map: signTex('DON SALVADOR IÚDICA', 512, 100, '#1f2b4b', '#fff', 50) }));
+    s.rotation.y = Math.PI; s.position.set(-24, st.top + .7, st.vEnd + .3); g.add(s);
+  },
+});
+const NORTE = buildStand({
+  id: 'norte', name: 'Popular Norte «Alfredo Luis Vila»', sub: 'Cabecera norte · visitantes', short: 'VILA', banner: 'POPULAR NORTE · ALFREDO LUIS VILA',
+  kind: 'popular', origin: V(0, 0, -57), dir: V(0, 0, -1), L: 78, rows: 15, tread: .74, riser: .38, base: 2.4,
+  paint: [0xc9c5bc, 0xb2ada3], def: [7, .5],
+  extra(st, g) {
+    // Pantalla LED sobre la cabecera norte
+    const scr = canvasTex(1024, 448, (c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#163a86'); gr.addColorStop(1, '#0a1d45');
+      c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '800 112px "Barlow Condensed", Arial'; c.fillText('INDEPENDIENTE', w / 2, 150);
+      c.font = '800 112px "Barlow Condensed", Arial'; c.fillText('RIVADAVIA', w / 2, 262);
+      c.fillStyle = '#8fb3f2'; c.font = '700 46px "Barlow Condensed", Arial'; c.fillText('LA CATEDRAL DEL PARQUE · MENDOZA', w / 2, 360);
+      c.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < h; y += 4) c.fillRect(0, y, w, 1);
+    });
+    const mat = new THREE.MeshStandardMaterial({ map: scr, emissive: 0xffffff, emissiveMap: scr, emissiveIntensity: .7, roughness: .4 });
+    st.screenMat = mat;
+    const sw = 17, sh2 = 7.4, y = st.top + 1.2 + 1.5 + sh2 / 2, v = st.vEnd + .6;
+    box(sw + .8, sh2 + .8, .5, M.dark, 0, y, v + .28, g);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh2), mat); s.rotation.y = Math.PI; s.position.set(0, y, v); g.add(s);
+    for (const u of [-6, 6]) box(.5, y - sh2 / 2, .5, M.metal, u, (y - sh2 / 2) / 2, v + .4, g);
+  },
+});
+
+// ---------- Túnel y vestuarios (debajo de la Platea Oeste) ----------
+// El pasillo corre bajo el sector elevado de la platea; los vestuarios quedan más atrás, bajo las filas altas.
+const tunnel = new THREE.Group(); scene.add(tunnel);
+{
+  const wallMat = std(0xe9edf2, { roughness: .8 });
+  const floorTex = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#8d96a1'; g.fillRect(0, 0, w, h); g.strokeStyle = '#7b848f'; g.lineWidth = 2;
+    for (let i = 0; i <= w; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+  }, [10, 6]);
+  const ceilMat = std(0xeef1f5, { emissive: 0x6b6f75 });
+  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .7 });
+  const slab = (x0, x1, z0, z1) => {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), floorMat);
+    f.rotation.x = -Math.PI / 2; f.position.set((x0 + x1) / 2, .05, (z0 + z1) / 2); f.receiveShadow = true; tunnel.add(f);
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), ceilMat);
+    c.rotation.x = Math.PI / 2; c.position.set((x0 + x1) / 2, 2.5, (z0 + z1) / 2); c.castShadow = true; tunnel.add(c);
+  };
+  slab(-50, -41, -2, 2);           // pasillo (bajo el sector elevado)
+  slab(-62.2, -50, -11.2, 11.2);   // vestuarios
+  const H = 2.5, t = .15;
+  const wall = (x0, x1, z0, z1, mat = wallMat) => { const w = Math.max(Math.abs(x1 - x0), t), d = Math.max(Math.abs(z1 - z0), t); return box(w, H, d, mat, (x0 + x1) / 2, H / 2, (z0 + z1) / 2, tunnel); };
+  // pasillo: paredes a z = ±2 con puertas en x ∈ [-57, -54.6]
+  for (const s of [-1, 1]) {
+    wall(-41.3, -54.6, 2 * s, 2 * s); wall(-57, -62.2, 2 * s, 2 * s);
+    wall(-50, -62.2, 11.2 * s, 11.2 * s);           // pared exterior del vestuario
+    wall(-50, -50, 2 * s, 11.2 * s);                 // frente del vestuario
+    box(13.2, .5, .02, M.blue, -47.95, 1.1, 2 * s - .09 * s, tunnel, false);
+    for (let i = 0; i < 8; i++) box(.55, 1.9, .9, M.blue, -61.6, .95, s * (3 + i * 1.0), tunnel, false);
+    box(5.5, .45, .45, std(0xc69c6d), -59.6, .23, s * 10.4, tunnel, false);
+    box(.45, .45, 6.5, std(0xc69c6d), -60.6, .23, s * 6.6, tunnel, false);
+  }
+  wall(-62.2, -62.2, -11.2, 11.2); // fondo
+  const sign = (txt, x, y, z, ry, w = 3.2) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, .42), new THREE.MeshBasicMaterial({ map: signTex(txt, 1024, 136, '#0d2350', '#fff', 84) })); m.position.set(x, y, z); m.rotation.y = ry; tunnel.add(m); };
+  sign('VESTUARIO LOCAL', -55.8, 2.15, -1.91, 0);
+  sign('VESTUARIO VISITANTE', -55.8, 2.15, 1.91, Math.PI);
+  sign('INDEPENDIENTE RIVADAVIA · LA CATEDRAL', -62.05, 1.7, 0, Math.PI / 2, 3.6);
+  sign('SALIDA AL CAMPO', -42.2, 2.18, 0, -Math.PI / 2, 2.6);
+  for (const [x, z] of [[-45, 0], [-58, 0], [-57, -7], [-57, 7]]) {
+    const pl = new THREE.PointLight(0xfff1dc, 7, 13, 1.2); pl.position.set(x, 2.3, z); tunnel.add(pl);
+    box(1.2, .05, .25, new THREE.MeshBasicMaterial({ color: 0xffffff }), x, 2.46, z, tunnel, false);
+  }
+}
+const ZONES = [
+  [-40.6, 40.6, -56.4, 56.4],     // campo + perímetro
+  [-61.6, -40, -1.6, 1.6],        // pasillo del túnel
+  [-61.6, -50.5, -10.6, -2.4],    // vestuario local
+  [-61.6, -50.5, 2.4, 10.6],      // vestuario visitante
+  [-56.8, -54.8, -10.6, 10.6],    // puertas
+];
+const inZones = (x, z) => ZONES.some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
+
+// Edificios altos y una grúa al sudeste (se ven detrás de la Popular Sur)
+{
+  const aptTex = canvasTex(128, 256, (g, w, h) => {
+    g.fillStyle = '#d8cdb8'; g.fillRect(0, 0, w, h);
+    for (let y = 6; y < h; y += 16) {
+      g.fillStyle = '#4c5866'; for (let x = 6; x < w; x += 20) g.fillRect(x, y, 14, 9);
+      g.fillStyle = '#efeae0'; g.fillRect(0, y + 10, w, 3);
+    }
+  }, [1, 1]);
+  const aptMat = new THREE.MeshStandardMaterial({ map: aptTex, roughness: .85 });
+  [[118, 170, 26, 46, 20], [152, 196, 22, 60, 22], [98, 228, 30, 34, 18], [175, 150, 18, 40, 18]].forEach(([x, z, w, h, d]) => {
+    const t = aptTex.clone(); t.repeat.set(w / 14, h / 28); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true;
+    const m = aptMat.clone(); m.map = t;
+    box(w, h, d, m, x, h / 2, z);
+    box(w + .6, .6, d + .6, M.white, x, h + .3, z, scene, false);
+  });
+  const crane = std(0xe39b2c, { roughness: .6 });
+  box(1.4, 70, 1.4, crane, 132, 35, 212);
+  box(48, 1.1, 1.1, crane, 120, 69, 212);
+  box(4, 3, 3, M.concreteDark, 138, 67.5, 212);
+}
+
+// ---------- Torres de iluminación ----------
+const lampTex = canvasTex(256, 160, (g, w, h) => {
+  g.fillStyle = '#20242b'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < 5; y++) for (let x = 0; x < 8; x++) {
+    const gr = g.createRadialGradient(18 + x * 31, 18 + y * 31, 2, 18 + x * 31, 18 + y * 31, 13);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(.6, '#e6eefc'); gr.addColorStop(1, '#5a6372');
+    g.fillStyle = gr; g.beginPath(); g.arc(18 + x * 31, 18 + y * 31, 12, 0, 7); g.fill();
+  }
+});
+const lampMat = new THREE.MeshStandardMaterial({ color: 0x777777, map: lampTex, emissive: 0xffffff, emissiveMap: lampTex, emissiveIntensity: 0, roughness: .4 });
+const spots = [];
+for (const [tx, tz] of [[-56, -66], [56, -66], [-56, 66], [56, 66]]) {
+  const H = 40, g = new THREE.Group(); g.position.set(tx, 0, tz); scene.add(g);
+  const parts = [], lv = 9;
+  const cnr = (y) => { const k = lerp(1.9, .7, y / H); return [V(-k, y, -k), V(k, y, -k), V(k, y, k), V(-k, y, k)]; };
+  for (let i = 0; i < lv; i++) {
+    const y0 = i * H / lv, y1 = (i + 1) * H / lv, a = cnr(y0), b = cnr(y1);
+    for (let j = 0; j < 4; j++) {
+      parts.push(beam(a[j], b[j], .11));
+      parts.push(beam(a[j], b[(j + 1) % 4], .05));
+      parts.push(beam(b[j], b[(j + 1) % 4], .05));
+    }
+  }
+  const tower = new THREE.Mesh(mergeGeometries(parts), M.metal); tower.castShadow = true; g.add(tower);
+  box(3.4, .3, 3.4, M.metal, 0, H, 0, g);
+  g.updateMatrixWorld(true);
+  const head = new THREE.Group(); head.position.set(0, H + 3, 0); g.add(head);
+  head.lookAt(tx * .1, 0, tz * .1);
+  box(9.6, 6, .5, M.dark, 0, 0, -.1, head);
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(9, 5.4), lampMat); panel.position.z = .2; head.add(panel);
+  const sp = new THREE.SpotLight(0xf3f6ff, 0, 0, .62, .55, 0);
+  sp.position.set(tx, H + 3, tz); sp.target.position.set(-tx * .25, 0, -tz * .25);
+  scene.add(sp, sp.target); spots.push(sp);
+}
+
+// ---------- Árboles del parque ----------
+{
+  const N = 1100;
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.22, .34, 1, 6).translate(0, .5, 0), M.trunk, N);
+  const leaves = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), M.leaf, N);
+  const tmp = new THREE.Object3D(), c = new THREE.Color();
+  const blocked = (x, z) =>
+    (Math.abs(x) < 80 && Math.abs(z) < 92) || Math.abs(x + 132) < 15 ||
+    (x > -58 && x < 60 && z > 92 && z < 132) || (x > -42 && x < 80 && z > 194 && z < 236) ||
+    (x > 128 && x < 222 && z > -50 && z < 108) || (x > 80 && x < 195 && z > 130 && z < 250);
+  let k = 0, tries = 0;
+  const place = (x, z, s) => {
+    if (k >= N || blocked(x, z)) return;
+    const th = 3 + rnd() * 3 * s, cr = (2.6 + rnd() * 2.4) * s;
+    tmp.position.set(x, 0, z); tmp.rotation.set(0, 0, 0); tmp.scale.set(1, th, 1); tmp.updateMatrix(); trunks.setMatrixAt(k, tmp.matrix);
+    tmp.position.set(x, th + cr * .7, z); tmp.rotation.set(rnd(), rnd() * 6, 0); tmp.scale.set(cr, cr * (.85 + rnd() * .3), cr); tmp.updateMatrix(); leaves.setMatrixAt(k, tmp.matrix);
+    c.setHSL(.22 + rnd() * .1, .35 + rnd() * .2, .26 + rnd() * .12); leaves.setColorAt(k, c);
+    k++;
+  };
+  // Hileras de plátanos sobre Boulogne Sur Mer
+  for (let z = -700; z <= 700; z += 11) { place(-119, z + rnd() * 2, 1.1); place(-145, z + rnd() * 2, 1.1); }
+  while (k < N && tries++ < 20000) {
+    const a = rnd() * Math.PI * 2, r = 85 + Math.pow(rnd(), .8) * 520;
+    place(Math.cos(a) * r, Math.sin(a) * r, .9 + rnd() * .5);
+  }
+  trunks.count = leaves.count = k;
+  trunks.castShadow = leaves.castShadow = true; leaves.receiveShadow = true;
+  scene.add(trunks, leaves);
+}
+
+// ---------- Cordillera al oeste ----------
+function ridge(R, depth, hMin, hMax, span, snow, cLow, cMid, cTop) {
+  const N = 240, pos = [], colr = [], idx = [], ph = [rnd() * 6, rnd() * 6, rnd() * 6, rnd() * 6];
+  const C = [new THREE.Color(cLow), new THREE.Color(cMid), new THREE.Color(cTop), new THREE.Color(0xf4f6fa)];
+  for (let j = 0; j <= N; j++) {
+    const t = j / N, ang = Math.PI - span / 2 + span * t + TILT;
+    const n = .5 + .25 * Math.sin(t * 9 + ph[0]) + .14 * Math.sin(t * 23 + ph[1]) + .07 * Math.sin(t * 61 + ph[2]) + .04 * Math.sin(t * 150 + ph[3]);
+    const edge = smooth(0, .12, t) * smooth(1, .88, t);
+    const H = (hMin + (hMax - hMin) * n) * (.35 + .65 * edge);
+    const lv = [[R, -40, C[0]], [R + depth * .45, H * (.5 + .1 * Math.sin(t * 40 + ph[1])), C[1]], [R + depth, H, H > snow ? C[3] : C[2]]];
+    lv.forEach(([r, y, cc]) => { pos.push(Math.cos(ang) * r, y, Math.sin(ang) * r); colr.push(cc.r, cc.g, cc.b); });
+  }
+  for (let j = 0; j < N; j++) for (let k = 0; k < 2; k++) { const a = j * 3 + k, b = (j + 1) * 3 + k; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, fog: false, flatShading: true, side: THREE.DoubleSide }));
+  scene.add(m);
+}
+ridge(3800, 500, 560, 980, 1.9, 760, 0x5e6680, 0x7d8398, 0x9ea3b4);
+ridge(2700, 300, 260, 520, 2.1, 9999, 0x6e6458, 0x8a7d70, 0x9c8f80);
+ridge(1600, 160, 90, 220, 1.6, 9999, 0x6d6a4e, 0x857b5f, 0x93876a);
+
+// ---------- Hora del día ----------
+const cDay = [new THREE.Color(0x3f82d4), new THREE.Color(0xcfe4f4)];
+const cGold = [new THREE.Color(0x4f66a6), new THREE.Color(0xf2a96c)];
+const cNight = [new THREE.Color(0x050b1e), new THREE.Color(0x15213f)];
+const tc = new THREE.Color(), bc = new THREE.Color();
+function setTime(min) {
+  const h = min / 60, SR = 6.2, SS = 20.8, dt = (h - SR) / (SS - SR);
+  let el, az;
+  if (dt >= 0 && dt <= 1) { el = Math.sin(dt * Math.PI) * 1.15; az = dt * Math.PI; }
+  else { const d = dt < 0 ? -dt : dt - 1; el = -Math.min(.5, d * 2.2); az = dt < 0 ? 0 : Math.PI; }
+  // de este (mañana) a oeste (tarde) pasando por el norte, como en el hemisferio sur
+  const dir = V(Math.cos(az) * Math.cos(el), Math.sin(el), -Math.sin(az) * Math.cos(el)).applyAxisAngle(V(0, 1, 0), TILT);
+  const day = smooth(-.1, .12, el), gold = 1 - smooth(.04, .42, el);
+  tc.copy(cDay[0]).lerp(cGold[0], gold); bc.copy(cDay[1]).lerp(cGold[1], gold);
+  tc.lerp(cNight[0], 1 - day); bc.lerp(cNight[1], 1 - day);
+  skyU.top.value.copy(tc); skyU.bottom.value.copy(bc);
+  skyU.sunDir.value.copy(dir);
+  skyU.sunCol.value.set(0xfff2d8).lerp(new THREE.Color(0xff9a52), gold).multiplyScalar(smooth(-.06, .04, el));
+  scene.fog.color.copy(bc);
+  sun.position.copy(dir).multiplyScalar(320);
+  sun.color.set(0xfff4e4).lerp(new THREE.Color(0xffa766), gold);
+  sun.intensity = 3.1 * smooth(-.02, .1, el);
+  sun.visible = sun.intensity > .01;
+  hemi.intensity = .22 + 1.05 * day;
+  hemi.color.copy(tc).lerp(new THREE.Color(0xffffff), .35);
+  stars.material.opacity = 1 - smooth(-.25, -.02, el);
+  const lights = 1 - smooth(.03, .2, el);
+  spots.forEach(s => s.intensity = 2.4 * lights);
+  lampMat.emissiveIntensity = 2.6 * lights;
+  NORTE.screenMat.emissiveIntensity = .6 + 1.1 * (1 - day);
+  adMats.forEach(m => m.emissiveIntensity = .2 + .9 * (1 - day));
+  renderer.toneMappingExposure = 1;
+  const hh = String(Math.floor(min / 60)).padStart(2, '0'), mm = String(Math.round(min % 60)).padStart(2, '0');
+  $('tTime').value = `${hh}:${mm}`; $('tRange').value = min;
+}
+
+// ---------- Controles de cámara ----------
+const controls = new OrbitControls(camera, canvas);
+Object.assign(controls, { enableDamping: true, dampingFactor: .08, minDistance: 45, maxDistance: 420, maxPolarAngle: 1.42, enabled: false });
+controls.target.set(0, 4, 0);
+const OV = { pos: V(118, 92, 132), target: V(0, 4, 0) };
+
+let mode = 'intro';           // overview | stand | field | moving
+let cur = null;               // tribuna actual
+const fp = { yaw: 0, pitch: 0, seated: true, row: 0, lat: .5, y: 0 };
+let tween = null;
+const keys = {};
+let showLabels = true;
+
+const lookQuat = (eye, target) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(eye, target, V(0, 1, 0)));
+const ypQuat = (y, p) => new THREE.Quaternion().setFromEuler(new THREE.Euler(p, y, 0, 'YXZ'));
+function flyTo(pos, quat, dur, done, fov) {
+  tween = { t0: performance.now(), dur, p0: camera.position.clone(), q0: camera.quaternion.clone(), p1: pos, q1: quat, f0: camera.fov, f1: fov ?? camera.fov, done };
+}
+
+function standLocal(st, row, lat) {
+  const u = (lat - .5) * (st.L - 1.2);
+  const v = st.v0 + row * st.tread + st.tread * .55;
+  return { u, v };
+}
+function fixSpot(st, row, lat) {
+  row = clamp(Math.round(row), 0, st.rows - 1); lat = clamp(lat, 0, 1);
+  if (st.skip) {
+    const { u } = standLocal(st, row, lat);
+    if (st.skip(u, row)) {
+      let best = row;
+      for (let d = 1; d < st.rows; d++) {
+        if (row - d >= 0 && !st.skip(u, row - d)) { best = row - d; break; }
+        if (row + d < st.rows && !st.skip(u, row + d)) { best = row + d; break; }
+      }
+      row = best;
+    }
+  }
+  return [row, lat];
+}
+function seatWorld(st, row, lat) {
+  const { u, v } = standLocal(st, row, lat);
+  const eye = st.kind === 'platea' ? 1.12 : 1.6;
+  return st.group.localToWorld(V(u, st.base + (row + 1) * st.riser + eye, v));
+}
+function lookFromSeat(p) {
+  const t = V(clamp(p.x, -32, 32) * .45, 0, clamp(p.z, -46, 46) * .45);
+  const d = t.sub(p);
+  return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) * .8 };
+}
+
+function goOverview(dur = 1500) {
+  mode = 'moving'; cur = null; controls.enabled = false;
+  flyTo(OV.pos.clone(), lookQuat(OV.pos, OV.target), dur, () => {
+    mode = 'overview'; controls.target.copy(OV.target); controls.enabled = true; controls.update();
+  }, 45);
+  ui();
+}
+function goStand(st, row, lat, dur = 1500) {
+  [row, lat] = fixSpot(st, row ?? st.def[0], lat ?? st.def[1]);
+  if (mode === 'overview') saveOverview();
+  const p = seatWorld(st, row, lat), lk = lookFromSeat(p);
+  Object.assign(fp, { row, lat, yaw: lk.yaw, pitch: lk.pitch, seated: true, y: p.y });
+  cur = st; controls.enabled = false;
+  if (dur === 0) { tween = null; camera.fov = 62; camera.updateProjectionMatrix(); camera.position.copy(p); camera.rotation.set(fp.pitch, fp.yaw, 0); mode = 'stand'; ui(); return; }
+  mode = 'moving';
+  flyTo(p, ypQuat(fp.yaw, fp.pitch), dur, () => { mode = 'stand'; camera.rotation.set(fp.pitch, fp.yaw, 0); }, 62);
+  ui();
+}
+function goField() {
+  if (mode === 'overview') saveOverview();
+  cur = null; controls.enabled = false; mode = 'moving';
+  const p = V(-27, 1.7, 0);
+  Object.assign(fp, { yaw: -Math.PI / 2, pitch: -.04, y: 1.7 });
+  flyTo(p, ypQuat(fp.yaw, fp.pitch), 1600, () => { mode = 'field'; camera.rotation.set(fp.pitch, fp.yaw, 0); ui(); }, 66);
+  ui('field');
+}
+function saveOverview() { OV.pos.copy(camera.position); OV.target.copy(controls.target); }
+
+// ---------- Interfaz ----------
+const list = $('list');
+const items = [];
+function addItem(key, title, sub, cls, onClick, icon) {
+  const b = document.createElement('button'); b.className = 'item ' + (cls || ''); b.type = 'button';
+  b.innerHTML = `<span class="ic" style="${icon || ''}"></span><span><strong>${title}</strong>${sub ? `<small>${sub}</small>` : ''}</span><span class="go">↗</span>`;
+  b.addEventListener('click', onClick); list.appendChild(b); items.push([key, b]);
+}
+addItem('overview', 'Vista general', '', '', () => goOverview(), 'background:#0d2350');
+addItem('field', 'Ir al campo de juego', '', 'field', () => goField(), 'background:#4a9a44;border-radius:50%');
+stands.forEach(st => addItem(st.id, st.name, st.sub, '', () => goStand(st), st.kind === 'platea' ? 'background:#1d4ea8' : 'background:#9fb2d6;border-radius:4px 9px 9px 4px'));
+
+const labelsEl = $('labels');
+stands.forEach(st => {
+  const b = document.createElement('button'); b.className = 'lbl'; b.textContent = st.short;
+  b.setAttribute('aria-label', 'Ver la cancha desde ' + st.name);
+  b.addEventListener('click', () => goStand(st)); labelsEl.appendChild(b); st.labelEl = b;
+});
+
+const HINTS = {
+  overview: 'Tocá la cancha o una grada · Arrastrá para girar',
+  platea: 'WASD o flechas · Shift para correr · Arrastrá para mirar · Tocá una butaca para sentarte',
+  popular: 'WASD o flechas · Shift para correr · Arrastrá para mirar · Tocá un escalón para pararte ahí',
+  field: 'WASD o flechas · Shift para correr · Arrastrá para mirar · El túnel está bajo la Platea Oeste',
+};
+function ui(force) {
+  const m = force || (mode === 'moving' ? (cur ? 'stand' : 'overview') : mode);
+  const key = m === 'stand' && cur ? cur.id : m;
+  items.forEach(([k, b]) => b.classList.toggle('on', k === key));
+  $('pointPanel').hidden = !(m === 'stand' && cur);
+  $('sideHint').textContent = m === 'stand' ? 'Usá el mapa, los controles o tocá un lugar de la tribuna para moverte.' : m === 'field' ? 'Caminá por la cancha o entrá por el túnel a los vestuarios.' : 'Elegí la cancha o una tribuna.';
+  $('hint').textContent = m === 'stand' && cur ? HINTS[cur.kind] : HINTS[m] || HINTS.overview;
+  if (m === 'stand' && cur) {
+    $('rowR').max = cur.rows; $('rowR').value = fp.row + 1; $('latR').value = Math.round(fp.lat * 1000);
+    $('rowInfo').textContent = `${cur.kind === 'platea' ? 'Fila' : 'Escalón'} ${fp.row + 1}/${cur.rows}`;
+    drawMini();
+  }
+  badge(m);
+}
+function spotText() {
+  if (!cur) return '';
+  if (fp.row < 0) return 'Pasillo del foso';
+  if (cur.kind === 'platea') return `Fila ${fp.row + 1} · Asiento ${Math.round(fp.lat * (cur.cols - 1)) + 1}`;
+  const side = fp.lat < .33 ? 'sector izquierdo' : fp.lat > .67 ? 'sector derecho' : 'sector central';
+  return `Escalón ${fp.row + 1} · ${side}`;
+}
+function badge(m) {
+  let t = 'Vista general', s = '';
+  if (m === 'stand' && cur) { t = cur.name.replace(/«|»/g, ''); s = spotText() + (fp.seated ? '' : ' · caminando'); }
+  else if (m === 'field') { const inT = camera.position.x < -41; t = inT ? 'Túnel y vestuarios' : 'Campo de juego'; s = inT ? 'Debajo de la Platea Oeste' : '100 × 70 m'; }
+  $('badgeTitle').textContent = t; $('badgeSub').textContent = s;
+}
+
+// Minimapa de la tribuna
+const mini = $('mini'), mg = mini.getContext('2d');
+const MX0 = 26, MX1 = 514, MY0 = 16, MY1 = 186;
+function drawMini() {
+  if (!cur) return;
+  const w = mini.width, h = mini.height, st = cur;
+  mg.fillStyle = '#13295a'; mg.fillRect(0, 0, w, h);
+  const rh = (MY1 - MY0) / st.rows;
+  for (let r = 0; r < st.rows; r++) {
+    const y = MY1 - (r + 1) * rh;
+    mg.fillStyle = r % 2 ? '#2d5bb4' : '#3466c2';
+    if (st.kind === 'popular') mg.fillStyle = r % 2 ? '#56627c' : '#616e8a';
+    mg.fillRect(MX0, y + 1, MX1 - MX0, rh - 2);
+  }
+  if (st.skip) {
+    // sectores sin lugares (palcos, cabinas, túnel)
+    const N = 160, cw = (MX1 - MX0) / N;
+    mg.fillStyle = '#0b1d42';
+    for (let r = 0; r < st.rows; r++) for (let c = 0; c < N; c++) {
+      const u = ((c + .5) / N - .5) * (st.L - 1.2);
+      if (st.skip(u, r)) mg.fillRect(MX0 + c * cw, MY1 - (r + 1) * rh, cw + .5, rh);
+    }
+  }
+  if (st.id === 'oeste') {
+    const ux = u => MX0 + (u / (st.L - 1.2) + .5) * (MX1 - MX0);
+    const rr = Math.floor((st.v0 + 18 * st.tread - 6.5 - st.v0) / st.tread);
+    mg.fillStyle = 'rgba(160,110,80,.28)'; mg.fillRect(ux(-45), MY0, ux(31) - ux(-45), MY1 - rr * rh - MY0);
+    mg.fillStyle = '#c9d6ef'; mg.font = '600 15px Inter'; mg.textAlign = 'center';
+    mg.fillText('Palcos', ux(-7), MY0 + 16); mg.fillText('Cabinas', ux(42.5), MY0 + 16);
+  }
+  mg.fillStyle = '#3f8a3a'; mg.fillRect(MX0, MY1 + 8, MX1 - MX0, 30);
+  mg.fillStyle = '#e8f0e4'; mg.font = '600 15px Inter'; mg.textAlign = 'center'; mg.fillText('Cancha', w / 2, MY1 + 28);
+  if (fp.row >= 0) {
+    const x = MX0 + fp.lat * (MX1 - MX0), y = MY1 - (fp.row + .5) * rh;
+    mg.fillStyle = 'rgba(242,194,48,.35)'; mg.beginPath(); mg.arc(x, y, 14, 0, 7); mg.fill();
+    mg.fillStyle = '#f2c230'; mg.strokeStyle = '#0b1d42'; mg.lineWidth = 2.5; mg.beginPath(); mg.arc(x, y, 7, 0, 7); mg.fill(); mg.stroke();
+  }
+}
+function miniPick(e) {
+  if (!cur) return;
+  const r = mini.getBoundingClientRect();
+  const x = (e.clientX - r.left) * mini.width / r.width, y = (e.clientY - r.top) * mini.height / r.height;
+  const lat = (x - MX0) / (MX1 - MX0), row = Math.floor((MY1 - y) / (MY1 - MY0) * cur.rows);
+  goStand(cur, clamp(row, 0, cur.rows - 1), lat, 0);
+}
+let miniDrag = false;
+mini.addEventListener('pointerdown', e => { miniDrag = true; mini.setPointerCapture(e.pointerId); miniPick(e); });
+mini.addEventListener('pointermove', e => { if (miniDrag) miniPick(e); });
+mini.addEventListener('pointerup', () => miniDrag = false);
+$('rowR').addEventListener('input', e => cur && goStand(cur, +e.target.value - 1, fp.lat, 0));
+$('latR').addEventListener('input', e => cur && goStand(cur, fp.row < 0 ? 0 : fp.row, +e.target.value / 1000, 0));
+
+// Botones de cámara
+$('bLabels').addEventListener('click', e => { showLabels = !showLabels; e.currentTarget.setAttribute('aria-pressed', String(!showLabels)); e.currentTarget.title = showLabels ? 'Ocultar nombres' : 'Mostrar nombres'; });
+function zoom(k) {
+  if (mode === 'overview') {
+    const off = camera.position.clone().sub(controls.target);
+    off.setLength(clamp(off.length() * k, controls.minDistance, controls.maxDistance));
+    camera.position.copy(controls.target).add(off);
+  } else if (mode === 'stand' || mode === 'field') {
+    camera.fov = clamp(camera.fov * k, 18, 80); camera.updateProjectionMatrix();
+  }
+}
+$('bIn').addEventListener('click', () => zoom(.8));
+$('bOut').addEventListener('click', () => zoom(1.25));
+$('bReset').addEventListener('click', () => {
+  if (mode === 'stand') { camera.fov = 62; camera.updateProjectionMatrix(); goStand(cur, fp.row < 0 ? 0 : fp.row, fp.lat, 500); }
+  else if (mode === 'field') { camera.fov = 66; camera.updateProjectionMatrix(); fp.pitch = -.04; }
+  else { OV.pos.set(118, 92, 132); OV.target.set(0, 4, 0); goOverview(1000); }
+});
+
+// Hora
+$('tRange').addEventListener('input', e => setTime(+e.target.value));
+$('tTime').addEventListener('change', e => { const [h, m] = e.target.value.split(':').map(Number); if (!isNaN(h)) setTime(h * 60 + (m || 0)); });
+document.querySelectorAll('.pre button').forEach(b => b.addEventListener('click', () => animTime(+b.dataset.t)));
+let timeAnim = null;
+function animTime(to) { timeAnim = { from: +$('tRange').value, to, t0: performance.now() }; }
+
+// ---------- Puntero: arrastrar para mirar, tocar para elegir ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let drag = null, hoverT = 0;
+function pick(e) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects([...pickables, pitch], false);
+  return hits[0] || null;
+}
+canvas.addEventListener('pointerdown', e => {
+  canvas.focus();
+  drag = { x: e.clientX, y: e.clientY, moved: false, yaw: fp.yaw, pitch: fp.pitch };
+  if (mode === 'stand' || mode === 'field') canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 5) drag.moved = true;
+    if ((mode === 'stand' || mode === 'field') && drag.moved) {
+      const k = camera.fov / 62 * .0042;
+      fp.yaw = drag.yaw + dx * k; fp.pitch = clamp(drag.pitch + dy * k, -1.35, 1.35);
+      camera.rotation.set(fp.pitch, fp.yaw, 0);
+    }
+    return;
+  }
+  const now = performance.now(); if (now - hoverT < 60) return; hoverT = now;
+  if (mode === 'overview' || mode === 'stand' || mode === 'field') {
+    const h = pick(e);
+    const st = h && h.object.userData.stand;
+    canvas.classList.toggle('pick', !!(st || (h && h.object === pitch && mode === 'overview')));
+    if (mode === 'overview') $('hint').textContent = st ? `${st.name.replace(/«|»/g, '')} · tocá para ir` : h && h.object === pitch ? 'Campo de juego · tocá para bajar' : HINTS.overview;
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  const d = drag; drag = null;
+  if (!d || d.moved) return;
+  const h = pick(e); if (!h) return;
+  const st = h.object.userData.stand;
+  if (mode === 'overview') { if (st) goStand(st); else if (h.object === pitch) goField(); }
+  else if (mode === 'stand' || mode === 'field') {
+    if (st) {
+      const loc = st.group.worldToLocal(h.point.clone());
+      const row = Math.floor((loc.z - st.v0) / st.tread), lat = loc.x / (st.L - 1.2) + .5;
+      if (st === cur && row >= 0) goStand(st, row, lat, 650);
+      else if (row >= 0) goStand(st, row, lat, 1400);
+      else goStand(st);
+    }
+  }
+});
+canvas.addEventListener('wheel', e => { if (mode === 'stand' || mode === 'field') { e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : .92); } }, { passive: false });
+
+let viewerHot = false;
+viewer.addEventListener('pointerenter', () => viewerHot = true);
+viewer.addEventListener('pointerleave', () => viewerHot = false);
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+  if (!viewerHot && document.activeElement !== canvas) return;
+  keys[e.code] = true;
+  if (/Arrow|Space/.test(e.code)) e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+// ---------- Movimiento en primera persona ----------
+function walk(dt) {
+  const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  const r = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  if (!f && !r) return false;
+  const sp = (keys.ShiftLeft || keys.ShiftRight ? 9 : 3.8) * dt / Math.hypot(f, r);
+  const fx = -Math.sin(fp.yaw), fz = -Math.cos(fp.yaw), rx = Math.cos(fp.yaw), rz = -Math.sin(fp.yaw);
+  return { dx: (fx * f + rx * r) * sp, dz: (fz * f + rz * r) * sp };
+}
+function moveField(dt) {
+  const m = walk(dt); if (!m) return;
+  const p = camera.position;
+  if (inZones(p.x + m.dx, p.z + m.dz)) { p.x += m.dx; p.z += m.dz; }
+  else if (inZones(p.x + m.dx, p.z)) p.x += m.dx;
+  else if (inZones(p.x, p.z + m.dz)) p.z += m.dz;
+  p.y = 1.7;
+  badge('field');
+}
+function moveStand(dt) {
+  const st = cur, m = walk(dt);
+  if (m) {
+    fp.seated = false;
+    const loc = st.group.worldToLocal(camera.position.clone().add(V(m.dx, 0, m.dz)));
+    loc.x = clamp(loc.x, -st.L / 2 + .6, st.L / 2 - .6);
+    loc.z = clamp(loc.z, .7, st.vEnd - .25);
+    let row = clamp(Math.floor((loc.z - st.v0) / st.tread), -1, st.rows - 1);
+    if (st.skip && row >= 0 && st.skip(loc.x, row)) return;   // no atravesar el palco
+    fp.row = row; fp.lat = clamp(loc.x / (st.L - 1.2) + .5, 0, 1);
+    let ground = st.stepH(row);
+    if (st.raised && loc.x > st.raised.u0 && loc.x < st.raised.u1) ground = Math.max(ground, st.raised.minH);
+    const w = st.group.localToWorld(V(loc.x, 0, loc.z));
+    camera.position.x = w.x; camera.position.z = w.z;
+    fp.y = ground + 1.6;
+    { $('rowR').value = Math.max(1, row + 1); $('latR').value = Math.round(fp.lat * 1000); $('rowInfo').textContent = row < 0 ? 'Pasillo' : `${st.kind === 'platea' ? 'Fila' : 'Escalón'} ${row + 1}/${st.rows}`; drawMini(); badge('stand'); }
+  }
+  camera.position.y = lerp(camera.position.y, fp.y, 1 - Math.exp(-dt * 14));
+}
+function orbitKeys(dt) {
+  const a = (keys.ArrowLeft || keys.KeyA ? 1 : 0) - (keys.ArrowRight || keys.KeyD ? 1 : 0);
+  const p = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0);
+  if (!a && !p) return;
+  const off = camera.position.clone().sub(controls.target), s = new THREE.Spherical().setFromVector3(off);
+  s.theta += a * 1.1 * dt; s.phi = clamp(s.phi - p * .8 * dt, .2, controls.maxPolarAngle);
+  off.setFromSpherical(s); camera.position.copy(controls.target).add(off);
+}
+
+// ---------- Etiquetas ----------
+const pv = new THREE.Vector3();
+function updateLabels() {
+  const vis = showLabels && mode === 'overview';
+  const w = viewer.clientWidth, h = viewer.clientHeight;
+  stands.forEach(st => {
+    pv.copy(st.labelPos).project(camera);
+    const on = vis && pv.z < 1 && Math.abs(pv.x) < 1.05 && Math.abs(pv.y) < 1.05;
+    st.labelEl.style.display = on ? '' : 'none';
+    if (on) st.labelEl.style.transform = `translate(${(pv.x * .5 + .5) * w}px, ${(-pv.y * .5 + .5) * h}px) translate(-50%,-100%)`;
+    st.labelEl.style.left = st.labelEl.style.top = '0';
+  });
+}
+
+// ---------- Bucle ----------
+function resize() {
+  const w = viewer.clientWidth, h = viewer.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(viewer); resize();
+
+const clock = new THREE.Clock();
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function loop() {
+  const dt = Math.min(clock.getDelta(), .05);
+  if (timeAnim) {
+    const t = Math.min(1, (performance.now() - timeAnim.t0) / 1400);
+    let d = timeAnim.to - timeAnim.from; if (Math.abs(d) > 720) d -= Math.sign(d) * 1440;
+    setTime((timeAnim.from + d * ease(t) + 1440) % 1440);
+    if (t >= 1) timeAnim = null;
+  }
+  if (tween) {
+    const t = Math.min(1, (performance.now() - tween.t0) / tween.dur), k = ease(t);
+    camera.position.lerpVectors(tween.p0, tween.p1, k);
+    // arco suave para que la cámara no atraviese las tribunas
+    camera.position.y += Math.sin(Math.PI * k) * Math.min(40, tween.p0.distanceTo(tween.p1) * .25);
+    camera.quaternion.slerpQuaternions(tween.q0, tween.q1, k);
+    camera.fov = lerp(tween.f0, tween.f1, k); camera.updateProjectionMatrix();
+    if (t >= 1) { const d = tween.done; tween = null; d && d(); ui(); }
+  } else if (mode === 'overview') { orbitKeys(dt); controls.update(); }
+  else if (mode === 'field') moveField(dt);
+  else if (mode === 'stand') moveStand(dt);
+  sky.position.copy(camera.position);
+  updateLabels();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+
+// Arranque: hora local de Mendoza y vuelo de entrada
+const now = new Date();
+const mdz = new Date(now.toLocaleString('en-US', { timeZone: 'America/Argentina/Mendoza' }));
+setTime(mdz.getHours() * 60 + mdz.getMinutes());
+camera.position.set(260, 190, 320); camera.lookAt(0, 0, 0); camera.fov = 45; camera.updateProjectionMatrix();
+document.fonts?.ready.then(() => {});
+requestAnimationFrame(() => { $('loading').classList.add('off'); goOverview(2600); });
+loop();
+</script>
+</body>
+</html>
