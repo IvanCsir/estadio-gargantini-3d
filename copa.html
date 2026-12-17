@@ -1133,6 +1133,9 @@ const inApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger|Line\/|musical_ly|Bytedance|
 async function drawStory(T){
   try{ await Promise.all(['800 150px '+BC,'700 40px '+BC,'600 30px '+IN,'700 30px '+IN].map(f=>document.fonts.load(f))); }catch(e){}
   const [esc, cup] = await Promise.all([loadImg('escudo.png'), loadImg('copa-argentina.png')]);
+  // caras de los jugadores (con CORS para poder exportar el canvas; si alguna falla queda el puntaje solo)
+  const faces = new Map();
+  await Promise.all(SLOTS.map(sl=>{ const t = S.team[sl.k]; return t && t.img ? loadCors(t.img).then(i=>{ if(i) faces.set(sl.k, i); }) : null; }));
   const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d'), champ = T.myAlive;
   const gold = '#e8b931', sky = '#4fa3e0';
@@ -1193,7 +1196,21 @@ async function drawStory(T){
     const t = S.team[sl.k], [x,y] = pos(sl);
     c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 12; c.shadowOffsetY = 4;
     c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 40, 0, Math.PI*2); c.fill(); c.restore();
-    c.fillStyle = '#112063'; c.font = '800 44px '+BC; c.fillText(String(t.eff), x, y+15);
+    const face = faces.get(sl.k);
+    if(face){
+      // foto recortada en círculo, encuadrada arriba (como object-fit:cover; object-position:top)
+      const r = 37, k = Math.max(2*r/face.width, 2*r/face.height);
+      c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.clip();
+      c.drawImage(face, x - face.width*k/2, y - r, face.width*k, face.height*k);
+      c.restore();
+      // puntaje en una plaquita arriba a la derecha
+      c.font = '800 30px '+BC; const tw = c.measureText(String(t.eff)).width + 16;
+      c.fillStyle = '#112063'; rr(c, x + 18, y - 52, tw, 36, 9); c.fill();
+      c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.stroke();
+      c.fillStyle = '#fff'; c.fillText(String(t.eff), x + 18 + tw/2, y - 24);
+    } else {
+      c.fillStyle = '#112063'; c.font = '800 44px '+BC; c.fillText(String(t.eff), x, y+15);
+    }
   }
   for(const sl of SLOTS){
     const t = S.team[sl.k], [x,y] = pos(sl);
@@ -1236,7 +1253,7 @@ async function drawStory(T){
   c.fillText('¿Llegás más lejos? Armá tu once de la Lepra', W/2, 1840);
   if(link){ c.fillStyle = sky; fit(c, link, W-152, 30, 700, IN); c.fillText(link, W/2, 1884); }
   c.textAlign = 'left';
-  return new Promise(ok=>cv.toBlob(ok, 'image/png'));
+  return new Promise(ok=>{ try{ cv.toBlob(ok, 'image/png'); }catch(e){ ok(null); } });
 }
 function storyText(T){
   const last = T.path[T.path.length-1];
