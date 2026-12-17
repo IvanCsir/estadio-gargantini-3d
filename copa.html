@@ -161,6 +161,56 @@ h1 span{color:var(--sky)}
 .bt.me.lose{background:#5f6a98}
 .bt.tbd{color:#bdbaab}
 .copabody>*{min-width:0}
+/* cuadro: selector de vista */
+.seg{display:inline-flex;background:#e9e6dc;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--royal);color:#fff;box-shadow:0 2px 6px rgba(17,32,99,.25)}
+#copa.vlist .vtree-only,#copa:not(.vlist) .vlist-only{display:none}
+.treechips{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px}
+/* cuadro completo: líneas que unen los cruces */
+.bracket{position:relative;gap:22px}
+.bracket svg.lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.bracket .bcol{position:relative;z-index:1}
+.bt.me .lg{box-shadow:0 0 0 2px #fff}
+.bm.mine{border-color:var(--royal);box-shadow:0 0 0 2px rgba(17,32,99,.18)}
+/* vista por ronda */
+.rtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rtabs::-webkit-scrollbar{display:none}
+.rtab{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-family:'Barlow Condensed';font-weight:800;font-size:17px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);position:relative;line-height:1.05;text-align:left}
+.rtab small{display:block;font-family:Inter;font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.rtab.on{background:var(--royal);border-color:var(--royal);color:#fff}
+.rtab.me::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--sky)}
+.rtab.me.out::after{background:var(--bad)}
+.rtab:disabled{opacity:.45;cursor:default}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 6px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.rlist{background:var(--card);border:1px solid var(--line);border-radius:14px;max-height:520px;overflow:auto;overscroll-behavior:contain}
+.lm{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);align-items:center;gap:6px;padding:9px 10px;font-size:13.5px}
+.lm+.lm{border-top:1px solid var(--line)}
+.lm .t{display:flex;align-items:center;gap:7px;min-width:0}
+.lm .t.r{flex-direction:row-reverse;text-align:right}
+.lm .t .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm .lg{position:relative;width:22px;height:22px;flex:none;border-radius:50%;background:var(--sky2);display:grid;place-items:center;font-size:8px;font-weight:800;color:var(--royal);overflow:hidden}
+.lm .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.lm .t.w .nm{font-weight:700}
+.lm .t.lose{color:#9a9788}
+.lm .t.lose .lg{opacity:.55}
+.lm .t.tbd{color:#bdbaab}
+.lm .s{text-align:center;font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:var(--royal);white-space:nowrap;line-height:1}
+.lm .s small{display:block;font-family:Inter;font-size:10px;font-weight:600;color:var(--muted)}
+.lm .s.vs{font-size:13px;color:#b9b6a8;letter-spacing:1px}
+.mycard{background:linear-gradient(135deg,var(--night),var(--royal));color:#fff;border-radius:14px;padding:4px 4px 6px;margin-bottom:10px}
+.mycard .lab{display:flex;justify-content:space-between;padding:6px 10px 0;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#b9c8e6}
+.mycard .lab b{color:#fff}
+.mycard .lab .ok{color:#7ee2a5}.mycard .lab .ko{color:#ffb4a8}
+.mycard .lm{font-size:15px;padding:10px}
+.mycard .lm .t.lose{color:#8f9bc4}
+.mycard .lm .s{color:#fff;font-size:26px}
+.mycard .lm .s small{color:#b9c8e6}
+.mycard .lm .lg{width:30px;height:30px}
+.fin{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#7a5a00,var(--gold));color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.fin .trophy{width:42px;flex:none}
+.fin small{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;opacity:.85}
+.fin b{font-family:'Barlow Condensed';font-size:26px;text-transform:uppercase;line-height:1}
 @media (max-width:1050px){.copabody{grid-template-columns:minmax(0,1fr)}.bracketwrap{max-height:560px}}
 .m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;animation:in .35s}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
@@ -289,8 +339,11 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
   .m .vs{gap:6px}
   .m .tm{font-size:13px;gap:6px;min-width:0;overflow-wrap:anywhere}
   .m .tm .lg{width:26px;height:26px}
-  .btool span{flex:1 0 100%}
-  .btool .chip{flex:1}
+  .btool span{flex:1 1 auto;font-size:18px}
+  .treechips .chip{flex:1}
+  .seg button{padding:9px 14px;font-size:13.5px}
+  .rtab{padding:8px 13px}
+  .rlist{max-height:58vh;max-height:58dvh}
   .mbar{gap:8px}
   .mbar .btn{min-width:0;font-size:16px;letter-spacing:.8px;padding:12px 8px}
   .mbar .btn.ghost{flex:none;font-size:15px;padding:12px 14px}
@@ -377,8 +430,18 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
     <div class="copabody">
       <div class="matches" id="matches"></div>
       <div>
-        <div class="btool"><span>Cuadro de cruces</span><button class="chip" id="goMe">📍 Mi cruce</button><button class="chip" id="goFinal">🏆 Final y trofeo</button></div>
-        <div class="bracketwrap" id="bwrap"><div class="bracket" id="bracket"></div></div>
+        <div class="btool"><span>Cuadro de cruces</span>
+          <div class="seg" id="bview"><button data-v="list">Por ronda</button><button data-v="tree">Cuadro</button></div>
+        </div>
+        <div class="vlist-only">
+          <div class="rtabs" id="rtabs"></div>
+          <div id="rmine"></div>
+          <div class="rlist" id="rlist"></div>
+        </div>
+        <div class="vtree-only">
+          <div class="treechips"><button class="chip" id="goMe">📍 Mi cruce</button><button class="chip" id="goFinal">🏆 Final y trofeo</button></div>
+          <div class="bracketwrap" id="bwrap"><div class="bracket" id="bracket"></div></div>
+        </div>
       </div>
     </div>
     <div class="result" id="result"></div>
@@ -668,36 +731,108 @@ function completeBracket(T){
 
 // ---------- cuadro de cruces ----------
 const RSHORT = ['32avos','16avos','Octavos','Cuartos','Semis','Final'];
+// nombre corto y legible: "Club Atlético Lanús" → "Lanús"
+const tName = t => t.me ? 'Ind. Rivadavia' : sname(oppShort(t.name)).replace(/^(Atlético|Deportivo|Social y Deportivo) (?=\S{4,})/,'')
+  .replace(/\(([^)]+)\)/, (all, p) => { const w = p.split(/\s+/); return w.length>1 ? '('+w.filter(x=>/^\p{Lu}/u.test(x)).map(x=>x[0]).join('')+')' : all; });
+const tLogo = t => !t ? '' : (t.me ? '<img alt="" src="escudo.png">' : (t.img?'<img alt="" referrerpolicy="no-referrer" src="'+t.img+'" onerror="this.remove()">':''));
+const isMine = m => !!((m.a&&m.a.me)||(m.b&&m.b.me));
 function bTeam(t, m, idx){
   const played = m.w!==null;
   const g = idx ? m.gb : m.ga;
   let cls = 'bt'+(t&&t.me?' me':'')+(played?(m.w===idx?' w':' lose'):'')+(!t?' tbd':'');
-  const nm = t ? (t.me ? 'Ind. Rivadavia' : oppShort(t.name)) : '—';
-  const lg = !t ? '' : (t.me ? '<img alt="" src="escudo.png">' : (t.img?'<img alt="" referrerpolicy="no-referrer" src="'+t.img+'" onerror="this.remove()">':''));
-  const ini = t && !t.me ? initials(oppShort(t.name)) : '';
+  const nm = t ? tName(t) : '—';
+  const ini = t && !t.me ? initials(tName(t)) : '';
   const pen = played && m.pens ? ' <small>('+m.pens[idx]+')</small>' : '';
-  return '<div class="'+cls+'"><span class="lg">'+ini+lg+'</span><span class="nm">'+nm+'</span><span class="g">'+(played?g:'')+pen+'</span></div>';
+  return '<div class="'+cls+'"><span class="lg">'+ini+tLogo(t)+'</span><span class="nm">'+nm+'</span><span class="g">'+(played?g:'')+pen+'</span></div>';
 }
-function bMatch(m){ return '<div class="bm">'+bTeam(m.a,m,0)+bTeam(m.b,m,1)+'</div>'; }
+function bMatch(m, r, i){ return '<div class="bm'+(isMine(m)?' mine':'')+'" data-k="'+r+'-'+i+'">'+bTeam(m.a,m,0)+bTeam(m.b,m,1)+'</div>'; }
+// vista elegida: por ronda en celular, cuadro completo en pantallas grandes
+const BV = {mode:null, r:0};
+function setView(mode){
+  BV.mode = mode;
+  $('copa').classList.toggle('vlist', mode==='list');
+  $('bview').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===mode));
+  renderBracket();
+}
+function myRound(T){ let r = 0; T.br.forEach((arr,i)=>{ if(arr.some(isMine)) r = i; }); return r; }
 function renderBracket(){
   const T = S.tourney; if(!T) return;
+  if(!BV.mode){ setView(isMobile() ? 'list' : 'tree'); return; }
+  if(BV.mode==='list'){ renderRounds(T); return; }
   const cols = [];
   for(let r=0;r<5;r++) cols.push({r,s:0});
   cols.push({r:5,s:2});
   for(let r=4;r>=0;r--) cols.push({r,s:1});
   $('bracket').innerHTML = cols.map(c=>{
     const arr = T.br[c.r];
-    let ms;
     if(c.s===2){
-      const champ = T.champion ? '<div class="champ">🏆 '+(T.champion.me?'Independiente Rivadavia':oppShort(T.champion.name))+'</div>' : '';
-      return '<div class="bcol final" data-r="5"><h4>Final</h4><div class="bms"><img class="trophy" src="copa-argentina.png" alt="Trofeo de la Copa Argentina">'+bMatch(arr[0])+champ+'</div></div>';
+      const champ = T.champion ? '<div class="champ">🏆 '+(T.champion.me?'Independiente Rivadavia':tName(T.champion))+'</div>' : '';
+      return '<div class="bcol final" data-r="5"><h4>Final</h4><div class="bms"><img class="trophy" src="copa-argentina.png" alt="Trofeo de la Copa Argentina">'+bMatch(arr[0],5,0)+champ+'</div></div>';
     }
-    const half = arr.length/2;
-    ms = (c.s===0 ? arr.slice(0,half) : arr.slice(half)).map(bMatch).join('');
+    const half = arr.length/2, off = c.s===0 ? 0 : half;
+    const ms = arr.slice(off, off+half).map((m,j)=>bMatch(m,c.r,off+j)).join('');
     return '<div class="bcol" data-r="'+c.r+'"><h4>'+RSHORT[c.r]+'</h4><div class="bms">'+ms+'</div></div>';
   }).join('');
+  drawLines(T);
+}
+// líneas entre cada cruce y el siguiente; el camino de la Lepra va resaltado
+function drawLines(T){
+  const bk = $('bracket'), base = bk.getBoundingClientRect();
+  if(!base.width) return;
+  const box = k => { const e = bk.querySelector('[data-k="'+k+'"]'); if(!e) return null; const r = e.getBoundingClientRect(); return {l:r.left-base.left, r:r.right-base.left, y:r.top-base.top+r.height/2}; };
+  let grey = '', mine = '';
+  for(let r=0;r<5;r++){
+    const n = T.br[r].length;
+    for(let i=0;i<n;i++){
+      const a = box(r+'-'+i), b = box((r+1)+'-'+(i>>1)); if(!a||!b) continue;
+      const left = r===4 ? i===0 : i < n/2;
+      const x1 = left ? a.r : a.l, x2 = left ? b.l : b.r, xm = (x1+x2)/2;
+      const d = 'M'+x1+' '+a.y+'H'+xm+'V'+b.y+'H'+x2;
+      const m = T.br[r][i], win = m.w===null ? null : (m.w===0 ? m.a : m.b);
+      if(win && win.me) mine += d; else grey += d;
+    }
+  }
+  const svg = '<svg class="lines" width="'+bk.scrollWidth+'" height="'+bk.scrollHeight+'"><path d="'+grey+'" fill="none" stroke="#cfccbf" stroke-width="1.5"/><path d="'+mine+'" fill="none" stroke="#112063" stroke-width="3" stroke-linejoin="round"/></svg>';
+  bk.insertAdjacentHTML('afterbegin', svg);
+}
+// vista por ronda: pestañas + tu partido arriba + el resto en lista
+function lmRow(m, big){
+  const played = m.w!==null;
+  const side = (t, idx) => {
+    const cls = 't'+(idx?' r':'')+(!t?' tbd':'')+(played?(m.w===idx?' w':' lose'):'');
+    return '<div class="'+cls+'"><span class="lg">'+(t&&!t.me?initials(tName(t)):'')+tLogo(t)+'</span><span class="nm">'+(t?(t.me&&big?'Independiente Rivadavia':tName(t)):'A definir')+'</span></div>';
+  };
+  const sc = played ? '<div class="s">'+m.ga+' – '+m.gb+(m.pens?'<small>pen. '+m.pens[0]+'-'+m.pens[1]+'</small>':'')+'</div>' : '<div class="s vs">VS</div>';
+  return '<div class="lm">'+side(m.a,0)+sc+side(m.b,1)+'</div>';
+}
+function renderRounds(T){
+  const mr = myRound(T), out = !T.myAlive;
+  $('rtabs').innerHTML = RSHORT.map((n,r)=>{
+    const arr = T.br[r], ready = !!(arr[0].a && arr[0].b), played = arr[0].w!==null, me = arr.some(isMine);
+    const sub = played ? 'jugada' : ready ? (arr.length>1 ? arr.length+' partidos' : 'por jugar') : 'a definir';
+    return '<button class="rtab'+(r===BV.r?' on':'')+(me?' me':'')+(me&&out&&r===mr?' out':'')+'" data-r="'+r+'"'+(ready||played?'':' disabled')+'>'+n+'<small>'+sub+'</small></button>';
+  }).join('');
+  $('rtabs').querySelectorAll('.rtab').forEach(b=>b.onclick=()=>{ BV.r = +b.dataset.r; renderRounds(T); });
+  const on = $('rtabs').querySelector('.rtab.on');
+  if(on) $('rtabs').scrollTo({left: on.offsetLeft - $('rtabs').clientWidth/2 + on.clientWidth/2, behavior:'smooth'});
+  const arr = T.br[BV.r], mi = arr.findIndex(isMine);
+  let top = '';
+  if(BV.r===5 && T.champion){
+    top += '<div class="fin"><img class="trophy" src="copa-argentina.png" alt="Trofeo de la Copa Argentina"><div><small>Campeón de la Copa Argentina</small><b>'+(T.champion.me?'Independiente Rivadavia':tName(T.champion))+'</b></div></div>';
+  }
+  if(mi>=0){
+    const m = arr[mi], played = m.w!==null, won = played && (m.w===0 ? m.a : m.b).me;
+    const st = played ? (won ? '<b class="ok">Avanzaste</b>' : '<b class="ko">Eliminado</b>') : '<b>Por jugar</b>';
+    top += '<div class="mycard"><div class="lab"><span>'+(played?'Tu partido':'Tu próximo rival')+' · '+RSHORT[BV.r]+'</span>'+st+'</div>'+lmRow(m,true)+'</div>';
+  }
+  $('rmine').innerHTML = top;
+  const rest = arr.filter((m,i)=>i!==mi);
+  $('rlist').style.display = rest.length ? '' : 'none';
+  $('rlist').innerHTML = (rest.length ? '<div class="rhead" style="padding:8px 10px 0;margin:0"><span>'+(mi>=0?'Resto de ':'')+ROUNDS[BV.r].toLowerCase()+'</span><span>'+rest.length+'</span></div>' : '') + rest.map(m=>lmRow(m)).join('');
 }
 function focusBracket(mode){
+  const T = S.tourney; if(!T) return;
+  if(BV.mode==='list'){ BV.r = mode==='final' ? 5 : myRound(T); renderRounds(T); return; }
   const w = $('bwrap'); if(!w) return;
   let target = null;
   if(mode==='final'){ target = w.querySelector('.bcol.final .trophy'); }
@@ -1000,6 +1135,7 @@ $('btnRoll').onclick = ()=>startRoll(false);
 $('btnReroll').onclick = ()=>startRoll(true);
 $('btnReset').onclick = ()=>{ fresh(); $('copa').classList.remove('on'); render(); window.scrollTo({top:0,behavior:'smooth'}); };
 $('btnNew').onclick = $('btnReset').onclick;
+$('bview').querySelectorAll('button').forEach(b=>b.onclick=()=>{ setView(b.dataset.v); focusBracket(S.tourney && S.tourney.done ? 'final' : 'me'); });
 $('goMe').onclick = ()=>focusBracket('me');
 $('goFinal').onclick = ()=>focusBracket('final');
 $('btnSim').onclick = startCopa;
