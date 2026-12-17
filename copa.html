@@ -6,6 +6,23 @@
 <meta name="theme-color" content="#112063">
 <title>Copa de la Lepra · Armá tu equipo histórico de Independiente Rivadavia</title>
 <link rel="icon" type="image/png" href="escudo.png">
+<link rel="apple-touch-icon" href="escudo.png">
+<link rel="canonical" href="https://ivancsir.github.io/la-catedral/copa.html">
+<!-- vista previa al compartir el link (WhatsApp, Instagram, X, Facebook) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="La Catedral en 3D">
+<meta property="og:title" content="Copa de la Lepra · Armá tu once histórico y jugá la Copa Argentina">
+<meta property="og:description" content="Sorteá planteles de Independiente Rivadavia desde 2008, elegí tus 11 y jugá la Copa. ¿Salís campeón?">
+<meta property="og:url" content="https://ivancsir.github.io/la-catedral/copa.html">
+<meta property="og:image" content="https://ivancsir.github.io/la-catedral/copa-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Copa de la Lepra: armá tu once histórico de Independiente Rivadavia">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Copa de la Lepra · Armá tu once histórico">
+<meta name="twitter:description" content="Sorteá planteles de la Lepra desde 2008, elegí tus 11 y jugá la Copa Argentina. ¿Salís campeón?">
+<meta name="twitter:image" content="https://ivancsir.github.io/la-catedral/copa-og.jpg">
 <meta name="description" content="Tirá el dado, sorteá un plantel de Independiente Rivadavia de cualquier año desde 2008 y armá tu once ideal para jugar la Copa Argentina.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -290,10 +307,14 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
 .sheet{position:fixed;inset:0;z-index:100;background:rgba(5,10,30,.82);display:none;align-items:center;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .sheet.on{display:flex}
 .sheet .box2{background:var(--card);border-radius:18px;padding:14px;width:min(420px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
-.sheet img{display:block;height:min(62vh,640px);height:min(62dvh,640px);aspect-ratio:9/16;max-width:100%;object-fit:contain;border-radius:12px;background:#0a1233;box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.sheet img{display:block;height:min(56vh,640px);height:min(56dvh,640px);aspect-ratio:9/16;max-width:100%;object-fit:contain;border-radius:12px;background:#0a1233;box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
 .sheet .tip{margin:0;font-size:13px;color:var(--muted);text-align:center;line-height:1.4}
 .sheet .row2{width:100%}
 .sheet .btn{font-size:18px;padding:12px 10px}
+.sheet .btn.dare{width:100%;background:#25d366;box-shadow:0 4px 0 #128c4a;color:#fff;font-size:17px}
+.sheet .tip.warn{background:#fff4d6;color:#6b4e00;border-radius:10px;padding:8px 10px}
+.mbar .mi.how b{font-family:'Barlow Condensed';font-size:19px;letter-spacing:.5px;text-transform:uppercase;color:var(--royal)}
+.mbar .mi.how small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -381,6 +402,7 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
       <button class="btn share" id="storyShare">Compartir</button>
       <button class="btn ghost" id="storyClose" style="flex:none">Cerrar</button>
     </div>
+    <button class="btn dare" id="storyDare">💬 Desafiá a un amigo</button>
   </div>
 </div>
 
@@ -467,7 +489,7 @@ function render(){
   // caja del sorteo
   const box = $('rollbox');
   if(S.roll && !S.spinning){
-    box.innerHTML = '<div><div class="yr">'+S.roll.year+'</div><small>Plantel de Independiente Rivadavia</small></div>';
+    box.innerHTML = '<div><div class="yr">'+S.roll.year+'</div><small>'+(isMobile()?'Elegí un jugador de este plantel':'Plantel de Independiente Rivadavia')+'</small></div>';
   } else if(!S.spinning){ box.textContent = 'Tirá el dado para sortear un plantel'; }
   const n = Object.keys(S.team).length;
   const done = n===11;
@@ -555,7 +577,9 @@ function syncMobile(){
     else {
       const eff = SLOTS.map(s=>S.team[s.k]).filter(Boolean);
       const avg = eff.length ? Math.round(eff.reduce((x,y)=>x+y.eff,0)/eff.length) : '–';
-      h = '<div class="mi big"><b>'+n+'/11</b><small>media '+avg+'</small></div><button class="btn" id="m1">🎲 Tirar</button>';
+      h = n===0
+        ? '<div class="mi how"><b>Armá tu once</b><small>Sorteá un año, elegí y ubicá en la cancha</small></div><button class="btn" id="m1" style="flex:none;padding:12px 18px">🎲 Tirar</button>'
+        : '<div class="mi big"><b>'+n+'/11</b><small>media '+avg+'</small></div><button class="btn" id="m1">🎲 Tirar</button>';
       a = ()=>startRoll(false);
     }
   }
@@ -776,6 +800,10 @@ function finish(T){
   prepStory(T);
   $('btnAgain').style.display=''; $('btnNew').style.display='';
   res.scrollIntoView({behavior:'smooth',block:'nearest'});
+  buzz(T.myAlive ? [40,60,40,60,120] : 30);
+  // al terminar, ofrecer la imagen para compartir en el momento de más emoción
+  const tk = story;
+  setTimeout(()=>{ if(story===tk && S.tourney===T && !$('sheet').classList.contains('on')) openStory(); }, T.myAlive ? 1800 : 1400);
 }
 
 function startCopa(){
@@ -797,10 +825,14 @@ function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,
 function fit(c, txt, max, size, weight, fam){ do{ c.font = weight+' '+size+'px '+fam; size -= 2; } while(c.measureText(txt).width > max && size > 10); }
 const BC = '"Barlow Condensed", "Arial Narrow", sans-serif', IN = 'Inter, system-ui, sans-serif';
 const sname = n => n.replace(/^Club (Atlético |de )?/,'');
+const CANON = 'ivancsir.github.io/la-catedral/copa.html';
 function siteLink(){
-  if(!/^https?:$/.test(location.protocol) || /claude|usercontent/.test(location.host)) return '';
+  // fuera del sitio publicado (local, vista previa) se usa la dirección pública
+  if(!/^https?:$/.test(location.protocol) || /claude|usercontent|localhost|127\.0\.0\.1/.test(location.host)) return CANON;
   return (location.host + location.pathname).replace(/\/$/,'');
 }
+// navegadores internos de Instagram, Facebook, TikTok, etc.: no comparten archivos y a veces no descargan
+const inApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger|Line\/|musical_ly|Bytedance|TikTok|Snapchat|Twitter/i.test(navigator.userAgent);
 async function drawStory(T){
   try{ await Promise.all(['800 150px '+BC,'700 40px '+BC,'600 30px '+IN,'700 30px '+IN].map(f=>document.fonts.load(f))); }catch(e){}
   const [esc, cup] = await Promise.all([loadImg('escudo.png'), loadImg('copa-argentina.png')]);
@@ -921,7 +953,14 @@ function prepStory(T){
     story.blob = blob; story.url = URL.createObjectURL(blob);
     try{ story.file = new File([blob], 'copa-de-la-lepra.png', {type:'image/png'}); }catch(e){}
     story.text = storyText(T);
+    // con data: URL el "mantener apretado → guardar imagen" funciona también en navegadores internos
+    return new Promise(ok=>{ const fr = new FileReader(); fr.onload = ()=>{ story.data = fr.result; ok(); }; fr.onerror = ()=>ok(); fr.readAsDataURL(blob); });
   }).catch(()=>{})};
+}
+function dareText(T){
+  const last = T.path[T.path.length-1];
+  const base = T.myAlive ? 'Salí campeón de la Copa Argentina con mi once histórico de la Lepra 🏆 ¿Vos también?' : 'Llegué a '+ROUNDS[last.r].toLowerCase()+' de la Copa con mi once histórico de la Lepra. ¿Llegás más lejos? 🎲';
+  return base+' https://'+siteLink();
 }
 async function openStory(){
   if(!story) return;
@@ -929,11 +968,21 @@ async function openStory(){
   sh.classList.add('on'); img.removeAttribute('src');
   await story.ready;
   if(!story.url){ $('storyTip').textContent = 'No se pudo generar la imagen en este navegador.'; return; }
-  img.src = story.url;
-  const canShare = story.file && navigator.canShare && navigator.canShare({files:[story.file]});
-  $('storyShare').textContent = canShare ? 'Compartir' : 'Descargar';
-  $('storyTip').textContent = canShare ? 'Tocá Compartir y elegí Instagram → Historia. También podés mantener apretada la imagen para guardarla.' : 'Descargala o mantené apretada la imagen para guardarla, y subila a tu historia.';
+  img.src = story.data || story.url;
+  const canShare = !inApp && story.file && navigator.canShare && navigator.canShare({files:[story.file]});
+  const tip = $('storyTip'); tip.classList.toggle('warn', inApp);
+  $('storyShare').textContent = canShare ? '📸 Compartir' : 'Descargar';
+  tip.textContent = inApp ? 'Mantené apretada la imagen y elegí "Guardar imagen". Si no aparece, abrí esta página en Chrome o Safari (menú ⋯ → Abrir en el navegador).'
+    : canShare ? 'Tocá Compartir y elegí Instagram → Historia. También podés mantener apretada la imagen para guardarla.' : 'Descargala o mantené apretada la imagen para guardarla, y subila a tu historia.';
 }
+$('storyDare').onclick = async ()=>{
+  if(!story) return;
+  const text = dareText(story.T);
+  if(navigator.share && !inApp){
+    try{ await navigator.share({text}); return; }catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
+};
 $('storyShare').onclick = async ()=>{
   if(!story || !story.url) return;
   if(story.file && navigator.canShare && navigator.canShare({files:[story.file]})){
