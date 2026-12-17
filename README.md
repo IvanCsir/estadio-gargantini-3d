@@ -12,6 +12,6 @@ Estadio Bautista Gargantini en 3D (HTML + Three.js, sin build). Se sirve la carp
   - `playon.js`, `canchas.js`, `tunel.js` (túnel, vestuarios y zonas caminables), `paisaje.js` (torres, árboles, cordillera)
   - `hora.js` (ciclo día/noche) e `interaccion.js` (cámara, interfaz, puntero, movimiento y bucle)
 - `vendor/three/`: Three.js 0.170.0 (build minificado, `OrbitControls` y `BufferGeometryUtils`, con su licencia MIT), copiado del paquete de npm para no depender de un CDN.
-- `copa.html` + `copa-datos.js`: el juego de la Copa; `scripts/generar-copa-datos.mjs` genera los datos.
+- `copa.html` + `copa-datos.js`: el juego de la Copa (al entrar a `index.html` un pop-up lo promociona, una vez por sesión); `scripts/generar-copa-datos.mjs` genera los datos.
 
 Los módulos respetan el orden original: cada uno solo importa de los anteriores.
