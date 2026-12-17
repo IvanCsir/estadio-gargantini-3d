@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copa de la Lepra · Armá tu equipo histórico de Independiente Rivadavia</title>
+<link rel="icon" type="image/png" href="escudo.png">
+<meta name="description" content="Tirá el dado, sorteá un plantel de Independiente Rivadavia de cualquier año desde 2008 y armá tu once ideal para jugar la Copa Argentina.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bone:#f5f3ec; --royal:#112063; --night:#0a1233; --sky:#4fa3e0; --sky2:#cfe6f8;
+  --card:#fffdf8; --line:#dcdad0; --muted:#5d6784; --ok:#1f8a4c; --bad:#c2392b; --gold:#d9a521;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bone);color:var(--night);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+.top{background:linear-gradient(180deg,#071533,#112063);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px}
+.top img{height:46px;width:auto;display:block}
+.top .brand{font-family:'Barlow Condensed';font-weight:800;letter-spacing:2px;text-transform:uppercase;line-height:1;font-size:19px}
+.top .brand span{display:block;color:var(--sky);font-size:13px;letter-spacing:3px}
+.top a.back{margin-left:auto;color:#cfe0fa;text-decoration:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.3);padding:8px 14px;border-radius:999px}
+.top a.back:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 28px 60px}
+.kicker{margin:0 0 4px;font-family:'Barlow Condensed';font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--royal);font-size:15px}
+h1{margin:0 0 6px;font-family:'Barlow Condensed';font-weight:800;font-size:clamp(38px,6vw,60px);line-height:.95;text-transform:uppercase;color:var(--royal)}
+h1 span{color:var(--sky)}
+.lead{margin:0 0 18px;color:var(--muted);max-width:720px;font-size:15px;line-height:1.5}
+.game{display:grid;grid-template-columns:330px minmax(0,1fr) 270px;gap:16px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel h2{margin:0 0 8px;font-family:'Barlow Condensed';font-size:20px;letter-spacing:1px;text-transform:uppercase;color:var(--royal)}
+/* dado */
+.roll{display:flex;flex-direction:column;gap:10px}
+.rollbox{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:14px;min-height:92px;display:grid;place-items:center}
+.rollbox .yr{font-family:'Barlow Condensed';font-weight:800;font-size:54px;line-height:1;color:var(--royal)}
+.rollbox small{display:block;margin-top:4px;color:var(--muted);font-size:13px}
+.rollbox.spin .yr{color:var(--sky)}
+.btn{border:0;border-radius:11px;padding:14px 16px;font-family:'Barlow Condensed';font-weight:800;letter-spacing:1.5px;text-transform:uppercase;font-size:22px;background:var(--royal);color:#fff;box-shadow:0 4px 0 var(--night);transition:transform .1s,box-shadow .1s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--night)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sky{background:var(--sky);box-shadow:0 4px 0 #2b78b3}
+.btn.ghost{background:transparent;color:var(--royal);border:1.5px solid var(--royal);box-shadow:none;font-size:16px;padding:9px 12px}
+.row2{display:flex;gap:8px}
+.row2 .btn{flex:1}
+.list{display:flex;flex-direction:column;gap:5px;max-height:470px;overflow:auto;padding-right:3px;margin-top:4px}
+.pl{display:grid;grid-template-columns:30px 1fr auto 40px;gap:8px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 8px;text-align:left;width:100%}
+.pl:hover:not(:disabled){border-color:var(--sky)}
+.pl.sel{background:var(--royal);color:#fff;border-color:var(--royal)}
+.pl:disabled{opacity:.38;cursor:not-allowed}
+.pl .av{width:30px;height:30px;border-radius:50%;background:var(--sky2);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--royal);overflow:hidden}
+.pl .av img{width:100%;height:100%;object-fit:cover}
+.pl strong{font-size:13.5px;font-weight:600;line-height:1.15;display:block}
+.pl small{font-size:11px;color:var(--muted)}
+.pl.sel small{color:#b9c8e6}
+.pl .ps{font-size:11px;font-weight:700;letter-spacing:.5px;background:var(--sky2);color:var(--royal);padding:2px 6px;border-radius:5px}
+.pl.sel .ps{background:rgba(255,255,255,.2);color:#fff}
+.pl .rt{font-family:'Barlow Condensed';font-weight:800;font-size:24px;text-align:right}
+.hint{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+/* cancha */
+.pitchwrap{position:relative}
+.pitch{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,#2f7d3d 0 8.33%,#2a7237 8.33% 16.66%);box-shadow:0 10px 30px rgba(10,18,51,.25);border:3px solid #1f5c2b}
+.pitch::before{content:"";position:absolute;inset:3%;border:2px solid rgba(255,255,255,.55);border-radius:3px}
+.pitch .mid{position:absolute;left:3%;right:3%;top:50%;height:2px;background:rgba(255,255,255,.55)}
+.pitch .circ{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;border:2px solid rgba(255,255,255,.55);border-radius:50%;transform:translate(-50%,-50%)}
+.pitch .box{position:absolute;left:50%;width:46%;height:15%;border:2px solid rgba(255,255,255,.55);transform:translateX(-50%)}
+.pitch .box.t{top:3%;border-top:0}
+.pitch .box.b{bottom:3%;border-bottom:0}
+.slot{position:absolute;transform:translate(-50%,-50%);width:78px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0}
+.slot .c{width:52px;height:52px;border-radius:50%;border:2.5px dashed rgba(255,255,255,.8);display:grid;place-items:center;color:#fff;font-family:'Barlow Condensed';font-weight:800;font-size:17px;background:rgba(0,0,0,.12);transition:all .15s}
+.slot.ok .c{border-style:solid;border-color:var(--gold);background:rgba(217,165,33,.3);animation:pulse 1s infinite}
+.slot.ok{cursor:pointer}
+.slot.no{opacity:.45}
+.slot.full .c{border:2.5px solid #fff;background:#fff;color:var(--royal);font-size:22px;position:relative;overflow:visible}
+.slot .nm{background:rgba(10,18,51,.92);color:#fff;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:5px;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis}
+.slot .rt{position:absolute;right:-9px;top:-7px;background:var(--royal);color:#fff;border-radius:7px;font-size:12px;padding:1px 5px;font-weight:800;font-family:'Barlow Condensed';letter-spacing:.5px}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(217,165,33,.25)}}
+/* box */
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.score .big{font-family:'Barlow Condensed';font-weight:800;font-size:64px;line-height:1;color:var(--royal)}
+.score .cnt{color:var(--muted);font-size:13px}
+.bars{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.bar label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.bar .tr{height:8px;background:#e6e3d8;border-radius:5px;margin-top:3px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--sky);width:0;transition:width .3s}
+.bar.d .tr i{background:var(--royal)}
+.box table{width:100%;border-collapse:collapse;font-size:13px}
+.box td{padding:5px 0;border-top:1px solid var(--line)}
+.box td:first-child{width:38px;font-weight:700;color:var(--muted);font-size:11.5px}
+.box td:last-child{text-align:right;font-family:'Barlow Condensed';font-weight:800;font-size:17px}
+.box td.empty{color:#b9b6a8}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+/* copa */
+#copa{margin-top:26px;display:none}
+#copa.on{display:block}
+.copahead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.copahead h2{margin:0;font-family:'Barlow Condensed';font-size:34px;text-transform:uppercase;color:var(--royal)}
+.copahead .ctl{display:flex;gap:8px}
+.forms{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.fm{border:1.5px solid var(--royal);background:transparent;color:var(--royal);font-family:'Barlow Condensed';font-weight:800;font-size:17px;letter-spacing:1px;padding:4px 11px;border-radius:8px}
+.fm.on{background:var(--royal);color:#fff}
+.fm:disabled{opacity:.35;cursor:not-allowed}
+.copahead{gap:16px;justify-content:flex-start}
+.copahead .ttl{flex:1;min-width:200px}
+.copahead .ttl .kicker{margin:0}
+.copahead .ctl{margin-left:auto}
+.trophy{aspect-ratio:335/436;object-fit:cover;object-position:top;border-radius:10px;display:block;box-shadow:0 4px 14px rgba(10,18,51,.25)}
+.copahead .trophy{width:78px}
+.copabody{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+.matches{display:flex;flex-direction:column;gap:12px}
+.btool{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.btool span{font-family:'Barlow Condensed';font-weight:800;font-size:20px;letter-spacing:1px;text-transform:uppercase;color:var(--royal);margin-right:auto}
+.chip{border:1.5px solid var(--royal);background:#fff;color:var(--royal);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.chip:hover{background:var(--sky2)}
+.bracketwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:680px}
+.bracket{display:flex;gap:10px;padding:12px;width:max-content;height:1010px}
+.bcol{display:flex;flex-direction:column;width:158px;flex:none}
+.bcol h4{margin:0 0 6px;text-align:center;font-family:'Barlow Condensed';letter-spacing:1.4px;text-transform:uppercase;font-size:14px;color:var(--muted);height:18px}
+.bms{flex:1;display:flex;flex-direction:column;justify-content:space-around}
+.bcol.final{width:176px}
+.bcol.final .bms{justify-content:center;align-items:stretch;gap:12px}
+.bcol.final .trophy{width:118px;margin:0 auto}
+.bcol .champ{text-align:center;font-family:'Barlow Condensed';font-weight:800;font-size:20px;color:#7a5a00;text-transform:uppercase;letter-spacing:1px}
+.bm{border:1px solid var(--line);border-radius:7px;background:#fff;overflow:hidden;font-size:12px}
+.bt{display:flex;align-items:center;gap:5px;padding:0 6px;height:24px}
+.bt+.bt{border-top:1px solid var(--line)}
+.bt .lg{position:relative;width:16px;height:16px;border-radius:50%;background:var(--sky2);flex:none;display:grid;place-items:center;font-size:7px;font-weight:800;color:var(--royal);overflow:hidden}
+.bt .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.bt .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt .g{font-weight:800;font-family:'Barlow Condensed';font-size:15px}
+.bt .g small{font-size:11px;font-weight:600}
+.bt.w{font-weight:700}
+.bt.lose{color:#9a9788}
+.bt.me{background:var(--royal);color:#fff}
+.bt.me.lose{background:#5f6a98}
+.bt.tbd{color:#bdbaab}
+@media (max-width:1050px){.copabody{grid-template-columns:1fr}.bracketwrap{max-height:560px}}
+.m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;animation:in .35s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.m .rd{font-family:'Barlow Condensed';letter-spacing:1.5px;text-transform:uppercase;font-weight:700;font-size:13px;color:var(--muted)}
+.m .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:8px 0}
+.m .tm{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;line-height:1.15}
+.m .tm.r{justify-content:flex-end;text-align:right}
+.m .tm .lg{width:30px;height:30px;border-radius:50%;background:var(--sky2);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--royal);overflow:hidden;flex:none}
+.m .tm .lg{position:relative}
+.m .tm .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.m .sc{font-family:'Barlow Condensed';font-weight:800;font-size:34px;letter-spacing:2px;color:var(--royal)}
+.slot .c .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:50%}
+.slot.full .c{width:58px;height:58px}
+.m .rd{display:flex;justify-content:space-between;align-items:center}
+.m .st{display:inline-flex;align-items:center;gap:5px;color:var(--royal);font-size:14px}
+.m .dot{width:8px;height:8px;border-radius:50%;background:var(--bad);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.m .sc.pop{animation:pop .45s}
+@keyframes pop{30%{transform:scale(1.35);color:var(--sky)}}
+.m .gl{font-size:13px;color:var(--muted);line-height:1.5;min-height:6px}
+.m .ev.me{color:var(--royal);font-weight:600;animation:in .3s}
+.m .ev.opp{color:var(--bad);animation:in .3s}
+.m .pn{font-size:12.5px;font-weight:700;color:var(--royal);margin-top:4px}
+.m:not(.w):not(.l) .tag{display:none}
+.m .tag{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:5px}
+.m.w{border-left:5px solid var(--ok)} .m.w .tag{background:#dff3e6;color:var(--ok)}
+.m.l{border-left:5px solid var(--bad)} .m.l .tag{background:#f8dedb;color:var(--bad)}
+.result{margin-top:16px;border-radius:14px;padding:22px;color:#fff;background:linear-gradient(135deg,var(--night),var(--royal));display:none}
+.result.on{display:block;animation:in .4s}
+.result.on{display:flex;gap:20px;align-items:center}
+.result .trophy.sm{width:84px;flex:none}
+.result.champ{background:linear-gradient(135deg,#7a5a00,var(--gold))}
+.result h3{margin:0;font-family:'Barlow Condensed';font-weight:800;font-size:44px;text-transform:uppercase;line-height:1}
+.result p{margin:8px 0 0;font-size:15px;opacity:.92}
+.stats{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap}
+.stats div{font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+.stats b{display:block;font-family:'Barlow Condensed';font-size:34px;letter-spacing:0;opacity:1}
+footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
+@media (max-width:1050px){.game{grid-template-columns:1fr}.pitchwrap{order:-1;max-width:560px;margin:0 auto;width:100%}.list{max-height:320px}}
+@media (max-width:520px){.wrap{padding:16px 12px 40px}.slot{width:60px}.slot .c{width:42px;height:42px;font-size:15px}.slot.full .c{font-size:18px}.slot .nm{font-size:9px;max-width:66px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="escudo.png" alt="Escudo de Independiente Rivadavia">
+  <div class="brand">Copa de la Lepra<span>armá · simulá · campeón</span></div>
+  <a class="back" href="index.html">← Ver el estadio en 3D</a>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Independiente Rivadavia · 2008 – 2026</p>
+  <h1>Tu once ideal <span>de la Lepra</span></h1>
+  <p class="lead">Tirá el dado: te toca el plantel de un año al azar. Elegí un jugador de ese plantel y ponelo en la cancha. Completá los once y jugá la Copa Argentina (64 equipos, eliminación directa) a ver si sos campeón.</p>
+
+  <section class="game">
+    <div class="panel roll">
+      <h2>Sorteo de plantel</h2>
+      <div class="rollbox" id="rollbox">Tirá el dado para sortear un plantel</div>
+      <button class="btn" id="btnRoll">🎲 Tirar</button>
+      <div class="row2">
+        <button class="btn ghost" id="btnReroll" disabled>↺ Otro plantel · <span id="rr">3</span></button>
+      </div>
+      <h2 style="margin-top:6px">Elegí un jugador</h2>
+      <div class="list" id="list"><p class="hint">Todavía no sorteaste ningún plantel.</p></div>
+      <p class="hint" id="hint"></p>
+    </div>
+
+    <div class="pitchwrap">
+      <div class="forms" id="forms"></div>
+      <p class="hint" id="formhint" style="margin:0 0 8px"></p>
+      <div class="pitch" id="pitch">
+        <div class="mid"></div><div class="circ"></div><div class="box t"></div><div class="box b"></div>
+      </div>
+    </div>
+
+    <div class="panel box">
+      <h2>Box score · <span id="cnt">0/11</span></h2>
+      <div class="score"><div class="big" id="ovr">–</div><div class="cnt">media del equipo</div></div>
+      <div class="bars">
+        <div class="bar"><label>Ataque <b id="atkv">–</b></label><div class="tr"><i id="atkb"></i></div></div>
+        <div class="bar d"><label>Defensa <b id="defv">–</b></label><div class="tr"><i id="defb"></i></div></div>
+      </div>
+      <table id="tbl"></table>
+      <div class="actions">
+        <button class="btn sky" id="btnSim" disabled>Jugar la Copa →</button>
+        <button class="btn ghost" id="btnReset">Empezar de nuevo</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="copa">
+    <div class="copahead">
+      <img class="trophy" src="copa-argentina.png" alt="Trofeo de la Copa Argentina">
+      <div class="ttl"><p class="kicker">Eliminación directa · 64 equipos · 6 rondas</p><h2>Copa Argentina</h2></div>
+      <div class="ctl">
+        <button class="btn ghost" id="btnNext">Siguiente partido →</button>
+        <button class="btn ghost" id="btnAll">Simular todo</button>
+      </div>
+    </div>
+    <div class="copabody">
+      <div class="matches" id="matches"></div>
+      <div>
+        <div class="btool"><span>Cuadro de cruces</span><button class="chip" id="goMe">📍 Mi cruce</button><button class="chip" id="goFinal">🏆 Final y trofeo</button></div>
+        <div class="bracketwrap" id="bwrap"><div class="bracket" id="bracket"></div></div>
+      </div>
+    </div>
+    <div class="result" id="result"></div>
+    <div class="actions" style="flex-direction:row;margin-top:14px;flex-wrap:wrap">
+      <button class="btn ghost" id="btnAgain" style="display:none">↻ Mismo equipo, otro sorteo de Copa</button>
+      <button class="btn ghost" id="btnNew" style="display:none">Armar otro equipo</button>
+    </div>
+  </section>
+
+  <footer>
+    Datos: Transfermarkt (planteles por temporada y valores de mercado). La fuerza de cada jugador sale de su valor de mercado en esa temporada; la de cada rival, del valor de su plantel actual. Es un juego de fans, sin relación oficial con el club ni con la AFA.
+  </footer>
+</main>
+
+<script src="copa-datos.js"></script>
+<script>
+(function(){
+const D = window.COPA_DATOS;
+// formaciones: [puesto, x%, y%] (el ataque va arriba)
+const FORMS = {
+  '4-3-3':   [['DC',50,13],['EI',17,19],['ED',83,19],['MEI',30,42],['MC',70,42],['VOL',50,56],['LI',13,71],['DFC',36,75],['DFC',64,75],['LD',87,71],['POR',50,90]],
+  '4-4-2':   [['DC',36,14],['DC',64,14],['EI',13,40],['MC',38,45],['MC',62,45],['ED',87,40],['LI',13,70],['DFC',36,75],['DFC',64,75],['LD',87,70],['POR',50,90]],
+  '4-2-3-1': [['DC',50,12],['EI',17,29],['MEI',50,30],['ED',83,29],['VOL',36,53],['MC',64,53],['LI',13,70],['DFC',36,75],['DFC',64,75],['LD',87,70],['POR',50,90]],
+  '4-5-1':   [['DC',50,13],['EI',12,34],['MC',32,44],['VOL',50,55],['MC',68,44],['ED',88,34],['LI',13,70],['DFC',36,75],['DFC',64,75],['LD',87,70],['POR',50,90]],
+  '3-5-2':   [['DC',36,14],['DC',64,14],['LI',10,43],['MC',32,46],['VOL',50,57],['MC',68,46],['LD',90,43],['DFC',24,75],['DFC',50,78],['DFC',76,75],['POR',50,90]],
+  '3-4-3':   [['DC',50,13],['EI',17,20],['ED',83,20],['LI',11,46],['MC',38,48],['MC',62,48],['LD',89,46],['DFC',24,75],['DFC',50,78],['DFC',76,75],['POR',50,90]],
+  '5-3-2':   [['DC',36,14],['DC',64,14],['MC',30,44],['VOL',50,54],['MC',70,44],['LI',9,68],['DFC',30,76],['DFC',50,79],['DFC',70,76],['LD',91,68],['POR',50,90]]
+};
+function buildSlots(name){
+  const cnt = {}; FORMS[name].forEach(p=>cnt[p[0]]=(cnt[p[0]]||0)+1);
+  const seen = {};
+  return FORMS[name].map(([pos,x,y])=>{ seen[pos]=(seen[pos]||0)+1; return {k: cnt[pos]>1 ? pos+seen[pos] : pos, pos, x, y}; });
+}
+let SLOTS = buildSlots('4-3-3');
+const ATKP = ['DC','EI','ED','MEI','MC'], DEFP = ['POR','LD','LI','DFC','VOL'];
+const atkKeys = ()=>SLOTS.filter(s=>ATKP.includes(s.pos)).map(s=>s.k), defKeys = ()=>SLOTS.filter(s=>DEFP.includes(s.pos)).map(s=>s.k);
+// posiciones alternativas que puede cubrir cada posición natural (con -3 de fuerza)
+const ALT = {POR:[],DFC:['VOL'],LI:['LD','DFC'],LD:['LI','DFC'],VOL:['MC','DFC'],MC:['VOL','MEI'],MEI:['MC','EI','ED','DC'],EI:['MEI','DC','ED'],ED:['MEI','DC','EI'],DC:['EI','ED','MEI']};
+const PEN = 3;
+const SPEED = 75; // ms por minuto de partido
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random()*n);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const initials = s => s.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+let S;
+let FORM = '4-3-3';
+function fresh(){ S = {used:new Set(), rerolls:3, roll:null, sel:null, team:{}, picked:new Set(), spinning:false, tourney:null}; SLOTS = buildSlots(FORM); }
+fresh();
+function setForm(name){
+  if(Object.keys(S.team).length>0 || S.spinning) return;
+  FORM = name; SLOTS = buildSlots(name); S.sel = null; render();
+}
+function renderForms(){
+  const box = $('forms'), locked = Object.keys(S.team).length>0;
+  box.innerHTML = Object.keys(FORMS).map(n=>'<button class="fm'+(n===FORM?' on':'')+'"'+(locked&&n!==FORM?' disabled':'')+' data-f="'+n+'">'+n+'</button>').join('');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>setForm(b.dataset.f));
+  $('formhint').textContent = locked ? 'La formación queda fija una vez que empezaste a armar el equipo.' : 'Elegí la formación antes de empezar a armar el equipo.';
+}
+
+function fitPenalty(pl, slotPos){ if(pl.pos===slotPos) return 0; return (ALT[pl.pos]||[]).includes(slotPos) ? PEN : null; }
+function eligible(pl){ return SLOTS.filter(s=>!S.team[s.k] && fitPenalty(pl,s.pos)!==null); }
+
+function drawSeason(){
+  const years = Object.keys(D.temporadas).filter(y=>!S.used.has(y) && D.temporadas[y].length>=8);
+  return years[rnd(years.length)];
+}
+function startRoll(isReroll){
+  if(S.spinning) return;
+  const years = Object.keys(D.temporadas);
+  const target = drawSeason();
+  if(!target) return;
+  S.spinning = true; S.sel = null;
+  const box = $('rollbox'); box.classList.add('spin');
+  let i = 0; const total = 14;
+  const t = setInterval(()=>{
+    box.innerHTML = '<div><div class="yr">'+years[rnd(years.length)]+'</div></div>';
+    if(++i>=total){
+      clearInterval(t); S.spinning=false; box.classList.remove('spin');
+      if(S.roll) S.used.delete(S.roll.year);
+      S.roll = {year:target, fresh:true}; S.used.add(target);
+      if(isReroll) S.rerolls--;
+      render();
+    }
+  }, 70);
+}
+
+function playersOfRoll(){
+  if(!S.roll) return [];
+  return D.temporadas[S.roll.year].map(r=>({id:r[0],pos:r[1],num:r[2],rt:r[3],n:D.jugadores[r[0]].n,img:D.jugadores[r[0]].img}))
+    .sort((a,b)=>b.rt-a.rt);
+}
+
+function render(){
+  // caja del sorteo
+  const box = $('rollbox');
+  if(S.roll && !S.spinning){
+    box.innerHTML = '<div><div class="yr">'+S.roll.year+'</div><small>Plantel de Independiente Rivadavia</small></div>';
+  } else if(!S.spinning){ box.textContent = 'Tirá el dado para sortear un plantel'; }
+  const n = Object.keys(S.team).length;
+  const done = n===11;
+  $('btnRoll').disabled = S.spinning || !!S.roll || done;
+  $('btnReroll').disabled = S.spinning || !S.roll || !S.roll.fresh || S.rerolls<=0;
+  $('rr').textContent = S.rerolls;
+  $('btnSim').disabled = !done;
+  // lista
+  const list = $('list'); list.innerHTML='';
+  if(!S.roll){ list.innerHTML='<p class="hint">Todavía no sorteaste ningún plantel.</p>'; }
+  else {
+    for(const pl of playersOfRoll()){
+      const taken = S.picked.has(pl.id);
+      const el = eligible(pl);
+      const b = document.createElement('button');
+      b.className = 'pl'+(S.sel===pl.id?' sel':'');
+      b.disabled = taken || el.length===0;
+      b.innerHTML = '<span class="av">'+(pl.img?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+pl.img+'" onerror="this.remove()">':'')+initials(pl.n)+'</span>'+
+        '<span><strong>'+pl.n+'</strong><small>'+(pl.num?'#'+pl.num+' · ':'')+(taken?'ya está en tu equipo':(el.length?'':'sin lugar libre'))+'</small></span>'+
+        '<span class="ps">'+pl.pos+'</span><span class="rt">'+pl.rt+'</span>';
+      b.onclick = ()=>{ S.sel = S.sel===pl.id?null:pl.id; render(); };
+      list.appendChild(b);
+    }
+  }
+  $('hint').textContent = S.roll ? (S.sel? 'Tocá un puesto dorado de la cancha para ubicarlo (fuera de su puesto natural pierde '+PEN+' de fuerza).' : 'Elegí un jugador de este plantel.') : '';
+  // cancha
+  const pitch = $('pitch');
+  pitch.querySelectorAll('.slot').forEach(e=>e.remove());
+  const selPl = S.sel ? playersOfRoll().find(p=>p.id===S.sel) : null;
+  for(const s of SLOTS){
+    const el = document.createElement('button');
+    const tm = S.team[s.k];
+    let cls = 'slot';
+    let pen = null;
+    if(tm) cls+=' full';
+    else if(selPl){ pen = fitPenalty(selPl,s.pos); cls += pen===null ? ' no' : ' ok'; }
+    el.className = cls; el.style.left=s.x+'%'; el.style.top=s.y+'%';
+    if(tm) el.innerHTML = '<div class="c">'+(tm.num||initials(tm.n))+(tm.img?'<img class="ph" alt="" referrerpolicy="no-referrer" src="'+tm.img+'" onerror="this.remove()">':'')+'<span class="rt">'+tm.eff+'</span></div><div class="nm">'+tm.n.split(' ').slice(-1)[0]+'</div>';
+    else el.innerHTML = '<div class="c">'+s.pos+'</div>'+(pen?'<div class="nm">−'+pen+'</div>':'');
+    if(!tm && selPl && pen!==null) el.onclick = ()=>place(s, selPl, pen);
+    el.disabled = !!tm || !selPl || pen===null;
+    pitch.appendChild(el);
+  }
+  // box score
+  const eff = k => S.team[k] ? S.team[k].eff : null;
+  const avg = ks => { const v = ks.map(eff).filter(x=>x!==null); return v.length? v.reduce((a,b)=>a+b,0)/v.length : null; };
+  renderForms();
+  const all = avg(SLOTS.map(s=>s.k)), a = avg(atkKeys()), d = avg(defKeys());
+  $('cnt').textContent = n+'/11';
+  $('ovr').textContent = all===null?'–':Math.round(all);
+  $('atkv').textContent = a===null?'–':Math.round(a); $('defv').textContent = d===null?'–':Math.round(d);
+  $('atkb').style.width = a===null?'0':clamp((a-50)/40*100,0,100)+'%';
+  $('defb').style.width = d===null?'0':clamp((d-50)/40*100,0,100)+'%';
+  $('tbl').innerHTML = SLOTS.map(s=>{ const t=S.team[s.k]; return '<tr><td>'+s.pos+'</td><td class="'+(t?'':'empty')+'">'+(t? t.n+' <small style="color:#8a8f9f">'+t.year+'</small>':'—')+'</td><td>'+(t?t.eff:'')+'</td></tr>'; }).join('');
+}
+
+function place(slot, pl, pen){
+  S.team[slot.k] = {id:pl.id,n:pl.n,num:pl.num,img:pl.img,pos:pl.pos,eff:pl.rt-pen,year:S.roll.year};
+  S.picked.add(pl.id);
+  S.roll = null; S.sel = null;
+  render();
+}
+
+// ---------- Copa ----------
+const ROUNDS = ['32avos de final','16avos de final','Octavos de final','Cuartos de final','Semifinal','Final'];
+const f = v => clamp(58 + 10*Math.log10(Math.max(v,40000)/50000), 55, 90);
+function clubStrength(c){ return clamp(f(c.v*0.75/11), 55, 88); }
+function teamStats(){
+  const eff = k=>S.team[k].eff;
+  const ak = atkKeys(), dk = defKeys();
+  const A = ak.map(eff).reduce((x,y)=>x+y,0)/ak.length, Dd = dk.map(eff).reduce((x,y)=>x+y,0)/dk.length;
+  // la formación inclina el equipo: más atacantes suma ataque y resta defensa
+  return {A: A+(ak.length-5)*1.2, D: Dd+(dk.length-6)*1.2};
+}
+function poisson(l){ let L=Math.exp(-l),k=0,p=1; do{k++;p*=Math.random();}while(p>L); return k-1; }
+function shootout(sa,sb){
+  const pa = clamp(.75+(sa-sb)/200,.6,.88), pb = clamp(.75+(sb-sa)/200,.6,.88);
+  let a=0,b=0;
+  for(let i=0;i<5;i++){ if(Math.random()<pa)a++; if(Math.random()<pb)b++; }
+  while(a===b){ if(Math.random()<pa)a++; if(Math.random()<pb)b++; }
+  return [a,b];
+}
+function simMatch(A1,D1,A2,D2,s1,s2){
+  const g1 = poisson(1.2*Math.exp((A1-D2)/15)), g2 = poisson(1.0*Math.exp((A2-D1)/15));
+  let pens=null, win;
+  if(g1===g2){ pens = shootout(s1,s2); win = pens[0]>pens[1]?0:1; } else win = g1>g2?0:1;
+  return {g1,g2,pens,win};
+}
+const SCORER_W = {DC:6,EI:4,ED:4,MEI:3.2,MC:1.8,VOL:.8,LI:.7,LD:.7,DFC:.6,POR:0.02};
+function scorers(n){
+  const out=[]; const keys = SLOTS.map(s=>s.k); const w = k=>SCORER_W[SLOTS.find(s=>s.k===k).pos];
+  const tot = keys.reduce((a,k)=>a+w(k),0);
+  for(let i=0;i<n;i++){
+    let r=Math.random()*tot, k=keys[0]; for(const kk of keys){ r-=w(kk); if(r<=0){k=kk;break;} }
+    out.push({n:S.team[k].n.split(' ').slice(-1)[0], m:1+rnd(90)});
+  }
+  return out.sort((a,b)=>a.m-b.m);
+}
+
+function buildTourney(){
+  const mine = {name:'Tu equipo', me:true, img:null, st:null};
+  const st = teamStats(); mine.A=st.A; mine.D=st.D; mine.st=(st.A+st.D)/2;
+  const lpf = D.clubes.filter(c=>c.liga==='ARGC' && !/Independiente Rivadavia/i.test(c.n));
+  const pn = D.clubes.filter(c=>c.liga==='ARG2').sort(()=>Math.random()-.5).slice(0, 64-1-lpf.length);
+  const rivals = [...lpf,...pn].map(c=>{ const s=clubStrength(c); return {name:c.n, img:c.img, liga:c.liga, A:s, D:s, st:s}; });
+  const all = [mine, ...rivals].sort(()=>Math.random()-.5);
+  // cuadro: br[ronda][partido] = {a,b,ga,gb,pens,w}
+  const br = [];
+  for(let r=0;r<6;r++){ br.push(Array.from({length:32>>r},()=>({a:null,b:null,ga:null,gb:null,pens:null,w:null}))); }
+  br[0].forEach((m,i)=>{ m.a = all[2*i]; m.b = all[2*i+1]; });
+  return {teams:all, mine, round:0, alive:all, br, champion:null, done:false, myAlive:true, goalsFor:0, goalsAgainst:0, matches:0};
+}
+
+function playRound(T){
+  const next=[], res=[]; let myMatch=null;
+  for(let i=0;i<T.alive.length;i+=2){
+    const a=T.alive[i], b=T.alive[i+1];
+    const r = simMatch(a.A,a.D,b.A,b.D,a.st,b.st);
+    const winner = r.win===0?a:b; next.push(winner); res.push({a,b,r});
+    if(a.me||b.me){ myMatch={a,b,r,mineFirst:a.me}; }
+  }
+  return {next,myMatch,res};
+}
+function applyRound(T, r, res){
+  res.forEach((x,i)=>{
+    const m = T.br[r][i]; m.ga = x.r.g1; m.gb = x.r.g2; m.pens = x.r.pens; m.w = x.r.win;
+    if(r<5){ const nm = T.br[r+1][i>>1]; const win = x.r.win===0 ? x.a : x.b; if(i%2===0) nm.a = win; else nm.b = win; }
+  });
+}
+function completeBracket(T){
+  for(let rr=T.round; rr<6; rr++){ const pr = playRound(T); applyRound(T, rr, pr.res); T.alive = pr.next; }
+  T.champion = T.alive[0];
+}
+
+// ---------- cuadro de cruces ----------
+const RSHORT = ['32avos','16avos','Octavos','Cuartos','Semis','Final'];
+function bTeam(t, m, idx){
+  const played = m.w!==null;
+  const g = idx ? m.gb : m.ga;
+  let cls = 'bt'+(t&&t.me?' me':'')+(played?(m.w===idx?' w':' lose'):'')+(!t?' tbd':'');
+  const nm = t ? (t.me ? 'Tu equipo' : oppShort(t.name)) : '—';
+  const lg = !t ? '' : (t.me ? '<img alt="" src="escudo.png">' : (t.img?'<img alt="" referrerpolicy="no-referrer" src="'+t.img+'" onerror="this.remove()">':''));
+  const ini = t && !t.me ? initials(oppShort(t.name)) : '';
+  const pen = played && m.pens ? ' <small>('+m.pens[idx]+')</small>' : '';
+  return '<div class="'+cls+'"><span class="lg">'+ini+lg+'</span><span class="nm">'+nm+'</span><span class="g">'+(played?g:'')+pen+'</span></div>';
+}
+function bMatch(m){ return '<div class="bm">'+bTeam(m.a,m,0)+bTeam(m.b,m,1)+'</div>'; }
+function renderBracket(){
+  const T = S.tourney; if(!T) return;
+  const cols = [];
+  for(let r=0;r<5;r++) cols.push({r,s:0});
+  cols.push({r:5,s:2});
+  for(let r=4;r>=0;r--) cols.push({r,s:1});
+  $('bracket').innerHTML = cols.map(c=>{
+    const arr = T.br[c.r];
+    let ms;
+    if(c.s===2){
+      const champ = T.champion ? '<div class="champ">🏆 '+(T.champion.me?'Tu equipo':oppShort(T.champion.name))+'</div>' : '';
+      return '<div class="bcol final" data-r="5"><h4>Final</h4><div class="bms"><img class="trophy" src="copa-argentina.png" alt="Trofeo de la Copa Argentina">'+bMatch(arr[0])+champ+'</div></div>';
+    }
+    const half = arr.length/2;
+    ms = (c.s===0 ? arr.slice(0,half) : arr.slice(half)).map(bMatch).join('');
+    return '<div class="bcol" data-r="'+c.r+'"><h4>'+RSHORT[c.r]+'</h4><div class="bms">'+ms+'</div></div>';
+  }).join('');
+}
+function focusBracket(mode){
+  const w = $('bwrap'); if(!w) return;
+  let target = null;
+  if(mode==='final'){ target = w.querySelector('.bcol.final .trophy'); }
+  else { // mi partido más avanzado
+    let best = -1;
+    w.querySelectorAll('.bt.me').forEach(e=>{ const r = +e.closest('.bcol').dataset.r; if(r>best){ best=r; target=e; } });
+  }
+  if(!target) return;
+  const wr = w.getBoundingClientRect(), tr = target.getBoundingClientRect();
+  w.scrollTo({left: w.scrollLeft + (tr.left - wr.left) - wr.width/2 + tr.width/2, top: w.scrollTop + (tr.top - wr.top) - wr.height/2 + tr.height/2, behavior:'smooth'});
+}
+
+function oppShort(n){ return n.replace(/^(CA|CS|CD|CSD|CSyD|CAI|AA|ACD) /,''); }
+let busy = false;
+
+function buildCard(m, roundName){
+  const opp = m.mineFirst ? m.b : m.a;
+  const gf = m.mineFirst ? m.r.g1 : m.r.g2, ga = m.mineFirst ? m.r.g2 : m.r.g1;
+  const won = (m.r.win===0)===m.mineFirst;
+  const oname = oppShort(opp.name);
+  const mine = scorers(gf).map(s=>({m:s.m, side:'me', n:s.n}));
+  const theirs = Array.from({length:ga},()=>({m:1+rnd(90), side:'opp', n:oname})).sort((x,y)=>x.m-y.m);
+  const events = [...mine,...theirs].sort((x,y)=>x.m-y.m);
+  const pens = m.r.pens ? (m.mineFirst ? m.r.pens : [m.r.pens[1], m.r.pens[0]]) : null;
+  const lg = opp.img ? '<img alt="" referrerpolicy="no-referrer" src="'+opp.img+'" onerror="this.remove()">' : '';
+  const card = document.createElement('div'); card.className = 'm';
+  card.innerHTML = '<div class="rd"><span>'+roundName+'</span><span class="st">Por jugar</span></div>'+
+    '<div class="vs"><div class="tm"><span class="lg"><img alt="" src="escudo.png"></span>Tu equipo</div><div class="sc">0 – 0</div>'+
+    '<div class="tm r">'+oname+'<span class="lg">'+initials(oname)+lg+'</span></div></div>'+
+    '<div class="gl"></div><div class="pn"></div><span class="tag">'+(won?'Avanzás':'Eliminado')+'</span>';
+  $('matches').appendChild(card);
+  return {card, events, gf, ga, won, pens};
+}
+
+function playMatch(d, instant, done){
+  const el = d.card, sc = el.querySelector('.sc'), st = el.querySelector('.st'), gl = el.querySelector('.gl'), pn = el.querySelector('.pn');
+  let a = 0, b = 0, ei = 0, minute = 0;
+  const showEvent = e=>{
+    if(e.side==='me') a++; else b++;
+    sc.textContent = a+' – '+b;
+    const s = document.createElement('div'); s.className = 'ev '+e.side;
+    s.textContent = '⚽ '+(e.side==='me' ? e.n : 'Gol de '+e.n)+' '+e.m+"'";
+    gl.appendChild(s);
+    if(!instant){ sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop'); }
+  };
+  const end = ()=>{
+    st.textContent = d.pens ? 'Final · definición por penales' : 'Final';
+    if(!d.events.length) gl.innerHTML = '<div class="ev">Sin goles.</div>';
+    if(d.pens) pn.textContent = 'Penales: '+d.pens[0]+' – '+d.pens[1];
+    el.classList.add(d.won?'w':'l');
+    done();
+  };
+  if(instant){ d.events.forEach(showEvent); end(); return; }
+  st.innerHTML = '<i class="dot"></i>0\'';
+  const t = setInterval(()=>{
+    minute++;
+    st.innerHTML = '<i class="dot"></i>'+minute+"'";
+    while(ei < d.events.length && d.events[ei].m <= minute) showEvent(d.events[ei++]);
+    if(minute >= 90){
+      clearInterval(t);
+      if(d.pens){ st.textContent = 'Penales…'; setTimeout(end, 1500); }
+      else setTimeout(end, 400);
+    }
+  }, SPEED);
+}
+
+function stepTourney(instant){
+  const T = S.tourney; if(!T || T.done || busy) return;
+  const {next,myMatch,res} = playRound(T);
+  const rIdx = T.round;
+  const d = buildCard(myMatch, ROUNDS[T.round]);
+  busy = true; $('btnNext').disabled = true; $('btnAll').disabled = true;
+  if(!instant) d.card.scrollIntoView({behavior:'smooth',block:'center'});
+  playMatch(d, instant, ()=>{
+    T.goalsFor += d.gf; T.goalsAgainst += d.ga; T.matches++;
+    applyRound(T, rIdx, res);
+    T.round++; T.alive = next;
+    if(!instant){ renderBracket(); if(d.won) focusBracket('me'); }
+    if(!d.won){ T.done = true; T.myAlive = false; }
+    else if(T.round===6) T.done = true;
+    busy = false;
+    if(T.done) finish(T); else { $('btnNext').disabled = false; $('btnAll').disabled = false; }
+  });
+}
+function finish(T){
+  $('btnNext').disabled = true; $('btnAll').disabled = true;
+  const res = $('result'); res.className = 'result on'+(T.myAlive?' champ':'');
+  const clean = T.goalsAgainst===0;
+  let title, sub;
+  if(T.myAlive){ title = clean ? '¡Campeón invicto y sin goles en contra!' : '¡Campeón de la Copa Argentina!';
+    sub = clean ? 'La Copa sin recibir un solo gol: el equipo perfecto.' : 'Levantaste la Copa con la Lepra de todos los tiempos.'; }
+  else { const r = ROUNDS[T.round-1]; title = 'Eliminado en '+r.toLowerCase(); sub = 'Se escapó la Copa. Probá con otro sorteo o armá un equipo distinto.'; }
+  completeBracket(T); renderBracket(); focusBracket('final');
+  if(!T.myAlive) sub += ' Campeón de la Copa: '+oppShort(T.champion.name)+'.';
+  res.innerHTML = '<img class="trophy sm" src="copa-argentina.png" alt="Trofeo de la Copa Argentina"><div><h3>'+title+'</h3><p>'+sub+'</p><div class="stats"><div><b>'+T.matches+'</b>partidos</div><div><b>'+T.goalsFor+'</b>goles a favor</div><div><b>'+T.goalsAgainst+'</b>en contra</div></div></div>';
+  $('btnAgain').style.display=''; $('btnNew').style.display='';
+  res.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function startCopa(){
+  if(busy) return;
+  S.tourney = buildTourney();
+  $('matches').innerHTML=''; $('result').className='result';
+  $('btnNext').disabled=false; $('btnAll').disabled=false;
+  $('btnAgain').style.display='none'; $('btnNew').style.display='none';
+  $('copa').classList.add('on');
+  renderBracket(); focusBracket('me');
+  $('copa').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+$('btnRoll').onclick = ()=>startRoll(false);
+$('btnReroll').onclick = ()=>startRoll(true);
+$('btnReset').onclick = ()=>{ fresh(); $('copa').classList.remove('on'); render(); window.scrollTo({top:0,behavior:'smooth'}); };
+$('btnNew').onclick = $('btnReset').onclick;
+$('goMe').onclick = ()=>focusBracket('me');
+$('goFinal').onclick = ()=>focusBracket('final');
+$('btnSim').onclick = startCopa;
+$('btnAgain').onclick = startCopa;
+$('btnNext').onclick = ()=>stepTourney(false);
+$('btnAll').onclick = ()=>{ while(S.tourney && !S.tourney.done && !busy) stepTourney(true); };
+render();
+})();
+</script>
+</body>
+</html>
