@@ -101,3 +101,11 @@ input[type=range]{accent-color:var(--blue);width:100%}
   .stadium{text-align:left}
   .viewer{aspect-ratio:4/5}
 }
+/* Pie: aviso legal y autoría (también en copa.html) */
+.legal{margin:0;background:#0b1d42;color:#c9d3e8;text-align:center;padding:22px 20px;font-size:12.5px;line-height:1.55}
+.legal p{max-width:760px;margin:0 auto}
+.legal .by{margin-top:8px;color:#8fa0c4;font-size:12px;letter-spacing:.3px}
+.legal .by strong{color:#fff;font-weight:600}
+.legal .soc{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:10px;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:50%;vertical-align:middle;transition:background .15s,border-color .15s}
+.legal .soc + .soc{margin-left:6px}
+.legal .soc:hover,.legal .soc:focus-visible{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5)}
