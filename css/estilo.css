@@ -109,3 +109,17 @@ input[type=range]{accent-color:var(--blue);width:100%}
 .legal .soc{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:10px;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:50%;vertical-align:middle;transition:background .15s,border-color .15s}
 .legal .soc + .soc{margin-left:6px}
 .legal .soc:hover,.legal .soc:focus-visible{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5)}
+.promo{border:0;padding:30px 28px 22px;border-radius:18px;max-width:380px;width:calc(100% - 32px);text-align:center;color:#fff;background:radial-gradient(120% 80% at 50% 0,#1d4ea8 0,#0d2350 55%,#071533 100%);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.promo::backdrop{background:rgba(7,21,51,.6);backdrop-filter:blur(3px)}
+.promo[open]{animation:promoIn .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes promoIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.promo-x{position:absolute;top:10px;right:12px;background:none;border:0;color:#8fb3f2;font-size:26px;line-height:1;padding:4px 8px}
+.promo-x:hover{color:#fff}
+.promo-cup{height:120px;width:auto;display:block;margin:0 auto 10px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.4))}
+.promo-kicker{margin:0;font-family:'Barlow Condensed';font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#8fb3f2;font-size:13px}
+.promo h2{margin:4px 0 8px;font-family:'Barlow Condensed';font-weight:800;text-transform:uppercase;font-size:34px;line-height:1;letter-spacing:.5px}
+.promo-text{margin:0 auto 18px;color:#c9d3e8;font-size:14.5px;line-height:1.5;max-width:290px}
+.promo-go{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#112063;text-decoration:none;font-family:'Barlow Condensed';font-weight:800;font-size:21px;letter-spacing:1.5px;text-transform:uppercase;padding:10px 26px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:background .15s,transform .15s}
+.promo-go:hover{background:#cfe6f8;transform:translateY(-1px)}
+.promo-later{display:block;margin:12px auto 0;background:none;border:0;color:#8fa0c4;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.promo-later:hover{color:#fff}
