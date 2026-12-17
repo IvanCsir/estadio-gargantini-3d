@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Catedral en 3D · Estadio Bautista Gargantini</title>
+<link rel="icon" type="image/png" href="escudo.png">
 <meta name="description" content="Recorré en 3D el estadio Bautista Gargantini de Independiente Rivadavia, en el Parque General San Martín de Mendoza.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,8 +20,9 @@ html,body{margin:0}
 body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer}
 .top{background:linear-gradient(180deg,#071533,#0d2350);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px}
-.top .mark{width:34px;height:34px;border-radius:9px;background:var(--blue);display:grid;place-items:center;font-family:'Barlow Condensed';font-weight:800;font-size:18px;letter-spacing:.5px}
-.top .brand{font-family:'Barlow Condensed';font-weight:800;letter-spacing:2px;text-transform:uppercase;line-height:1;font-size:17px}
+.top .mark{height:46px;display:flex;align-items:center}
+.top .mark img{height:100%;width:auto;display:block}
+.top .brand{font-family:'Barlow Condensed';font-weight:800;letter-spacing:2px;text-transform:uppercase;line-height:1;font-size:17px;text-align:center}
 .top .brand span{display:block;color:#8fb3f2;font-size:13px;letter-spacing:3px}
 .wrap{max-width:1240px;margin:0 auto;padding:22px 28px 60px}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:16px}
@@ -114,7 +116,7 @@ input[type=range]{accent-color:var(--blue);width:100%}
 </head>
 <body>
 <header class="top">
-  <div class="mark">IR</div>
+  <div class="mark"><img src="escudo.png" alt="Escudo de Independiente Rivadavia"></div>
   <div class="brand">La Catedral<span>en 3D</span></div>
 </header>
 
@@ -199,7 +201,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xcfe3f3, 380, 2600);
+scene.fog = new THREE.Fog(0xcfe3f3, 520, 1000);
 const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 7000);
 camera.rotation.order = 'YXZ';
 
@@ -324,23 +326,120 @@ const roadTex = canvasTex(64, 256, (g, w, h) => {
   g.fillStyle = '#e8e2c8'; g.fillRect(w / 2 - 1.5, 0, 3, h * .5);
   g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(4, 0, 1.5, h); g.fillRect(w - 5.5, 0, 1.5, h);
 }, [1, 40]);
-flat(20, 2400, new THREE.MeshStandardMaterial({ map: roadTex, roughness: .95 }), -132, 0, 0.03, -TILT * 0);
+flat(20, 2400, new THREE.MeshStandardMaterial({ map: roadTex, roughness: .95 }), -102, 0, 0.03, -TILT * 0);
 // Caminitos de polvo de ladrillo a los dos lados de la avenida, justo afuera de las hileras de árboles
 const dustTex = canvasTex(64, 64, (g, w, h) => {
   g.fillStyle = '#b8603f'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '140,60,35' : '215,140,105'},${.1 + rnd() * .2})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); }
 }, [1, 120]);
 const dustMat = new THREE.MeshStandardMaterial({ map: dustTex, roughness: 1 });
-flat(5, 2400, dustMat, -114.5, 0, 0.035);
-flat(5, 2400, dustMat, -149.5, 0, 0.035);
-// Canchitas de fútbol al sur y canchas de tenis
-const smallPitch = canvasTex(256, 384, (g, w, h) => {
-  g.fillStyle = '#3f9a52'; g.fillRect(0, 0, w, h);
-  g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(10, 10, w - 20, h - 20);
-  g.beginPath(); g.moveTo(10, h / 2); g.lineTo(w - 10, h / 2); g.stroke();
-  g.beginPath(); g.arc(w / 2, h / 2, 34, 0, 7); g.stroke();
-});
-for (let i = 0; i < 4; i++) flat(22, 34, new THREE.MeshStandardMaterial({ map: smallPitch, roughness: .9 }), -42 + i * 26, 125, 0.04);
+flat(12, 2400, dustMat, -80, 0, 0.035);     // pegado al muro del club: se entra caminando por el polvo de ladrillo
+flat(5, 2400, dustMat, -119.5, 0, 0.035);
+// Boulogne Sur Mer también pasa detrás de la Platea Este (espejo del lado oeste)
+flat(20, 2400, new THREE.MeshStandardMaterial({ map: roadTex, roughness: .95 }), 93, 0, 0.03);
+// Tramo de hormigón detrás de la Popular Norte: une las dos Boulogne Sur Mer; es una ciclovía verde de lado a lado
+// (x de -92 a 83: entre el asfalto de las dos avenidas, sin superponerse)
+flat(175, 12, std(0x2f9e55, { roughness: .9 }), -4.5, -92.2, 0.036);       // todo el hormigón está pintado de verde (ciclovía), pegado al paredón
+flat(175, .25, std(0xf2f2ee, { roughness: .9 }), -4.5, -98, 0.04);
+flat(175, .25, std(0xf2f2ee, { roughness: .9 }), -4.5, -86.6, 0.04);
+const dashTex = canvasTex(64, 8, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, w / 2, h); }, [175 / 6, 1]);
+const dashMat = new THREE.MeshStandardMaterial({ map: dashTex, roughness: .9, transparent: true, depthWrite: false });
+flat(175, .3, dashMat, -4.5, -92.2, 0.042);                                  // línea intermitente del medio
+// Callecita detrás de la Popular Sur: sale de la avenida de las Tipas (oeste), sigue recta y se va curvando
+// hacia la derecha (sur) y vuelve a enderezarse, como una S, hasta la Boulogne Sur Mer del este
+const sCurve = new THREE.CatmullRomCurve3([[-100, 110], [-55, 110], [-22, 112], [8, 121], [34, 134], [58, 142], [75, 142], [96, 142]].map(([x, z]) => new THREE.Vector3(x, 0, z)));
+{
+  const n = 160, SW = 8, pos = [], uv = [], idx = [], len = sCurve.getLength();
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, p = sCurve.getPoint(t), tg = sCurve.getTangent(t), nx = -tg.z, nz = tg.x;
+    pos.push(p.x + nx * SW / 2, .06, p.z + nz * SW / 2, p.x - nx * SW / 2, .06, p.z - nz * SW / 2);   // más alto que las avenidas (0.03) para que no pelee con ellas
+    uv.push(0, t * len / 8, 1, t * len / 8);       // una repetición de la textura cada 8 m (raya blanca intermitente del medio)
+    if (i < n) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  const lane = canvasTex(64, 64, (c, w, h) => {
+    c.fillStyle = '#3d3f43'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 600; i++) { c.fillStyle = `rgba(255,255,255,${rnd() * .05})`; c.fillRect(rnd() * w, rnd() * h, 1, 1); }
+    c.fillStyle = '#e8e2c8'; c.fillRect(w / 2 - 2.5, 0, 5, h * .5);            // raya del medio: 4 m pintados, 4 m libres
+  }, [1, 1]);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: lane, roughness: .95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  m.receiveShadow = true; scene.add(m);
+}
+const sPts = sCurve.getSpacedPoints(60);
+// Calle Comandante Giachino, al norte de la ciclovía: bulevar con cantero central arbolado y una calle a cada lado
+const GIA = { z: -230, x0: -92, x1: 83, road: 9, med: 8 };   // entre los bordes de asfalto de las dos Boulogne Sur Mer: ahí terminan la calle y el bulevar
+{
+  const L = GIA.x1 - GIA.x0, xc = (GIA.x0 + GIA.x1) / 2, off = GIA.med / 2 + GIA.road / 2;
+  const gl = canvasTex(64, 64, (c, w, h) => {
+    c.fillStyle = '#3d3f43'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 600; i++) { c.fillStyle = `rgba(255,255,255,${rnd() * .05})`; c.fillRect(rnd() * w, rnd() * h, 1, 1); }
+    c.fillStyle = '#e8e2c8'; c.fillRect(w / 2 - 2, 0, 4, h * .5);
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(3, 0, 2, h); c.fillRect(w - 5, 0, 2, h);
+  }, [1, L / 8]);
+  const mat = new THREE.MeshStandardMaterial({ map: gl, roughness: .95, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  for (const s of [-1, 1]) flat(GIA.road, L, mat, xc, GIA.z + s * off, .05, Math.PI / 2);
+  const curb = std(0xcfccc4, { roughness: .9 });
+  flat(L, GIA.med + 1, curb, xc, GIA.z, .052);                                              // cordón del cantero
+  flat(L, GIA.med - .2, std(0x5f9f4a, { roughness: 1 }), xc, GIA.z, .056);                  // césped del cantero
+}
+const giaTrees = [];
+for (let x = GIA.x0 + 6; x <= GIA.x1 - 6; x += 12) for (const dz of [-16, 0, 16]) giaTrees.push([x, GIA.z + dz]);   // cantero y las dos veredas
+// Av. Aristides Villanueva: sale hacia el este desde la Boulogne Sur Mer del lado de la Platea Este, perpendicular a ella.
+// Queda a la altura del medio de la tribuna; los edificios de la universidad se corrieron al norte para dejarle lugar.
+{
+  const A = { z: 0, x0: 103, x1: 800, w: 16 }, L = A.x1 - A.x0;
+  const al = canvasTex(64, 64, (c, w, h) => {
+    c.fillStyle = '#3d3f43'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 600; i++) { c.fillStyle = `rgba(255,255,255,${rnd() * .05})`; c.fillRect(rnd() * w, rnd() * h, 1, 1); }
+    c.fillStyle = '#e8e2c8'; c.fillRect(w / 2 - 2, 0, 4, h * .5);
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(3, 0, 2, h); c.fillRect(w - 5, 0, 2, h);
+  }, [1, L / 8]);
+  flat(A.w, L, new THREE.MeshStandardMaterial({ map: al, roughness: .95, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), (A.x0 + A.x1) / 2, A.z, .05, Math.PI / 2);
+  for (let x = A.x0 + 15; x <= A.x1 - 6; x += 12) for (const dz of [-11.5, 11.5]) giaTrees.push([x, A.z + dz]);
+}
+// Ciudad al este de la Boulogne Sur Mer (Aristides y alrededores): todo urbanizado, sin verde salvo el arbolado de las calles.
+{
+  const X0 = 103, X1 = 800, ZA = -500, ZB = 500;
+  flat(X1 - X0, ZB - ZA, std(0xa9a59c, { roughness: .95 }), (X0 + X1) / 2, 0, 0.012);            // veredas / manzanas
+  const cm = canvasTex(64, 64, (c, w, h) => {
+    c.fillStyle = '#3d3f43'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 600; i++) { c.fillStyle = `rgba(255,255,255,${rnd() * .05})`; c.fillRect(rnd() * w, rnd() * h, 1, 1); }
+    c.fillStyle = '#e8e2c8'; c.fillRect(w / 2 - 2, 0, 4, h * .5);
+  }, [1, 700 / 8]);
+  const cmat = new THREE.MeshStandardMaterial({ map: cm, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const ew = [-450, -300, -150, 0, 150, 300, 450], ns = [290, 480, 670];
+  ew.filter(z => z !== 0).forEach(z => flat(14, X1 - X0, cmat, (X0 + X1) / 2, z, .04, Math.PI / 2));
+  ns.forEach(x => flat(14, ZB - ZA, cmat, x, 0, .04));
+  // manzanas: lotes de ~20 m con edificios bajos y algunos altos
+  const xs = [X0, ...ns, X1], zs = [ZA, ...ew, ZB];
+  const lots = [];
+  for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) {
+    const bx0 = xs[i] + (i ? 11 : 9), bx1 = xs[i + 1] - (i < xs.length - 2 ? 11 : 0), bz0 = zs[j] + (j ? 11 : 0) + (zs[j] === 0 ? 3 : 0), bz1 = zs[j + 1] - (j < zs.length - 2 ? 11 : 0) - (zs[j + 1] === 0 ? 3 : 0);
+    const nx = Math.max(1, Math.floor((bx1 - bx0) / 20)), nz = Math.max(1, Math.floor((bz1 - bz0) / 20)), sx = (bx1 - bx0) / nx, sz = (bz1 - bz0) / nz;
+    for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) {
+      if (rnd() < .1) continue;
+      const h = rnd() < .15 ? 16 + rnd() * 16 : 6 + rnd() * 7;
+      lots.push([bx0 + (a + .5) * sx, bz0 + (b + .5) * sz, sx - 2.5, h, sz - 2.5]);
+    }
+  }
+  const cityFacade = canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#5b6b7e';
+    for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) g.fillRect(10 + x * 30, 14 + y * 38, 17, 22);
+  }, [1, 1]);
+  const bm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), new THREE.MeshStandardMaterial({ map: cityFacade, roughness: .9 }), lots.length);
+  const tmpB = new THREE.Object3D(), tint = new THREE.Color();
+  const pal = [0xe8dcc4, 0xd8c9ab, 0xcfd3d6, 0xe2b99a, 0xc9a98b, 0xdcdcd2, 0xb9c4cf];
+  lots.forEach(([x, z, w, h, d], i) => {
+    tmpB.position.set(x, 0, z); tmpB.scale.set(w, h, d); tmpB.updateMatrix(); bm.setMatrixAt(i, tmpB.matrix);
+    bm.setColorAt(i, tint.setHex(pal[Math.floor(rnd() * pal.length)]));
+  });
+  bm.receiveShadow = false; bm.castShadow = false; scene.add(bm);
+}
+// Canchas de tenis
 const clay = canvasTex(128, 256, (g, w, h) => {
   g.fillStyle = '#b8603a'; g.fillRect(0, 0, w, h);
   g.strokeStyle = '#f4efe6'; g.lineWidth = 2.5; g.strokeRect(14, 12, w - 28, h - 24); g.strokeRect(26, 12, w - 52, h - 24);
@@ -359,7 +458,7 @@ const facade = canvasTex(256, 128, (g, w, h) => {
   for (let y = 0; y < 4; y++) for (let x = 0; x < 10; x++) g.fillRect(8 + x * 25, 10 + y * 30, 15, 16);
 }, [1, 1]);
 const facadeMat = new THREE.MeshStandardMaterial({ map: facade, roughness: .9 });
-[[160, -20, 30, 12, 46], [165, 45, 44, 15, 26], [205, 5, 20, 9, 60], [150, 90, 28, 11, 22]].forEach(([x, z, w, h, d]) => box(w, h, d, facadeMat, x, h / 2, z));
+// (los edificios sueltos de la universidad se reemplazaron por la trama urbana de más abajo)
 
 // Muro perimetral pintado de azul, con zócalo y coronamiento más oscuros
 M.wallBlue = std(0x26386f, { roughness: .85 });
@@ -1696,7 +1795,6 @@ const NORTE = buildStand({
   {
     const gx = -74, gz = -30, BW = 12, BH = 6.6, BD = 3.8, xf = gx - BD;     // xf: frente, hacia la avenida
     box(BD + .2, BH, BW, M.wallBlue, gx - BD / 2 + .1, BH / 2, gz);
-    flat(6.8, 181, std(0xb3aea4, { roughness: .95 }), -77.6, 4.5, .035);                             // vereda a lo largo del muro
     const dk = [], drk = std(0x0f1626, { roughness: .7, metalness: .3 });
     dk.push(new THREE.BoxGeometry(.12, .7, BW + .02).translate(xf - .06, .35, gz));                    // zócalo
     dk.push(new THREE.BoxGeometry(.4, .28, BW + .4).translate(xf - .2, 4.15, gz));                    // cornisa
@@ -2109,8 +2207,8 @@ for (const [tx, tz] of [[61, -38], [61, 0], [61, 38], [-71.4, 40], [-71.4, 8], [
   const leaves = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), M.leaf, N);
   const tmp = new THREE.Object3D(), c = new THREE.Color();
   const blocked = (x, z) =>
-    (Math.abs(x) < 80 && z > -92 && z < 101) || Math.abs(x + 132) < 26 || (x > -410 && x < -240 && z > -170) ||
-    (x > -58 && x < 60 && z > 103 && z < 147) || (x > -42 && x < 80 && z > 194 && z < 236) ||
+    (Math.abs(x) < 80 && z > -92 && z < 101) || Math.abs(x + 102) < 26 || Math.abs(x - 93) < 26 || (x > -128 && x < 119 && z > -104 && z < -84) || (x > -128 && x < 119 && z > -252 && z < -208) || (x > 100 && x < 460 && z > -16 && z < 16) || x > 100 || (x > -410 && x < -240 && z > -170) ||
+    (x > -42 && x < 80 && z > 194 && z < 236) || sPts.some(p => Math.hypot(p.x - x, p.z - z) < 9) ||
     (x > 128 && x < 222 && z > -50 && z < 108) || (x > 80 && x < 195 && z > 130 && z < 250);
   let k = 0, tries = 0;
   const place = (x, z, s, fixed = false) => {
@@ -2123,7 +2221,8 @@ for (const [tx, tz] of [[61, -38], [61, 0], [61, 38], [-71.4, 40], [-71.4, 8], [
   };
   // Hileras de plátanos sobre Boulogne Sur Mer
   // perfectamente alineados: misma separación, mismo tamaño, sin variación
-  for (let z = -700; z <= 700; z += 12) { place(-119, z, 1, true); place(-145, z, 1, true); }
+  for (let z = -700; z <= 700; z += 12) { if ((z > -104 && z < -84) || (z > -250 && z < -210)) continue; const nearAri = z > -12 && z < 12; if (!(z > 100 && z < 122)) place(-89, z, 1, true); place(-115, z, 1, true); if (!(z > 130 && z < 154)) place(80, z, 1, true); if (!nearAri) place(106, z, 1, true); }
+  giaTrees.forEach(([x, z]) => place(x, z, 1, true));          // árboles del bulevar, alineados en el cantero
   while (k < N && tries++ < 20000) {
     const a = rnd() * Math.PI * 2, r = 85 + Math.pow(rnd(), .8) * 520;
     place(Math.cos(a) * r, Math.sin(a) * r, .9 + rnd() * .5);
