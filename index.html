@@ -271,6 +271,11 @@ const grassTex = canvasTex(256, 256, (g, w, h) => {
 // Hay una boca por cada banco de suplentes: cada una baja por su propio túnel al vestuario de ese lado.
 // El banco y túnel visitante queda 15 m más al sur (hacia la Popular Sur, a la altura del centro de la platea).
 const PIT = { x0: -41, x1: -36.6, depth: 2.65, dzs: [0, 15], holes: [[-6, -2], [21, 25]] };   // [z0, z1] de cada boca (mundo)
+// Fosa de la Platea Este: zanja profunda entre los arbustos del borde del césped y el paredón de la tribuna
+// (de ahí los alcanzapelotas sacan la pelota con un palo con red)
+// Los arbustos quedan a ~2 m de la línea de banda (x = 35), como en las fotos; la fosa corre a lo largo de la
+// Platea Este (de su punta norte a la sur) y el césped termina en su borde.
+const FOSA_E = { x0: 38.1, x1: 40.2, z0: -50.7, z1: 54.3, depth: 2.6 };
 // Plano horizontal (w × l, centrado en cx, cz) con los huecos de las bocas del túnel recortados
 function holedPlane(w, l, cx, cz) {
   const W = w / 2, Lh = l / 2, hx0 = PIT.x0 - cx, hx1 = PIT.x1 - cx;
@@ -288,6 +293,12 @@ function holedPlane(w, l, cx, cz) {
       const h = new THREE.Path(); h.moveTo(hx0, y0); h.lineTo(hx0, y1); h.lineTo(hx1, y1); h.lineTo(hx1, y0); h.closePath();
       sh.holes.push(h);
     }
+  }
+  // la fosa de la Este, si el plano la cubre entera
+  const F = FOSA_E;
+  if (F.x0 - cx > -W && F.x1 - cx < W && cz - F.z1 > -Lh && cz - F.z0 < Lh) {
+    const h = new THREE.Path(), a = F.x0 - cx, b = F.x1 - cx, y0 = cz - F.z1, y1 = cz - F.z0;
+    h.moveTo(a, y0); h.lineTo(a, y1); h.lineTo(b, y1); h.lineTo(b, y0); h.closePath(); sh.holes.push(h);
   }
   const g = new THREE.ShapeGeometry(sh), p = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + W) / w, (p.getY(i) + Lh) / l);
@@ -363,12 +374,13 @@ M.wallBlueDark = std(0x18244c, { roughness: .8 });
 
 // ---------- Cancha ----------
 // Césped de unos 78 × 106 m (OpenStreetMap), con el campo de juego marcado adentro
-const SW = 78, SL = 106;
-const pitchTex = canvasTex(1024, 1434, (g, w, h) => {
+// Del lado este el césped llega hasta la fosa de la Platea Este
+const PX0 = -39, PX1 = FOSA_E.x0, SW = PX1 - PX0, SL = 106;
+const pitchTex = canvasTex(1024, Math.round(1024 * SL / SW), (g, w, h) => {
   const s = w / SW;
   for (let i = 0; i < 18; i++) { g.fillStyle = i % 2 ? '#3d8a3a' : '#4a9a44'; g.fillRect(0, i * h / 18, w, h / 18 + 1); }
   for (let i = 0; i < 26000; i++) { const k = rnd(); g.fillStyle = `rgba(${k < .5 ? 20 : 120},${k < .5 ? 60 : 160},20,${rnd() * .07})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
-  const X = m => (m + SW / 2) * s, Z = m => (m + SL / 2) * s;
+  const X = m => (m - PX0) * s, Z = m => (m + SL / 2) * s;
   g.strokeStyle = 'rgba(255,255,255,.93)'; g.fillStyle = 'rgba(255,255,255,.93)'; g.lineWidth = .12 * s;
   g.strokeRect(X(-35), Z(-50), 70 * s, 100 * s);
   g.beginPath(); g.moveTo(X(-35), Z(0)); g.lineTo(X(35), Z(0)); g.stroke();
@@ -386,7 +398,7 @@ const pitchTex = canvasTex(1024, 1434, (g, w, h) => {
   for (const cx of [-35, 35]) for (const cz of [-50, 50]) { g.beginPath(); g.arc(X(cx), Z(cz), 1 * s, 0, Math.PI * 2); g.stroke(); }
   g.restore();
 });
-const pitch = flat(SW, SL, new THREE.MeshStandardMaterial({ map: pitchTex, roughness: .95 }), 0, 0, 0.03, 0, true);
+const pitch = flat(SW, SL, new THREE.MeshStandardMaterial({ map: pitchTex, roughness: .95 }), (PX0 + PX1) / 2, 0, 0.03, 0, true);
 pitch.userData.field = true;
 
 // Arcos
@@ -426,8 +438,78 @@ function adBoard(len, x, z, rotY) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(len, .9, .12), t); m.position.set(x, .45, z); m.rotation.y = rotY; m.castShadow = true; scene.add(m); adMats.push(t);
 }
 const adMats = [];
-adBoard(88, 38.6, 0, -Math.PI / 2);
+// (del lado de la Platea Este no hay carteles: el césped llega hasta los arbustos)
 adBoard(56, 0, -53.3, 0); adBoard(56, 0, 53.3, Math.PI);
+
+// ---------- Lado este: césped hasta los arbustos, fosa profunda y paredón de la tribuna ----------
+{
+  const F = FOSA_E, len = F.z1 - F.z0, zc = (F.z0 + F.z1) / 2;
+  // El césped llega hasta la fosa (el plano de la cancha termina en F.x0); en la esquina norte, entre la
+  // punta de la tribuna y la cabecera, sigue un poco más (primera franja del corte)
+  const cg = flat(F.x1 + .5 - F.x0, F.z0 + 53, std(0x4a9a44, { roughness: .95 }), (F.x0 + F.x1 + .5) / 2, (F.z0 - 53) / 2, .03);
+  cg.userData.field = true; grounds.push(cg);
+  // Fosa: paredes de cemento, piso al fondo y el cordón blanco al pie del paredón
+  const D = F.depth, cem = std(0x8d8a83, { roughness: .95 }), dark = std(0x6f6c66, { roughness: 1 });
+  box(.25, D, len, cem, F.x0 - .125, -D / 2, zc, scene, false);
+  box(.25, D, len, dark, F.x1 + .125, -D / 2, zc, scene, false);
+  box(F.x1 - F.x0 + .5, .2, len, dark, (F.x0 + F.x1) / 2, -D - .1, zc, scene, false);
+  for (const z of [F.z0 - .125, F.z1 + .125]) box(F.x1 - F.x0 + .5, D, .25, cem, (F.x0 + F.x1) / 2, -D / 2, z, scene, false);
+  box(.06, .14, len, M.white, F.x1 - .02, .07, zc, scene, false);
+  box(.3, .05, len, cem, F.x0 + .1, .015, zc, scene, false);          // borde de cemento del lado del césped
+  // Arbustos a lo largo del borde del césped: matas sueltas y algunas corridas, con huecos.
+  // Cada mata es una nube de manojos de hojas (planos cruzados con hojitas recortadas): aireada, con
+  // ramitas y luz entre las hojas; adentro, manojos más oscuros para que el medio no quede vacío.
+  const leafTex = canvasTex(256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(92,70,45,.9)'; g.lineWidth = 2;                       // ramitas
+    for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(w / 2, h); const a = -Math.PI / 2 + (rnd() - .5) * 1.8; g.lineTo(w / 2 + Math.cos(a) * h * .7, h + Math.sin(a) * h * .7); g.stroke(); }
+    for (let i = 0; i < 340; i++) {
+      // más hojas hacia el centro del manojo, ralas en el borde
+      const r = Math.sqrt(rnd()) * w * .46, a = rnd() * Math.PI * 2, x = w / 2 + Math.cos(a) * r, y = h / 2 + Math.sin(a) * r * .9;
+      const l = 5 + rnd() * 4, k = rnd();
+      g.fillStyle = `rgb(${80 + k * 80 | 0},${130 + k * 70 | 0},${35 + k * 35 | 0})`;
+      g.save(); g.translate(x, y); g.rotate(rnd() * Math.PI); g.beginPath(); g.ellipse(0, 0, l, l * .45, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    }
+  });
+  // Tres planos cruzados, cada uno con sus dos caras armadas aparte y la normal hacia arriba: así las hojas
+  // toman la luz del cielo de los dos lados, como el follaje real, y no quedan negras de espaldas al sol
+  const card = mergeGeometries([new THREE.PlaneGeometry(1, 1), new THREE.PlaneGeometry(1, 1).rotateY(Math.PI / 2), new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2)]
+    .flatMap(p => { const b = p.clone(), ix = b.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]]; return [p, b]; }).map(p => { const n = p.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); return p; }));
+  const leafMat = new THREE.MeshStandardMaterial({ map: leafTex, alphaTest: .5, roughness: .85 });
+  const tufts = [];
+  // Setos podados en forma de caja, alargados a lo largo de la tribuna, con huecos entre uno y otro
+  for (let z = F.z0 + 1.5; z < F.z1 - 2; ) {
+    const hx = .38 + rnd() * .08, hy = .4 + rnd() * .12, hz = Math.min(.8 + rnd() * 1.1, (F.z1 - 1 - z) / 2);
+    const cx = F.x0 - .65 + (rnd() - .5) * .08, cz = z + hz, hue = .23 + rnd() * .05;
+    // relleno de adentro: más manojos sueltos y más oscuros (en vez de un bloque macizo que se ve entre las hojas)
+    for (let i = 0, n = Math.round(2 * hz * 2 * hx * 2 * hy * 30); i < n; i++)
+      tufts.push([cx + (rnd() * 2 - 1) * hx * .8, Math.max(.2, hy + (rnd() * 2 - 1) * hy * .8), cz + (rnd() * 2 - 1) * hz * .9, .4 + rnd() * .25, hue, true]);
+    // los manojos se reparten sobre las caras de la caja (arriba y los costados) según su superficie,
+    // apenas metidos o salidos, así el borde queda recto pero desflecado
+    const faces = [
+      [2 * hz * 2 * hx, (a, b) => [cx + a * hx, 2 * hy, cz + b * hz]],                       // arriba
+      [2 * hz * 2 * hy, (a, b) => [cx - hx, hy + a * hy, cz + b * hz]],                     // frente (césped)
+      [2 * hz * 2 * hy, (a, b) => [cx + hx, hy + a * hy, cz + b * hz]],                     // atrás (fosa)
+      [2 * hx * 2 * hy, (a, b) => [cx + a * hx, hy + b * hy, cz - hz]],                     // puntas
+      [2 * hx * 2 * hy, (a, b) => [cx + a * hx, hy + b * hy, cz + hz]],
+    ];
+    for (const [area, at] of faces) for (let i = 0, n = Math.round(area * 16); i < n; i++) {
+      const [x, y, zz] = at(rnd() * 2 - 1, rnd() * 2 - 1), j = () => (rnd() - .5) * .14;
+      tufts.push([x + j(), Math.max(.18, Math.min(2 * hy, y) + j()), zz + j(), .3 + rnd() * .2, hue]);
+    }
+    z += 2 * hz + .6 + rnd() * 2.2;
+  }
+  const tmp = new THREE.Object3D(), col = new THREE.Color();
+  const tm = new THREE.InstancedMesh(card, leafMat, tufts.length);
+  tufts.forEach(([x, y, z, s, hue, inner], i) => {
+    tmp.position.set(x, y, z); tmp.rotation.set(rnd() * .6 - .3, rnd() * 6.3, rnd() * .6 - .3); tmp.scale.setScalar(s); tmp.updateMatrix(); tm.setMatrixAt(i, tmp.matrix);
+    // más claras y amarillentas arriba (donde da el sol), más oscuras abajo y adentro
+    col.setHSL(hue + rnd() * .02, .3 + rnd() * .2, (inner ? .42 : .68) + y * .18 + rnd() * .1, THREE.SRGBColorSpace); tm.setColorAt(i, col);
+  });
+  tm.castShadow = tm.receiveShadow = true; scene.add(tm);
+  // la sombra también sale recortada por las hojas, no cuadrada
+  tm.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafTex, alphaTest: .5, side: THREE.DoubleSide });
+}
 
 // Bancos de suplentes (lado oeste, a los costados del túnel)
 // Son pozos con borde de cemento azul, pegados al paredón: asientos tipo butaca gris rosado en fila,
@@ -653,7 +735,8 @@ function buildStand(cfg) {
     const wallTop = Math.max(base + (cfg.wall ?? 1), minH + .5);
     const pts = [[0, 0], [0, wallTop], [.35, wallTop], [.35, Math.max(base, minH)], [v0, Math.max(base, minH)]];
     for (let i = 0; i < rows; i++) { const h = Math.max(cfg.stepH(i), minH); pts.push([v0 + i * tread, h], [v0 + (i + 1) * tread, h]); }
-    pts.push([vEnd + .35, top], [vEnd + .35, top + 1.2], [vEnd + .7, top + 1.2], [vEnd + .7, 0]);
+    const bh = cfg.backH ?? 1.2;
+    pts.push([vEnd + .35, top], [vEnd + .35, top + bh], [vEnd + .7, top + bh], [vEnd + .7, 0]);
     const sh = new THREE.Shape();
     let last = null;
     pts.forEach(([x, y], i) => { if (last && Math.abs(last[0] - x) < 1e-6 && Math.abs(last[1] - y) < 1e-6) return; i ? sh.lineTo(x, y) : sh.moveTo(x, y); last = [x, y]; });
@@ -727,6 +810,30 @@ function buildStand(cfg) {
       shell.userData.stand = legs.userData.stand = cfg;
       grp.add(shell, legs); pickables.push(shell, legs);
     }
+  } else if (cfg.paintCanvas) {
+    // Escalones de cemento pintados, sin asientos: un dibujo (cfg.paintCanvas) se pega como pintura sobre
+    // cada contrahuella y cada pisada. En el lienzo, x recorre la tribuna vista desde la cancha (izquierda del
+    // espectador = +u) e y las filas (arriba = fila de atrás); la contrahuella de la fila r ocupa de r a r + .72
+    // y la pisada el resto, así desde la cancha las letras se leen enteras.
+    const W = 8192, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    cfg.paintCanvas(cv.getContext('2d'), W, H);
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const pos = [], uv = [], idx = [], a = L / 2;
+    const quad = vs => {
+      const k = pos.length / 3;
+      for (const [u, y, z, t] of vs) { pos.push(u, y, z); uv.push(.5 - u / L, t / rows); }
+      idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    };
+    for (let r = 0; r < rows; r++) {
+      const y0 = cfg.stepH(r - 1), y1 = cfg.stepH(r), z = v0 + r * tread;
+      quad([[a, y0, z - .01, r], [-a, y0, z - .01, r], [-a, y1, z - .01, r + .72], [a, y1, z - .01, r + .72]]);
+      quad([[a, y1 + .006, z - .01, r + .72], [-a, y1 + .006, z - .01, r + .72], [-a, y1 + .006, z + tread, r + 1], [a, y1 + .006, z + tread, r + 1]]);
+    }
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    pg.setIndex(idx); pg.computeVertexNormals();
+    const pm = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ map: tex, roughness: .88, side: THREE.DoubleSide }));
+    pm.receiveShadow = true; pm.userData.stand = cfg; grp.add(pm); pickables.push(pm);
   } else if (cfg.kind === 'platea') {
     const cols = cfg.cols;
     const mask = cfg.seatMask ? cfg.seatMask(cols, rows) : textMask(cols, rows, cfg.seatText, Math.round(rows * .85), 2);
@@ -981,19 +1088,20 @@ const OESTE = buildStand({
       }
       const rm = new THREE.Mesh(mergeGeometries(rg), M.mint); rm.castShadow = true; g.add(rm);
     }
-    // Ingreso a los vestuarios en la pared de la tribuna que da al playón (bajan al nivel del túnel)
-    {
-      const vd = 18.5, dw = 2, dh = 2.5, u = uS - .02;   // a x = -57,5 (donde llega el túnel de los vestuarios)
+    // Puertas en la pared de la tribuna que da al playón: el ingreso a los vestuarios (baja al nivel del
+    // túnel) y, al lado, el baño de hombres
+    for (const [vd, txt, dw] of [[15.2, 'VESTUARIOS', 2], [18.4, 'BAÑO HOMBRES', 1.4]]) {   // vestuarios a x = -54,2 (LINKS.vest)
+      const dh = 2.5, u = uS - .02;
       box(.06, dh, dw, M.dark, u, dh / 2, vd, g, false);                          // vano de la puerta
       box(.12, .14, dw + .3, M.white, u - .03, dh + .07, vd, g, false);           // marco
       for (const s of [-1, 1]) box(.12, dh, .15, M.white, u - .03, dh / 2, vd + s * (dw / 2 + .07), g, false);
       box(1.4, .12, dw + 1, M.navy, u - .7, dh + .45, vd, g);                     // alero
-      const sg = new THREE.Mesh(new THREE.PlaneGeometry(dw + .6, .45), new THREE.MeshStandardMaterial({ map: signTex('VESTUARIOS', 512, 80, '#1f2b4b', '#fff', 48), roughness: .6 }));
+      const sg = new THREE.Mesh(new THREE.PlaneGeometry(dw + .6, .45), new THREE.MeshStandardMaterial({ map: signTex(txt, 512, 80, '#1f2b4b', '#fff', dw < 2 ? 40 : 48), roughness: .6 }));
       sg.rotation.y = -Math.PI / 2; sg.position.set(uS - .03, dh + .85, vd); g.add(sg);
     }
     // Escudo del club en relieve sobre la pared que da al playón, a la izquierda de los vestuarios
     {
-      const vd = 13.7, r = 1.05, cy = 1.85, u = uS - .01, dep = .16;
+      const vd = 11.4, r = 1.05, cy = 1.85, u = uS - .01, dep = .16;
       // la imagen del escudo (recortada al círculo) va embebida para que cargue también abriendo el archivo local
       const tex = new THREE.TextureLoader().load(ESCUDO_IMG); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
       const disk = new THREE.Mesh(new THREE.CylinderGeometry(r, r, dep, 64).rotateZ(Math.PI / 2), std(0x1b1f4f, { roughness: .5 }));
@@ -1063,19 +1171,128 @@ const OESTE = buildStand({
   },
 });
 const ESTE = buildStand({
-  id: 'este', name: 'Platea Este', sub: 'Lateral este · frente al palco', short: 'ESTE', banner: 'PLATEA ESTE',
+  id: 'este', name: 'Platea Este', sub: 'Lateral este · escalones con «CSIR 1913»', short: 'ESTE', banner: null,
   // OSM: todo el lateral (z -53 … 54,7, 107 m) y solo ~12 m de profundidad: tribuna larga y baja
-  kind: 'platea', origin: V(44.5, 0, .8), dir: V(1, 0, 0), L: 107, rows: 15, tread: .7, riser: .4, base: 2.2,
-  // Butacas azul marino con «CSIR 1913» en grande y «ESTADIO BAUTISTA GARGANTINI» en las filas de arriba
-  seatMask: (cols, rows) => maskFrom(cols, rows, g => {
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '900 9px Arial Black, Arial, sans-serif'; g.setTransform(2.3, 0, 0, 1, 0, 0);
-    g.fillText('CSIR  1913', cols / 2 / 2.3, rows - 6);
-    g.font = '700 3.6px Arial, sans-serif'; g.setTransform(2, 0, 0, 1, 0, 0);
-    g.fillText('ESTADIO BAUTISTA GARGANTINI', cols / 2 / 2, 2);
-  }),
-  def: [8, .5],
+  // Como en las fotos: solo escalones de cemento pintados de azul marino, sin asientos, con «CSIR 1913»
+  // en letras blancas enormes (cortado al medio por el mástil) y el paredón de arriba con
+  // «ESTADIO BAUTISTA GARGANTINI». Adelante: césped, arbustos, la fosa profunda (FOSA_E) y un paredón
+  // bajo sin alambrado, donde la gente se apoya a ver el partido.
+  // Corrida hacia la cancha para que la línea de banda quede cerca de los arbustos, y un poco más corta en la
+  // punta norte para que entren los escalones del ingreso antes del paredón de la Popular Norte
+  kind: 'platea', steps: true, origin: V(FOSA_E.x1, 0, (FOSA_E.z0 + FOSA_E.z1) / 2), dir: V(1, 0, 0), L: FOSA_E.z1 - FOSA_E.z0, rows: 15, tread: .7, riser: .4, base: 1, wall: .8,   // paredón bajo al frente: la gente se apoya desde el pasillo
+  bodyMat: std(0x1f2a55, { roughness: .88 }), backH: 1.7, def: [8, .5],
+  paintCanvas(g, W, H) {
+    const rh = H / this.rows;
+    g.fillStyle = '#1f2a55'; g.fillRect(0, 0, W, H);
+    // pintura gastada: manchas apenas más claras y más oscuras
+    for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '10,16,40' : '70,86,140'},${rnd() * .12})`; g.fillRect(rnd() * W, rnd() * H, 2 + rnd() * 6, 1 + rnd() * 3); }
+    // letras bloque, cada una en su casillero, de la fila 2 a la 13
+    g.fillStyle = '#f2f3f5'; g.textBaseline = 'alphabetic'; g.font = '900 400px "Arial Black", Arial, sans-serif';
+    const yb = H - 1.6 * rh, ht = 11.2 * rh;
+    const word = (txt, x0, x1) => {
+      const slot = (x1 - x0) / txt.length;
+      // mismo estiramiento horizontal para toda la palabra (lo fija la letra más ancha): así la I queda angosta
+      const wMax = Math.max(...[...txt].map(ch => g.measureText(ch).width));
+      [...txt].forEach((ch, i) => {
+        const m = g.measureText(ch), asc = m.actualBoundingBoxAscent || 290;
+        const sy = ht / asc, sx = Math.min(slot * .8 / wMax, sy * 2.6);
+        g.save(); g.translate(x0 + (i + .5) * slot, yb); g.scale(sx, sy); g.textAlign = 'center'; g.fillText(ch, 0, 0); g.restore();
+      });
+    };
+    word('CSIR', W * .2, W * .455); word('1913', W * .545, W * .8);
+  },
+  extra(st, g) {
+    // Nombre del estadio en letras blancas sobre el paredón de arriba
+    const bh = st.backH, tex = canvasTex(4096, 64, (c, w, h) => {
+      c.fillStyle = '#1f2a55'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#f2f3f5'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '900 50px "Arial Black", Arial, sans-serif';
+      const tw = c.measureText('ESTADIO  BAUTISTA  GARGANTINI').width;
+      c.setTransform(w * .88 / tw, 0, 0, 1, w / 2, h / 2 + 2); c.fillText('ESTADIO  BAUTISTA  GARGANTINI', 0, 0);   // de punta a punta, como en la foto
+    });
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(st.L, bh), new THREE.MeshStandardMaterial({ map: tex, roughness: .85 }));
+    s.rotation.y = Math.PI; s.position.set(0, st.top + bh / 2, st.vEnd + .34); g.add(s);
+    // Paredones laterales en las dos puntas: suben con la pendiente de los escalones, más altos que ellos,
+    // y se juntan arriba con el paredón del fondo. El de la izquierda (mirando desde la cancha, punta norte)
+    // tiene abajo el ingreso, con escalones desde afuera; el de la derecha (punta sur), abajo una reja.
+    {
+      const T = .35, ve = st.vEnd + .7;
+      const topY = v => v <= st.v0 ? lerp(st.base + st.wall + 1.1, st.stepH(0) + 1.1, v / st.v0)
+        : v <= st.vEnd ? lerp(st.stepH(0) + 1.1, st.top + bh, (v - st.v0) / (st.vEnd - st.v0)) : st.top + bh;
+      // perfil del piso de la tribuna (frente del muro, pasillo y escalones) desde v = 0 hasta v1 (borde de fila)
+      const floorPts = v1 => {
+        const p = [[0, st.base + st.wall], [.35, st.base + st.wall], [.35, st.base], [st.v0, st.base]];
+        for (let r = 0; st.v0 + r * st.tread < v1 - 1e-6; r++) p.push([st.v0 + r * st.tread, st.stepH(r)], [st.v0 + (r + 1) * st.tread, st.stepH(r)]);
+        return p;
+      };
+      const ext = (pts, u0, u1) => {
+        const sh = new THREE.Shape(); pts.forEach(([v, y], i) => i ? sh.lineTo(v, y) : sh.moveTo(v, y));
+        const geo = new THREE.ExtrudeGeometry(sh, { depth: u1 - u0, bevelEnabled: false });
+        geo.rotateY(-Math.PI / 2); geo.translate(u1, 0, 0); return geo;
+      };
+      const solid = [], uN = st.L / 2, uS = -st.L / 2 - T;
+      const backFrom = (v1, u0) => solid.push(ext([[v1, 0], [v1, topY(v1)], [st.vEnd, st.top + bh], [ve, st.top + bh], [ve, 0]], u0, u0 + T));
+      // Izquierda: muro del frente, hueco del ingreso (abierto hasta el piso del pasillo y las dos primeras filas)
+      const g1 = st.v0 + 2 * st.tread;
+      solid.push(ext([[0, 0], [0, topY(0)], [.35, topY(.35)], [.35, 0]], uN, uN + T));
+      solid.push(ext([[.35, 0], ...floorPts(g1).slice(2), [g1, 0]], uN, uN + T));
+      backFrom(g1, uN);
+      // escalones desde el piso de afuera hasta el pasillo
+      const n = 5, tr = .3, stp = [];
+      for (let i = 0; i < n; i++) { const h = st.base * (n - i) / n; stp.push(new THREE.BoxGeometry(tr, h, g1 - .35).translate(uN + T + (i + .5) * tr, h / 2, (.35 + g1) / 2)); }
+      const sm = new THREE.Mesh(mergeGeometries(stp), st.bodyMat); sm.castShadow = sm.receiveShadow = true; g.add(sm);
+      // portón azul del ingreso, abierto contra el muro de afuera
+      const gate = [], gh = 2, gw = g1 - .45, gu = uN + T + .05;
+      for (const v of [.4, g1 - .05]) gate.push(new THREE.BoxGeometry(.1, topY(v) + .1, .1).translate(uN + T + .05, (topY(v) + .1) / 2, v));
+      for (let k = 0; k <= 12; k++) gate.push(new THREE.BoxGeometry(.03, gh, .03).translate(gu + .02, gh / 2 + .05, g1 + .1 + k * gw / 12));
+      for (const y of [.1, gh / 2, gh]) gate.push(new THREE.BoxGeometry(.05, .05, gw).translate(gu + .02, y, g1 + .1 + gw / 2));
+      // Derecha: arriba paredón; abajo (frente y primeras cuatro filas) reja de barrotes sobre el piso
+      const gR = st.v0 + 4 * st.tread;
+      solid.push(ext([...floorPts(gR), [gR, 0], [0, 0]], uS, uS + T));
+      backFrom(gR, uS);
+      const fp = floorPts(gR), floorAt = v => { let h = fp[0][1]; for (const [pv, py] of fp) if (pv <= v + 1e-6) h = py; return h; };
+      const uR = uS + T / 2;
+      for (let v = .06; v < gR - .03; v += .13) { const h0 = floorAt(v), h1 = topY(v); gate.push(new THREE.BoxGeometry(.03, h1 - h0, .03).translate(uR, (h0 + h1) / 2, v)); }
+      gate.push(beam(V(uR, topY(0), 0), V(uR, topY(gR), gR), .035));
+      for (const v of [0, st.v0, gR]) { const h0 = floorAt(v); gate.push(new THREE.BoxGeometry(.09, topY(v) - h0 + .05, .09).translate(uR, (h0 + topY(v)) / 2, v)); }
+      const wm = new THREE.Mesh(mergeGeometries(solid), st.bodyMat); wm.castShadow = wm.receiveShadow = true; g.add(wm);
+      const gm = new THREE.Mesh(mergeGeometries(gate), std(0x1546b5, { metalness: .35, roughness: .5 })); gm.castShadow = true; g.add(gm);
+    }
+    // Mástil blanco en el medio, delante de la tribuna, entre «CSIR» y «1913»
+    // (sale del fondo de la fosa, pegado al paredón)
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .09, 12 + FOSA_E.depth, 10), std(0xe8eaec, { metalness: .5, roughness: .35 }));
+    pole.position.set(0, (12 - FOSA_E.depth) / 2, -.35); pole.castShadow = true; g.add(pole);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), std(0xd9b44a, { metalness: .7, roughness: .3 }));
+    ball.position.set(0, 12.1, -.35); g.add(ball);
+    // Bandera azul con el escudo del club, izada arriba del mástil y ondeando (la anima waveFlag en el loop)
+    {
+      const FW = 3.3, FH = 2.2;
+      const tex = canvasTex(768, 512, (c, w, h) => { c.fillStyle = '#1b2a6e'; c.fillRect(0, 0, w, h); });
+      const img = new Image();
+      img.onload = () => {
+        const c = tex.image.getContext('2d'), s = tex.image.height * .78;
+        c.drawImage(img, (tex.image.width - s) / 2, (tex.image.height - s) / 2, s, s); tex.needsUpdate = true;
+      };
+      img.src = ESCUDO_IMG;
+      const geo = new THREE.PlaneGeometry(FW, FH, 30, 14).translate(FW / 2, 0, 0);
+      const flag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .8 }));
+      // de frente a la cancha: la cara con el escudo derecho mira al oeste
+      flag.rotation.y = Math.PI; flag.position.set(-.06, 11.85 - FH / 2, -.35); flag.castShadow = true; g.add(flag);
+      flag.userData.base = Float32Array.from(geo.attributes.position.array); flag.userData.W = FW;
+      st.flag = flag;
+    }
+  },
 });
+// Ondea la bandera: olas que crecen desde el mástil hacia la punta libre
+function waveFlag(flag, t) {
+  const pos = flag.geometry.attributes.position, b = flag.userData.base, W = flag.userData.W;
+  for (let i = 0; i < pos.count; i++) {
+    const x = b[i * 3], y = b[i * 3 + 1], k = x / W;
+    pos.array[i * 3 + 2] = (Math.sin(x * 2.1 - t * 4.2 + y * .5) * .22 + Math.sin(x * 4.3 - t * 6.5) * .06) * k;
+    pos.array[i * 3 + 1] = y - k * k * .12 + Math.sin(x * 2.1 - t * 4.2) * .03 * k;
+  }
+  pos.needsUpdate = true; flag.geometry.computeVertexNormals();
+}
 const SUR = buildStand({
   id: 'sur', name: 'Popular Sur «Don Salvador Iúdica»', sub: 'Cabecera sur · la más grande', short: 'IÚDICA', banner: null,
   // OSM: x -36 … 44 (80 m, corrida 4 m al este) y 18 m de profundidad: la más grande, con 29 escalones
@@ -1109,11 +1326,12 @@ const NORTE = buildStand({
   kind: 'popular', origin: V(.7, 0, -53.6), dir: V(0, 0, -1), L: 88.8, rows: 15, tread: .74, riser: .38, base: .1, wall: 0, v0: 5,
   // Solo escalones azules: sin alambrado delante ni barandas en el medio; baranda únicamente en los bordes
   // y, del lado del playón, la reja azul que separa el sector de los dirigentes visitantes
-  // Escalones lisos, todos del mismo azul y sin pintura ni escaleras aparte
-  bare: true, paint: [0x1d4ea8, 0x1d4ea8], bodyMat: std(0x1d4ea8, { roughness: .85 }), def: [7, .5],
+  // Escalones lisos, todos del mismo azul marino que la Platea Este y la Popular Sur, sin pintura ni escaleras aparte
+  bare: true, paint: [0x1f2a55, 0x1f2a55], bodyMat: std(0x1f2a55, { roughness: .88 }), def: [7, .5],
   // Tres escaleras a lo largo de la tribuna que suben desde el foso, como en la Platea Oeste:
   // la primera fila queda elevada y se sube por escaleritas laterales hasta un descanso
   lift: .6, aisles: [-29, 0, 29], noRail: [-29, 0, 29], railRows: 12,
+  aisleMat: std(0x1f2a55, { roughness: .88 }),   // las escaleras y escaleritas también van azules, como los escalones
   extra(st, g) {
     {
       const blue = [], vs = st.v0, ve = st.vEnd - .1;
@@ -1141,32 +1359,26 @@ const NORTE = buildStand({
         g.add(new THREE.Mesh(mergeGeometries(frame), M.chrome));
       }
       // Sector de dirigentes visitantes (última parte hacia el playón): reja azul por el costado que da a la
-      // tribuna, siguiendo los escalones, y reja azul al frente
+      // tribuna, siguiendo los escalones (al frente solo queda la baranda del borde de la primera fila)
       const u0 = st.L / 2 - 9, u1 = st.L / 2 - .06, RH = 1.9;
       for (let v = vs + .05; v <= ve; v += .22) {
         const h = hy(v); blue.push(new THREE.BoxGeometry(.035, RH, .035).translate(u0, h + RH / 2, v));
       }
       const top = [V(u0, st.stepH(0) + RH, vs), V(u0, st.stepH(st.rows - 1) + RH, ve)], mid = [V(u0, st.stepH(0) + RH * .5, vs), V(u0, st.stepH(st.rows - 1) + RH * .5, ve)];
       blue.push(beam(top[0], top[1], .04), beam(mid[0], mid[1], .025));
-      const fv = vs - .12;
-      for (let u = u0; u <= u1 + .01; u += .2) blue.push(new THREE.BoxGeometry(.035, 1.1, .035).translate(u, st.stepH(-1) + .55, fv));
-      blue.push(new THREE.BoxGeometry(u1 - u0, .05, .05).translate((u0 + u1) / 2, st.stepH(-1) + 1.1, fv), new THREE.BoxGeometry(u1 - u0, .035, .035).translate((u0 + u1) / 2, st.stepH(-1) + .5, fv));
-      const bm = new THREE.Mesh(mergeGeometries(blue), std(0x1546b5, { metalness: .35, roughness: .5 })); bm.castShadow = true; g.add(bm);
+      // pintada del mismo azul marino que la tribuna
+      const bm = new THREE.Mesh(mergeGeometries(blue), std(0x1f2a55, { metalness: .35, roughness: .5 })); bm.castShadow = true; g.add(bm);
     }
-    // Paredón blanco de fondo con el nombre en letras azules y los escudos (no hay pantalla)
+    // Paredón de fondo todo azul marino, del mismo color que los escalones, con tres escudos del club
+    // (al medio y a un cuarto de cada punta) mirando a la cancha. No hay pantalla.
     const bh = 2.2, y = st.top + 1.2 + bh / 2, v = st.vEnd + .55;
-    box(st.L, bh, .3, M.white, 0, y, v + .15, g);
-    const band = canvasTex(2048, 96, (c, w, h) => {
-      c.fillStyle = '#f1f2f0'; c.fillRect(0, 0, w, h);
-      c.fillStyle = '#1b2d63'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.font = '800 70px "Barlow Condensed", Arial'; c.fillText('ALFREDO  L.  VILA', w / 2, h / 2 + 3);
-      for (const x of [.12, .3, .7, .88]) {
-        c.lineWidth = 6; c.strokeStyle = '#1b2d63'; c.beginPath(); c.arc(x * w, h / 2, 34, 0, 7); c.stroke();
-        c.font = 'italic 900 40px Arial Black, Arial'; c.fillText('IR', x * w, h / 2 + 2);
-      }
-    });
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(st.L, bh), new THREE.MeshStandardMaterial({ map: band, roughness: .7 }));
-    s.rotation.y = Math.PI; s.position.set(0, y, v - .02); g.add(s);
+    box(st.L, bh, .3, st.bodyMat, 0, y, v + .15, g);
+    const tex = new THREE.TextureLoader().load(ESCUDO_IMG); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const escMat = new THREE.MeshStandardMaterial({ map: tex, roughness: .5 }), r = .95;
+    for (const u of [-st.L / 4, 0, st.L / 4]) {
+      const e = new THREE.Mesh(new THREE.CircleGeometry(r, 64), escMat);
+      e.rotation.y = Math.PI; e.position.set(u, y, v - .02); g.add(e);
+    }
   },
 });
 
@@ -1183,6 +1395,24 @@ const NORTE = buildStand({
     const m = new THREE.Mesh(mergeGeometries(seg), std(0x1546b5, { metalness: .35, roughness: .5 }));
     m.rotation.y = ang; m.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); m.castShadow = true; scene.add(m);
   }
+}
+
+// Baño de mujeres: bloque azul entre el fondo de la Platea Oeste y el muro perimetral, al ras de la pared
+// de la tribuna que da al playón; cierra el paso y tapa lo que queda detrás de la platea
+{
+  const xa = -73.8, xb = -60.9, zf = -18.82, D = 6, H = 3.6, xc = (xa + xb) / 2;
+  box(xb - xa, H, D, M.navyConcrete, xc, H / 2, zf + D / 2);
+  box(xb - xa + .3, .22, D + .3, M.wallBlueDark, xc, H + .11, zf + D / 2, scene, false);   // coronamiento
+  box(xb - xa, .5, .06, M.wallBlueDark, xc, .25, zf - .03, scene, false);                   // zócalo
+  const dx = -66.5, dw = 1.4, dh = 2.5;
+  box(dw, dh, .06, M.dark, dx, dh / 2, zf - .03, scene, false);                              // vano de la puerta
+  box(dw + .3, .14, .12, M.white, dx, dh + .07, zf - .06, scene, false);                     // marco
+  for (const s of [-1, 1]) box(.15, dh, .12, M.white, dx + s * (dw / 2 + .07), dh / 2, zf - .06, scene, false);
+  box(dw + 1, .12, 1.4, M.navy, dx, dh + .45, zf - .7, scene);                               // alero
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(dw + .6, .45), new THREE.MeshStandardMaterial({ map: signTex('BAÑO MUJERES', 512, 80, '#1f2b4b', '#fff', 40), roughness: .6 }));
+  sg.rotation.y = Math.PI; sg.position.set(dx, dh + .85, zf - .04); scene.add(sg);
+  // ventanitas altas de ventilación
+  for (const x of [-71.5, -69.2, -63.8, -62.2]) box(.9, .4, .05, M.dark, x, 2.9, zf - .03, scene, false);
 }
 
 // ---------- Playón de entrada (lado oeste, entre la Platea Oeste y la Popular Norte) ----------
@@ -1411,7 +1641,7 @@ const HOLES_IN = PIT.holes.map(([a, b], i) => [a - PIT.dzs[i], b - PIT.dzs[i]]);
   }
 }
 const ZONES = [
-  [-38.6, 43.8, -53.2, 54],       // campo + perímetro (hasta el frente de cada tribuna)
+  [-38.6, FOSA_E.x0 - 1.3, -53.2, 54],   // campo + perímetro (hasta el frente de cada tribuna; del lado este, hasta los arbustos)
   [-61.6, -40, -5.6, -2.4],       // túnel del banco local
   [-61.6, -40, 22.4 - 1, 24.6],   // túnel del banco visitante
   [-61.6, -50.5, -10.6, -2.4],    // vestuario local
@@ -1431,7 +1661,7 @@ const inPlayon = (x, z) => z < -19 && (z > -53.5 ? x < -39.4 : x < -44.6);
 const LINKS = {
   fosoN: { x0: -41.5, x1: -39.7, z: -19.5 },          // escalones del playón al pasillo del foso (punta norte de la Oeste)
   escN: { x0: -42.4, x1: -41.5, z: -21.5 },           // escalerita que sube del playón al descanso de la escalera norte
-  vest: { x0: -58.4, x1: -56.6, zOut: -19.5, zIn: -10.4, x: -57.5 },   // puerta de los vestuarios en la pared de la tribuna
+  vest: { x0: -55.1, x1: -53.3, zOut: -19.5, zIn: -10.4, x: -54.2 },   // puerta de los vestuarios en la pared de la tribuna
 };
 const floorAt = (x, z) => !underground(x, z) ? 0 : -PIT.depth * clamp((PIT.x1 - x) / (PIT.x1 - PIT.x0), 0, 1);
 
@@ -1583,7 +1813,7 @@ function setTime(min) {
 
 // ---------- Controles de cámara ----------
 const controls = new OrbitControls(camera, canvas);
-Object.assign(controls, { enableDamping: true, dampingFactor: .08, minDistance: 45, maxDistance: 420, maxPolarAngle: 1.42, enabled: false });
+Object.assign(controls, { enableDamping: true, dampingFactor: .08, minDistance: 45, maxDistance: 1000, maxPolarAngle: 1.42, enabled: false });
 controls.target.set(0, 4, 0);
 const OV = { pos: V(118, 92, 132), target: V(0, 4, 0) };
 
@@ -1702,7 +1932,7 @@ function ui(force) {
 function spotText() {
   if (!cur) return '';
   if (fp.row < 0) return 'Pasillo del foso';
-  if (cur.kind === 'platea') {
+  if (cur.kind === 'platea' && !cur.steps) {
     const vp = cur.vip, u = (fp.lat - .5) * (cur.L - 1.2), inVip = vp && fp.row <= vp.r1 && u > vp.u0 && u < vp.u1;
     return `${inVip ? 'Sector VIP · ' : ''}Fila ${fp.row + 1} · ${inVip ? 'Butaca' : 'Asiento'} ${Math.round(fp.lat * (cur.cols - 1)) + 1}`;
   }
@@ -1781,13 +2011,22 @@ $('latR').addEventListener('input', e => cur && goStand(cur, fp.row < 0 ? 0 : fp
 
 // Botones de cámara
 $('bLabels').addEventListener('click', e => { showLabels = !showLabels; e.currentTarget.setAttribute('aria-pressed', String(!showLabels)); e.currentTarget.title = showLabels ? 'Ocultar nombres' : 'Mostrar nombres'; });
+let zoomPush = 1;   // cuánto se siguió alejando con la cámara ya abierta al máximo
 function zoom(k) {
   if (mode === 'overview') {
     const off = camera.position.clone().sub(controls.target);
     off.setLength(clamp(off.length() * k, controls.minDistance, controls.maxDistance));
     camera.position.copy(controls.target).add(off);
   } else if (mode === 'stand' || mode === 'field') {
-    camera.fov = clamp(camera.fov * k, 18, 80); camera.updateProjectionMatrix();
+    // de teleobjetivo (18°) a gran angular (100°): alejar abre bastante más que la vista normal (62°).
+    // Si ya está abierta del todo y se sigue alejando, se vuelve volando a la vista general (donde se la dejó).
+    if (k > 1 && camera.fov >= 99.9) {
+      zoomPush *= k;
+      if (zoomPush > 1.2) { zoomPush = 1; drag = null; goOverview(1200); }
+      return;
+    }
+    zoomPush = 1;
+    camera.fov = clamp(camera.fov * k, 18, 100); camera.updateProjectionMatrix();
   }
 }
 $('bIn').addEventListener('click', () => zoom(.8));
@@ -1850,12 +2089,37 @@ function goWalk(p) {
   flyTo(to, ypQuat(fp.yaw, fp.pitch), dur, () => { mode = 'field'; camera.rotation.set(fp.pitch, fp.yaw, 0); ui(); }, 66);
   ui('field');
 }
+// Pellizco con dos dedos: en la tribuna y en la cancha acerca o aleja la vista (como la ruedita);
+// en la vista general lo maneja OrbitControls. Mientras hay dos dedos no se gira ni cuenta como toque.
+const touches = new Map();
+let pinch = null;
+const pinchDist = () => { const [a, b] = [...touches.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 canvas.addEventListener('pointerdown', e => {
   canvas.focus();
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (touches.size === 2) { pinch = { d: pinchDist() }; if (drag) drag.moved = true; return; }
+  if (touches.size > 2) return;
   drag = { x: e.clientX, y: e.clientY, moved: false, yaw: fp.yaw, pitch: fp.pitch };
   if (mode === 'stand' || mode === 'field') canvas.setPointerCapture(e.pointerId);
 });
+const endTouch = e => {
+  touches.delete(e.pointerId);
+  if (touches.size < 2 && pinch) {
+    pinch = null;
+    // el dedo que queda sigue girando desde donde está, sin saltar
+    const [rest] = touches.values();
+    drag = rest ? { x: rest.x, y: rest.y, moved: true, yaw: fp.yaw, pitch: fp.pitch } : null;
+  }
+};
+canvas.addEventListener('pointercancel', e => { endTouch(e); if (!touches.size) drag = null; });
 canvas.addEventListener('pointermove', e => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch) {
+    const d = pinchDist();
+    if (d > 10 && (mode === 'stand' || mode === 'field')) zoom(pinch.d / d);   // separar los dedos acerca
+    pinch.d = d;
+    return;
+  }
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.hypot(dx, dy) > 5) drag.moved = true;
@@ -1874,6 +2138,9 @@ canvas.addEventListener('pointermove', e => {
   }
 });
 canvas.addEventListener('pointerup', e => {
+  const wasPinch = touches.size >= 2 || pinch;
+  endTouch(e);
+  if (wasPinch || touches.size) return;
   const d = drag; drag = null;
   if (!d || d.moved) return;
   // Tocar cualquier lugar lleva ahí: una butaca o escalón de cualquier tribuna, el foso, la cancha o el playón
@@ -1882,7 +2149,14 @@ canvas.addEventListener('pointerup', e => {
   if (t.st) goSpot(t.st, h.point, t.st === cur ? 650 : 1400);
   else goWalk(t.p);
 });
-canvas.addEventListener('wheel', e => { if (mode === 'stand' || mode === 'field') { e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : .92); } }, { passive: false });
+// Ruedita: hacia atrás aleja, hacia adelante acerca (proporcional, así el touchpad también va suave).
+// En la vista general la maneja OrbitControls.
+canvas.addEventListener('wheel', e => {
+  if (mode !== 'stand' && mode !== 'field') return;
+  e.preventDefault();
+  const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+  zoom(Math.exp(clamp(dy, -200, 200) * .0012));
+}, { passive: false });
 
 let viewerHot = false;
 viewer.addEventListener('pointerenter', () => viewerHot = true);
@@ -2049,6 +2323,7 @@ function loop() {
   else if (mode === 'field') moveField(dt);
   else if (mode === 'stand') moveStand(dt);
   sky.position.copy(camera.position);
+  if (ESTE.flag) waveFlag(ESTE.flag, clock.elapsedTime);
   // Precisión de profundidad: con el plano cercano en 0,1 y lejano en 7000 m, las capas casi pegadas
   // (pisos, líneas, muros, vidrios) titilaban de lejos. Cuanto más alto está la cámara, más lejos va el plano cercano.
   const nearWanted = clamp(camera.position.y * .04, .1, 4);
