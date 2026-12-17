@@ -165,6 +165,11 @@ h1 span{color:var(--sky)}
 .seg{display:inline-flex;background:#e9e6dc;border-radius:999px;padding:3px;gap:2px}
 .seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted)}
 .seg button.on{background:var(--royal);color:#fff;box-shadow:0 2px 6px rgba(17,32,99,.25)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.diffrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:8px}
+.diffrow>span{font-family:'Barlow Condensed';font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--royal);font-size:15px}
+.diffrow small{font-size:12px;color:var(--muted);flex-basis:100%}
+.pl .rt.q,.slot .rt.q{color:var(--muted)}
 #copa.vlist .vtree-only,#copa:not(.vlist) .vlist-only{display:none}
 .treechips{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px}
 /* cuadro completo: líneas que unen los cruces */
@@ -417,6 +422,7 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
     </div>
 
     <div class="pitchwrap">
+      <div class="diffrow"><span>Dificultad</span><div class="seg" id="diff"><button data-d="0">Normal</button><button data-d="1">Difícil</button></div><small id="diffhint"></small></div>
       <div class="forms" id="forms"></div>
       <p class="hint" id="formhint" style="margin:0 0 8px"></p>
       <div class="pitch" id="pitch">
@@ -527,8 +533,24 @@ const initials = s => s.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).joi
 
 let S;
 let FORM = '4-3-3';
-function fresh(){ S = {used:new Set(), rerolls:3, roll:null, sel:null, team:{}, picked:new Set(), spinning:false, tourney:null}; SLOTS = buildSlots(FORM); }
+let HARD = false; // modo difícil: no se ve la fuerza de los jugadores hasta jugar la Copa
+function fresh(){ S = {used:new Set(), rerolls:3, roll:null, sel:null, team:{}, picked:new Set(), spinning:false, tourney:null, revealed:false}; SLOTS = buildSlots(FORM); }
 fresh();
+const hidden = ()=>HARD && !S.revealed;
+const POS_ORDER = ['POR','DFC','LI','LD','VOL','MC','MEI','EI','ED','DC'];
+// la dificultad se elige antes del primer tiro y queda fija toda la partida
+const diffLocked = ()=>S.used.size>0 || S.spinning || Object.keys(S.team).length>0;
+function setHard(v){
+  if(diffLocked()) return;
+  HARD = v; render();
+}
+function renderDiff(){
+  const locked = diffLocked();
+  $('diff').querySelectorAll('button').forEach(b=>{ const on = (b.dataset.d==='1')===HARD; b.classList.toggle('on', on); b.disabled = locked && !on; b.onclick = ()=>setHard(b.dataset.d==='1'); });
+  $('diffhint').textContent = locked
+    ? (HARD ? (S.revealed ? 'Modo difícil: la fuerza se revela al jugar la Copa.' : 'Modo difícil: no ves la fuerza de los jugadores. Queda así toda la partida.') : 'La dificultad queda fija una vez que tiraste el dado.')
+    : (HARD ? 'No vas a ver la fuerza de los jugadores: elegí por lo que te acordás.' : 'Elegí la dificultad antes de tirar el dado.');
+}
 function setForm(name){
   if(Object.keys(S.team).length>0 || S.spinning) return;
   FORM = name; SLOTS = buildSlots(name); S.sel = null; render();
@@ -570,7 +592,7 @@ function startRoll(isReroll){
 function playersOfRoll(){
   if(!S.roll) return [];
   return D.temporadas[S.roll.year].map(r=>({id:r[0],pos:r[1],num:r[2],rt:r[3],n:D.jugadores[r[0]].n,img:D.jugadores[r[0]].img}))
-    .sort((a,b)=>b.rt-a.rt);
+    .sort(hidden() ? (a,b)=>POS_ORDER.indexOf(a.pos)-POS_ORDER.indexOf(b.pos) || a.n.localeCompare(b.n) : (a,b)=>b.rt-a.rt);
 }
 
 function render(){
@@ -597,7 +619,7 @@ function render(){
       b.disabled = taken || el.length===0;
       b.innerHTML = '<span class="av">'+(pl.img?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+pl.img+'" onerror="this.remove()">':'')+initials(pl.n)+'</span>'+
         '<span><strong>'+pl.n+'</strong><small>'+(pl.num?'#'+pl.num+' · ':'')+(taken?'ya está en tu equipo':(el.length?'':'sin lugar libre'))+'</small></span>'+
-        '<span class="ps">'+pl.pos+'</span><span class="rt">'+pl.rt+'</span>';
+        '<span class="ps">'+pl.pos+'</span>'+(hidden() ? '<span class="rt q">?</span>' : '<span class="rt">'+pl.rt+'</span>');
       b.onclick = ()=>{
         S.sel = S.sel===pl.id?null:pl.id; render();
         if(S.sel && isMobile()) setTimeout(()=>$('pitch').scrollIntoView({behavior:'smooth',block:'center'}), 60);
@@ -618,7 +640,7 @@ function render(){
     if(tm) cls+=' full';
     else if(selPl){ pen = fitPenalty(selPl,s.pos); cls += pen===null ? ' no' : ' ok'; }
     el.className = cls; el.style.left=s.x+'%'; el.style.top=s.y+'%';
-    if(tm) el.innerHTML = '<div class="c">'+(tm.num||initials(tm.n))+(tm.img?'<img class="ph" alt="" referrerpolicy="no-referrer" src="'+tm.img+'" onerror="this.remove()">':'')+'<span class="rt">'+tm.eff+'</span></div><div class="nm">'+tm.n.split(' ').slice(-1)[0]+'</div>';
+    if(tm) el.innerHTML = '<div class="c">'+(tm.num||initials(tm.n))+(tm.img?'<img class="ph" alt="" referrerpolicy="no-referrer" src="'+tm.img+'" onerror="this.remove()">':'')+(hidden() ? '' : '<span class="rt">'+tm.eff+'</span>')+'</div><div class="nm">'+tm.n.split(' ').slice(-1)[0]+'</div>';
     else el.innerHTML = '<div class="c">'+s.pos+'</div>'+(pen?'<div class="nm">−'+pen+'</div>':'');
     if(!tm && selPl && pen!==null) el.onclick = ()=>place(s, selPl, pen);
     el.disabled = !!tm || !selPl || pen===null;
@@ -627,15 +649,16 @@ function render(){
   // box score
   const eff = k => S.team[k] ? S.team[k].eff : null;
   const avg = ks => { const v = ks.map(eff).filter(x=>x!==null); return v.length? v.reduce((a,b)=>a+b,0)/v.length : null; };
-  renderForms();
+  renderForms(); renderDiff();
+  const hid = hidden(), num = v => v===null ? '–' : (hid ? '?' : Math.round(v)), bar = v => v===null || hid ? '0' : clamp((v-50)/40*100,0,100)+'%';
   const all = avg(SLOTS.map(s=>s.k)), a = avg(atkKeys()), d = avg(defKeys());
   $('cnt').textContent = n+'/11';
-  $('ovr').textContent = all===null?'–':Math.round(all);
-  $('atkv').textContent = a===null?'–':Math.round(a); $('defv').textContent = d===null?'–':Math.round(d);
-  $('atkb').style.width = a===null?'0':clamp((a-50)/40*100,0,100)+'%';
-  $('defb').style.width = d===null?'0':clamp((d-50)/40*100,0,100)+'%';
+  $('ovr').textContent = num(all);
+  $('atkv').textContent = num(a); $('defv').textContent = num(d);
+  $('atkb').style.width = bar(a);
+  $('defb').style.width = bar(d);
   syncMobile();
-  $('tbl').innerHTML = SLOTS.map(s=>{ const t=S.team[s.k]; return '<tr><td>'+s.pos+'</td><td class="'+(t?'':'empty')+'">'+(t? t.n+' <small style="color:#8a8f9f">'+t.year+'</small>':'—')+'</td><td>'+(t?t.eff:'')+'</td></tr>'; }).join('');
+  $('tbl').innerHTML = SLOTS.map(s=>{ const t=S.team[s.k]; return '<tr><td>'+s.pos+'</td><td class="'+(t?'':'empty')+'">'+(t? t.n+' <small style="color:#8a8f9f">'+t.year+'</small>':'—')+'</td><td>'+(t?(hid?'?':t.eff):'')+'</td></tr>'; }).join('');
 }
 
 const isMobile = ()=>window.matchMedia('(max-width:820px)').matches;
@@ -664,7 +687,7 @@ function syncMobile(){
     if(done){ h = '<button class="btn sky" id="m1">Jugar la Copa →</button>'; a = ()=>startCopa(); }
     else {
       const eff = SLOTS.map(s=>S.team[s.k]).filter(Boolean);
-      const avg = eff.length ? Math.round(eff.reduce((x,y)=>x+y.eff,0)/eff.length) : '–';
+      const avg = hidden() ? '?' : eff.length ? Math.round(eff.reduce((x,y)=>x+y.eff,0)/eff.length) : '–';
       h = n===0
         ? '<div class="mi how"><b>Armá tu once</b><small>Sorteá un año, elegí y ubicá en la cancha</small></div><button class="btn" id="m1" style="flex:none;padding:12px 18px">🎲 Tirar</button>'
         : '<div class="mi big"><b>'+n+'/11</b><small>media '+avg+'</small></div><button class="btn" id="m1">🎲 Tirar</button>';
@@ -1000,6 +1023,7 @@ function finish(T){
 function startCopa(){
   if(busy) return;
   S.tourney = buildTourney(); story = null;
+  if(HARD && !S.revealed){ S.revealed = true; render(); } // al jugar la Copa se revela la fuerza
   $('matches').innerHTML=''; $('result').className='result';
   $('btnNext').disabled=false; $('btnAll').disabled=false;
   $('btnAgain').style.display='none'; $('btnNew').style.display='none';
@@ -1062,7 +1086,8 @@ async function drawStory(T){
   const eff = SLOTS.map(sl=>S.team[sl.k].eff), media = Math.round(eff.reduce((a,b)=>a+b,0)/eff.length);
   c.fillStyle = champ ? gold : sky; c.font = '700 40px '+BC;
   if(c.letterSpacing!==undefined) c.letterSpacing = '2px';
-  c.fillText(FORM+'  ·  MEDIA '+media+'  ·  '+T.matches+' PJ  ·  '+T.goalsFor+' GF  ·  '+T.goalsAgainst+' GC', 76, 612);
+  const line = (HARD ? 'DIFÍCIL  ·  ' : '')+FORM+'  ·  MEDIA '+media+'  ·  '+T.matches+' PJ  ·  '+T.goalsFor+' GF  ·  '+T.goalsAgainst+' GC';
+  fit(c, line, W - 152, 40, 700, BC); c.fillText(line, 76, 612);
   if(c.letterSpacing!==undefined) c.letterSpacing = '0px';
   // cancha
   const extra = [];
