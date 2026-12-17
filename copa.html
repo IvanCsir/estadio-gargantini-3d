@@ -184,11 +184,16 @@ h1 span{color:var(--sky)}
 .rtab:disabled{opacity:.45;cursor:default}
 .rhead{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 6px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
 .rlist{background:var(--card);border:1px solid var(--line);border-radius:14px;max-height:520px;overflow:auto;overscroll-behavior:contain}
-.lm{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);align-items:center;gap:6px;padding:9px 10px;font-size:13.5px}
+.lm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:8px 10px;font-size:13px;line-height:1.2}
 .lm+.lm{border-top:1px solid var(--line)}
 .lm .t{display:flex;align-items:center;gap:7px;min-width:0}
 .lm .t.r{flex-direction:row-reverse;text-align:right}
-.lm .t .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm .t .nm{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.lm .s{min-width:34px}
+/* tu partido: escudo arriba y nombre completo abajo */
+.lm.big{align-items:start;padding:10px 8px 12px}
+.lm.big .t,.lm.big .t.r{flex-direction:column;text-align:center;gap:6px}
+.lm.big .s{align-self:center;min-width:64px}
 .lm .lg{position:relative;width:22px;height:22px;flex:none;border-radius:50%;background:var(--sky2);display:grid;place-items:center;font-size:8px;font-weight:800;color:var(--royal);overflow:hidden}
 .lm .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .lm .t.w .nm{font-weight:700}
@@ -206,7 +211,8 @@ h1 span{color:var(--sky)}
 .mycard .lm .t.lose{color:#8f9bc4}
 .mycard .lm .s{color:#fff;font-size:26px}
 .mycard .lm .s small{color:#b9c8e6}
-.mycard .lm .lg{width:30px;height:30px}
+.mycard .lm .lg{width:40px;height:40px;font-size:12px}
+.mycard .lm .nm{font-weight:700;font-size:14px}
 .fin{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#7a5a00,var(--gold));color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .fin .trophy{width:42px;flex:none}
 .fin small{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;opacity:.85}
@@ -732,7 +738,7 @@ function completeBracket(T){
 // ---------- cuadro de cruces ----------
 const RSHORT = ['32avos','16avos','Octavos','Cuartos','Semis','Final'];
 // nombre corto y legible: "Club Atlético Lanús" → "Lanús"
-const tName = t => t.me ? 'Ind. Rivadavia' : sname(oppShort(t.name)).replace(/^(Atlético|Deportivo|Social y Deportivo) (?=\S{4,})/,'')
+const tName = t => t.me ? 'Ind. Rivadavia' : sname(oppShort(t.name)).replace(/^(Atlético|Deportivo|Social y Deportivo) (?=\S{4,})/,'').replace(/^Gimnasia y Esgrima\b/,'Gimnasia')
   .replace(/\(([^)]+)\)/, (all, p) => { const w = p.split(/\s+/); return w.length>1 ? '('+w.filter(x=>/^\p{Lu}/u.test(x)).map(x=>x[0]).join('')+')' : all; });
 const tLogo = t => !t ? '' : (t.me ? '<img alt="" src="escudo.png">' : (t.img?'<img alt="" referrerpolicy="no-referrer" src="'+t.img+'" onerror="this.remove()">':''));
 const isMine = m => !!((m.a&&m.a.me)||(m.b&&m.b.me));
@@ -798,12 +804,16 @@ function drawLines(T){
 // vista por ronda: pestañas + tu partido arriba + el resto en lista
 function lmRow(m, big){
   const played = m.w!==null;
-  const side = (t, idx) => {
-    const cls = 't'+(idx?' r':'')+(!t?' tbd':'')+(played?(m.w===idx?' w':' lose'):'');
+  // en tu partido la Lepra va siempre a la izquierda
+  const sw = big && m.b && m.b.me;
+  const L = sw ? 1 : 0, R = 1-L, T2 = [m.a,m.b], G = [m.ga,m.gb];
+  const side = (idx, right) => {
+    const t = T2[idx];
+    const cls = 't'+(right?' r':'')+(!t?' tbd':'')+(played?(m.w===idx?' w':' lose'):'');
     return '<div class="'+cls+'"><span class="lg">'+(t&&!t.me?initials(tName(t)):'')+tLogo(t)+'</span><span class="nm">'+(t?(t.me&&big?'Independiente Rivadavia':tName(t)):'A definir')+'</span></div>';
   };
-  const sc = played ? '<div class="s">'+m.ga+' – '+m.gb+(m.pens?'<small>pen. '+m.pens[0]+'-'+m.pens[1]+'</small>':'')+'</div>' : '<div class="s vs">VS</div>';
-  return '<div class="lm">'+side(m.a,0)+sc+side(m.b,1)+'</div>';
+  const sc = played ? '<div class="s">'+G[L]+' – '+G[R]+(m.pens?'<small>pen. '+m.pens[L]+'-'+m.pens[R]+'</small>':'')+'</div>' : '<div class="s vs">VS</div>';
+  return '<div class="lm'+(big?' big':'')+'">'+side(L,false)+sc+side(R,true)+'</div>';
 }
 function renderRounds(T){
   const mr = myRound(T), out = !T.myAlive;
