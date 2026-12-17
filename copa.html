@@ -240,6 +240,15 @@ h1 span{color:var(--sky)}
 .m .ev.me{color:var(--royal);font-weight:600;animation:in .3s}
 .m .ev.opp{color:var(--bad);animation:in .3s}
 .m .pn{font-size:12.5px;font-weight:700;color:var(--royal);margin-top:4px}
+.m .pn .ph{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:4px 0 2px}
+.m .pn .pr{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:8px;padding:2px 0}
+.m .pn .pr span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .pn .pr b{text-align:right;font-family:'Barlow Condensed';font-size:17px}
+.m .pn .pk{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.m .pn .pk i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--sky2);display:grid;place-items:center;font-style:normal;font-size:10px;color:#fff;line-height:1}
+.m .pn .pk i.g{background:var(--ok);border-color:var(--ok)}
+.m .pn .pk i.x{background:var(--bad);border-color:var(--bad)}
+.m .pn .pk i.nw{animation:pop .45s}
 .m:not(.w):not(.l) .tag{display:none}
 .m .tag{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:5px}
 .m.w{border-left:5px solid var(--ok)} .m.w .tag{background:#dff3e6;color:var(--ok)}
@@ -688,10 +697,16 @@ function teamStats(){
 function poisson(l){ let L=Math.exp(-l),k=0,p=1; do{k++;p*=Math.random();}while(p>L); return k-1; }
 function shootout(sa,sb){
   const pa = clamp(.75+(sa-sb)/200,.6,.88), pb = clamp(.75+(sb-sa)/200,.6,.88);
-  let a=0,b=0;
-  for(let i=0;i<5;i++){ if(Math.random()<pa)a++; if(Math.random()<pb)b++; }
-  while(a===b){ if(Math.random()<pa)a++; if(Math.random()<pb)b++; }
-  return [a,b];
+  // tanda real: patean alternados y se corta apenas uno ya no puede alcanzar al otro
+  const p = [pa,pb], sc = [0,0], tk = [0,0], seq = [], first = Math.random()<.5 ? 0 : 1;
+  const kick = t=>{ const g = Math.random()<p[t]; tk[t]++; if(g) sc[t]++; seq.push({t,g}); };
+  for(let i=0;i<10;i++){
+    kick(i%2 ? 1-first : first);
+    if(sc[0]+5-tk[0] < sc[1] || sc[1]+5-tk[1] < sc[0]) break;
+  }
+  while(sc[0]===sc[1]){ kick(first); kick(1-first); }
+  const r = [sc[0],sc[1]]; r.seq = seq;
+  return r;
 }
 function simMatch(A1,D1,A2,D2,s1,s2){
   const g1 = poisson(1.2*Math.exp((A1-D2)/15)), g2 = poisson(1.0*Math.exp((A2-D1)/15));
@@ -876,7 +891,9 @@ function buildCard(m, roundName){
   const mine = scorers(gf).map(s=>({m:s.m, side:'me', n:s.n}));
   const theirs = Array.from({length:ga},()=>({m:1+rnd(90), side:'opp', n:oname})).sort((x,y)=>x.m-y.m);
   const events = [...mine,...theirs].sort((x,y)=>x.m-y.m);
-  const pens = m.r.pens ? (m.mineFirst ? m.r.pens : [m.r.pens[1], m.r.pens[0]]) : null;
+  const pens = m.r.pens ? (m.mineFirst ? [m.r.pens[0], m.r.pens[1]] : [m.r.pens[1], m.r.pens[0]]) : null;
+  // secuencia de penales vista desde la Lepra: me = true si patea la Lepra
+  const penSeq = m.r.pens && m.r.pens.seq ? m.r.pens.seq.map(k=>({me:(k.t===0)===m.mineFirst, g:k.g})) : null;
   const lg = opp.img ? '<img alt="" referrerpolicy="no-referrer" src="'+opp.img+'" onerror="this.remove()">' : '';
   const card = document.createElement('div'); card.className = 'm';
   card.innerHTML = '<div class="rd"><span>'+roundName+'</span><span class="st">Por jugar</span></div>'+
@@ -884,7 +901,7 @@ function buildCard(m, roundName){
     '<div class="tm r">'+oname+'<span class="lg">'+initials(oname)+lg+'</span></div></div>'+
     '<div class="gl"></div><div class="pn"></div><span class="tag">'+(won?'Avanzás':'Eliminado')+'</span>';
   $('matches').appendChild(card);
-  return {card, events, gf, ga, won, pens, opp:oname};
+  return {card, events, gf, ga, won, pens, penSeq, opp:oname};
 }
 
 function playMatch(d, instant, done){
@@ -898,12 +915,31 @@ function playMatch(d, instant, done){
     gl.appendChild(s);
     if(!instant){ sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop'); }
   };
+  // tanda de penales: dos filas con un círculo por remate (✓ gol, ✕ errado, vacío por patear)
+  const seq = d.penSeq || [];
+  const drawPens = k=>{
+    const shown = seq.slice(0,k), last = shown[shown.length-1], row = me=>{
+      const ks = shown.filter(x=>x.me===me), n = Math.max(5, ks.length);
+      let h = '';
+      for(let i=0;i<n;i++){ const x = ks[i]; h += !x ? '<i></i>' : '<i class="'+(x.g?'g':'x')+(x===last && !instant ? ' nw' : '')+'">'+(x.g?'✓':'✕')+'</i>'; }
+      return '<div class="pr"><span>'+(me?'Lepra':d.opp)+'</span><span class="pk">'+h+'</span><b>'+ks.filter(x=>x.g).length+'</b></div>';
+    };
+    pn.innerHTML = '<div class="ph">Penales</div>'+row(true)+row(false);
+  };
   const end = ()=>{
     st.textContent = d.pens ? 'Final · definición por penales' : 'Final';
     if(!d.events.length) gl.innerHTML = '<div class="ev">Sin goles.</div>';
-    if(d.pens) pn.textContent = 'Penales: '+d.pens[0]+' – '+d.pens[1];
+    if(d.pens){ if(seq.length) drawPens(seq.length); else pn.textContent = 'Penales: '+d.pens[0]+' – '+d.pens[1]; }
     el.classList.add(d.won?'w':'l');
     done();
+  };
+  const runPens = ()=>{
+    st.innerHTML = '<i class="dot"></i>Penales';
+    let k = 0; drawPens(0);
+    const t = setInterval(()=>{
+      k++; drawPens(k);
+      if(k >= seq.length){ clearInterval(t); setTimeout(end, 700); }
+    }, 850);
   };
   if(instant){ d.events.forEach(showEvent); end(); return; }
   st.innerHTML = '<i class="dot"></i>0\'';
@@ -913,7 +949,7 @@ function playMatch(d, instant, done){
     while(ei < d.events.length && d.events[ei].m <= minute) showEvent(d.events[ei++]);
     if(minute >= 90){
       clearInterval(t);
-      if(d.pens){ st.textContent = 'Penales…'; setTimeout(end, 1500); }
+      if(d.pens){ st.textContent = 'Penales…'; setTimeout(seq.length ? runPens : end, 900); }
       else setTimeout(end, 400);
     }
   }, SPEED);
