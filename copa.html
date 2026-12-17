@@ -82,6 +82,31 @@ h1 span{color:var(--sky)}
 .pl.sel .ps{background:rgba(255,255,255,.2);color:#fff}
 .pl .rt{font-family:'Barlow Condensed';font-weight:800;font-size:24px;text-align:right}
 .hint{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+/* fila de la lista con botón de ficha */
+.plw{display:flex;gap:5px;align-items:stretch}
+.plw .pl{flex:1;min-width:0}
+.fi{flex:none;width:34px;border:1px solid var(--line);background:#fff;border-radius:9px;color:var(--royal);font:italic 700 17px Georgia,serif;cursor:pointer}
+.fi:hover{border-color:var(--sky);background:var(--sky2)}
+.slot.full{cursor:pointer}
+/* ficha del jugador */
+.ficha .box2{align-items:stretch;gap:12px;overflow:auto;width:min(460px,100%)}
+.fx-h{display:flex;gap:14px;align-items:center}
+.fx-ph{width:84px;height:84px;border-radius:50%;flex:none;background:var(--sky2);display:grid;place-items:center;font:800 28px 'Barlow Condensed';color:var(--royal);overflow:hidden;position:relative;border:3px solid var(--royal)}
+.fx-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;background:#fff}
+.fx-h h3{margin:0;font:800 26px/1.05 'Barlow Condensed';color:var(--royal);text-transform:uppercase;letter-spacing:.5px}
+.fx-h p{margin:3px 0 0;font-size:13px;color:var(--muted);line-height:1.35}
+.fx-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fx-tot div{background:var(--sky2);border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
+.fx-tot b{display:block;font:800 26px/1.05 'Barlow Condensed';color:var(--royal)}
+.fx-t{width:100%;border-collapse:collapse;font-size:13px}
+.fx-t th{font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:right;padding:4px 5px;border-bottom:1.5px solid var(--line)}
+.fx-t td{text-align:right;padding:6px 5px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.fx-t th:first-child,.fx-t td:first-child{text-align:left}
+.fx-t td:first-child{font-weight:700;color:var(--royal)}
+.fx-t tr.on td{background:#fff4d6}
+.fx-t td.rt{font:800 17px 'Barlow Condensed';color:var(--royal)}
+.fx-note{margin:0;font-size:12.5px;color:var(--muted);background:#f1efe7;border-radius:9px;padding:8px 10px;line-height:1.4}
+.ficha .row2 .btn{font-size:17px;padding:11px 10px}
 /* cancha */
 .pitchwrap{position:relative}
 .pitch{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,#2f7d3d 0 8.33%,#2a7237 8.33% 16.66%);box-shadow:0 10px 30px rgba(10,18,51,.25);border:3px solid #1f5c2b}
@@ -500,6 +525,8 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
   </div>
 </div>
 
+<div class="sheet ficha" id="ficha" role="dialog" aria-modal="true" aria-label="Ficha del jugador"><div class="box2" id="fbox"></div></div>
+
 <script src="copa-datos.js"></script>
 <script>
 (function(){
@@ -595,6 +622,43 @@ function playersOfRoll(){
     .sort(hidden() ? (a,b)=>POS_ORDER.indexOf(a.pos)-POS_ORDER.indexOf(b.pos) || a.n.localeCompare(b.n) : (a,b)=>b.rt-a.rt);
 }
 
+// ---------- ficha del jugador ----------
+const POSN = {POR:'Arquero',DFC:'Defensor central',LI:'Lateral izquierdo',LD:'Lateral derecho',VOL:'Volante central',MC:'Mediocampista',MEI:'Enganche',EI:'Extremo izquierdo',ED:'Extremo derecho',DC:'Centrodelantero'};
+let CAREER = null;
+function career(id){
+  if(!CAREER){
+    CAREER = {};
+    for(const y of Object.keys(D.temporadas)) for(const r of D.temporadas[y])
+      (CAREER[r[0]] = CAREER[r[0]] || []).push({y:+y, pos:r[1], num:r[2], rt:r[3], pj:r[4]||0, g:r[5]||0, a:r[6]||0, min:r[7]||0, edad:r[8]||0});
+    Object.values(CAREER).forEach(l=>l.sort((a,b)=>a.y-b.y));
+  }
+  return CAREER[id] || [];
+}
+const fmtN = n => n.toLocaleString('es-AR');
+// opts: {year: año a resaltar, pick: mostrar botón para elegirlo}
+function openFicha(id, opts){
+  opts = opts || {};
+  const j = D.jugadores[id], c = career(id), hid = hidden();
+  const sum = k => c.reduce((s,x)=>s+x[k],0);
+  const cnt = {}; c.forEach(x=>cnt[x.pos]=(cnt[x.pos]||0)+1);
+  const pos = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  const yrs = c.length ? (c[0].y===c[c.length-1].y ? String(c[0].y) : c[0].y+' – '+c[c.length-1].y) : '';
+  const v = x => hid ? '?' : x;
+  const rows = c.map(x=>'<tr'+(x.y==opts.year?' class="on"':'')+'><td>'+x.y+'</td><td>'+(x.num?'#'+x.num:'–')+'</td><td>'+x.pos+'</td><td>'+(x.edad||'–')+'</td><td>'+v(x.pj)+'</td><td>'+v(x.g)+'</td><td>'+v(x.a)+'</td><td>'+(hid?'?':fmtN(x.min)+"'")+'</td><td class="rt">'+v(x.rt)+'</td></tr>').join('');
+  const ph = '<div class="fx-ph">'+initials(j.n)+(j.img?'<img alt="" referrerpolicy="no-referrer" src="'+j.img+'" onerror="this.remove()">':'')+'</div>';
+  $('fbox').innerHTML =
+    '<div class="fx-h">'+ph+'<div><h3>'+j.n+'</h3><p>'+(POSN[pos]||pos)+'<br>En la Lepra: '+yrs+' · '+c.length+(c.length===1?' temporada':' temporadas')+'</p></div></div>'+
+    '<div class="fx-tot"><div><b>'+v(sum('pj'))+'</b>partidos</div><div><b>'+v(sum('g'))+'</b>goles</div><div><b>'+v(sum('a'))+'</b>asistencias</div><div><b>'+c.length+'</b>'+(c.length===1?'temporada':'temporadas')+'</div></div>'+
+    '<table class="fx-t"><thead><tr><th>Año</th><th>Nº</th><th>Pos</th><th>Edad</th><th>PJ</th><th>G</th><th>A</th><th>Min</th><th>Fza</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    (hid ? '<p class="fx-note">Modo difícil: los números se ven cuando juegues la Copa.</p>' : '')+
+    '<div class="row2">'+(opts.pick?'<button class="btn" id="fxPick">Elegirlo</button>':'')+'<button class="btn ghost" id="fxClose"'+(opts.pick?' style="flex:none"':'')+'>Cerrar</button></div>';
+  $('ficha').classList.add('on');
+  $('fxClose').onclick = closeFicha;
+  if(opts.pick) $('fxPick').onclick = ()=>{ closeFicha(); S.sel = id; render(); if(isMobile()) setTimeout(()=>$('pitch').scrollIntoView({behavior:'smooth',block:'center'}), 60); };
+  $('fxClose').focus({preventScroll:true});
+}
+function closeFicha(){ $('ficha').classList.remove('on'); }
+
 function render(){
   // caja del sorteo
   const box = $('rollbox');
@@ -624,7 +688,12 @@ function render(){
         S.sel = S.sel===pl.id?null:pl.id; render();
         if(S.sel && isMobile()) setTimeout(()=>$('pitch').scrollIntoView({behavior:'smooth',block:'center'}), 60);
       };
-      list.appendChild(b);
+      const w = document.createElement('div'); w.className = 'plw';
+      const fi = document.createElement('button'); fi.className = 'fi'; fi.textContent = 'i';
+      fi.title = 'Ver ficha de '+pl.n; fi.setAttribute('aria-label', fi.title);
+      fi.onclick = ()=>openFicha(pl.id, {year:S.roll.year, pick:!b.disabled && S.sel!==pl.id});
+      w.append(b, fi);
+      list.appendChild(w);
     }
   }
   $('hint').textContent = S.roll ? (S.sel? 'Tocá un puesto dorado de la cancha para ubicarlo (fuera de su puesto natural pierde '+PEN+' de fuerza).' : 'Elegí un jugador de este plantel.') : '';
@@ -643,7 +712,8 @@ function render(){
     if(tm) el.innerHTML = '<div class="c">'+(tm.num||initials(tm.n))+(tm.img?'<img class="ph" alt="" referrerpolicy="no-referrer" src="'+tm.img+'" onerror="this.remove()">':'')+(hidden() ? '' : '<span class="rt">'+tm.eff+'</span>')+'</div><div class="nm">'+tm.n.split(' ').slice(-1)[0]+'</div>';
     else el.innerHTML = '<div class="c">'+s.pos+'</div>'+(pen?'<div class="nm">−'+pen+'</div>':'');
     if(!tm && selPl && pen!==null) el.onclick = ()=>place(s, selPl, pen);
-    el.disabled = !!tm || !selPl || pen===null;
+    if(tm){ el.onclick = ()=>openFicha(tm.id, {year:tm.year}); el.setAttribute('aria-label', 'Ver ficha de '+tm.n); }
+    el.disabled = !tm && (!selPl || pen===null);
     pitch.appendChild(el);
   }
   // box score
@@ -1360,7 +1430,8 @@ $('storyShare').onclick = async ()=>{
 };
 $('storyClose').onclick = ()=>$('sheet').classList.remove('on');
 $('sheet').addEventListener('click', e=>{ if(e.target.id==='sheet') $('sheet').classList.remove('on'); });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('sheet').classList.remove('on'); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ $('sheet').classList.remove('on'); closeFicha(); } });
+$('ficha').addEventListener('click', e=>{ if(e.target.id==='ficha') closeFicha(); });
 
 $('btnRoll').onclick = ()=>startRoll(false);
 $('btnReroll').onclick = ()=>startRoll(true);

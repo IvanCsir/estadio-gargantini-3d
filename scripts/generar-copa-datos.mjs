@@ -170,6 +170,12 @@ function leerEstadisticas(html) {
     const min = celdas.length ? texto(celdas[celdas.length - 1][1]) : '-';
     j.minutos = /\d/.test(min) ? parseInt(min.replace(/\D/g, ''), 10) : 0;
     j.jugo = !/No ha sido alineado/.test(f) && j.minutos > 0;
+    // después de la mini-tabla del jugador: edad, nacionalidad, convocado, partidos, goles, asistencias, ...
+    const resto = f.slice(f.indexOf('</table></td>') + 13);
+    const cel = [...resto.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(c => texto(c[1]));
+    const n = s => /^\d+$/.test(s || '') ? +s : 0;
+    j.edad = n(cel[0]);
+    j.pj = j.jugo ? n(cel[3]) : 0; j.goles = j.jugo ? n(cel[4]) : 0; j.asist = j.jugo ? n(cel[5]) : 0;
     const img = f.match(/src="(https:\/\/img\.a\.transfermarkt\.technology\/portrait\/[^"?]+)/);
     j.img = img && !/default/.test(img[1]) ? img[1].replace(/\/portrait\/(small|medium)\//, '/portrait/big/') : null;
     return j;
@@ -209,6 +215,7 @@ async function temporada(anio) {
       ? AJUSTE_MIN + (AJUSTE_MAX - AJUSTE_MIN) * parte - CASTIGO_POCOS_MIN * Math.max(0, 1 - parte / UMBRAL_POCOS_MIN)
       : 0;
     return { anio, id: j.id, n: j.n, img: j.img, pos, num: j.num, valor: j.valor, minutos: j.minutos,
+             pj: j.pj || 0, goles: j.goles || 0, asist: j.asist || 0, edad: j.edad || 0,
              base, ajuste, rt: Math.round(base + ajuste + DESP) };
   }).sort((a, b) => b.rt - a.rt);
 }
@@ -232,7 +239,8 @@ if (ESCRIBIR || iSalida >= 0) {
   const anterior = JSON.parse(src.slice(bom.length).replace(/^window\.COPA_DATOS=/, '').replace(/;\s*$/, ''));
   const jugadores = {}, temporadas = {};
   for (const [a, lista] of Object.entries(todas)) {
-    temporadas[a] = lista.map(j => [j.id, j.pos, j.num, j.rt]);
+    // [id, puesto, número, fuerza, partidos, goles, asistencias, minutos, edad]
+    temporadas[a] = lista.map(j => [j.id, j.pos, j.num, j.rt, j.pj, j.goles, j.asist, j.minutos, j.edad]);
     for (const j of lista) {
       const prev = anterior.jugadores[j.id];
       jugadores[j.id] = { n: j.n, img: j.img || (prev && prev.img) || null };
