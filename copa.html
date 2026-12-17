@@ -366,7 +366,13 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
 .sheet{position:fixed;inset:0;z-index:100;background:rgba(5,10,30,.82);display:none;align-items:center;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .sheet.on{display:flex}
 .sheet .box2{background:var(--card);border-radius:18px;padding:14px;width:min(420px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
-.sheet img{display:block;height:min(56vh,640px);height:min(56dvh,640px);aspect-ratio:9/16;max-width:100%;object-fit:contain;border-radius:12px;background:#0a1233;box-shadow:0 6px 20px rgba(0,0,0,.35);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+/* las dos imágenes se deslizan de costado */
+.slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;width:min(100%,calc(min(52vh,600px)*9/16));width:min(100%,calc(min(52dvh,600px)*9/16));flex:none}
+.slides::-webkit-scrollbar{display:none}
+.sheet .slides img{display:block;flex:none;width:100%;aspect-ratio:9/16;height:auto;object-fit:contain;border-radius:12px;background:#0a1233 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='14' fill='none' stroke='%234fa3e0' stroke-width='4' stroke-dasharray='60 30'/%3E%3C/svg%3E") center no-repeat;scroll-snap-align:center;scroll-snap-stop:always;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.dots{display:flex;gap:6px;background:#e9e6dc;border-radius:999px;padding:3px}
+.dots button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted)}
+.dots button.on{background:var(--royal);color:#fff}
 .sheet .tip{margin:0;font-size:13px;color:var(--muted);text-align:center;line-height:1.4}
 .sheet .row2{width:100%}
 .sheet .btn{font-size:18px;padding:12px 10px}
@@ -465,7 +471,11 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
 <div class="mbar" id="mbar"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Imagen para compartir">
   <div class="box2">
-    <img id="storyImg" alt="Resumen de tu Copa para compartir">
+    <div class="dots" id="dots"><button class="on" data-i="0">Mi once</button><button data-i="1">Mi cuadro</button></div>
+    <div class="slides" id="slides">
+      <img alt="Resumen de tu Copa para compartir">
+      <img alt="Cuadro completo de tu Copa Argentina para compartir">
+    </div>
     <p class="tip" id="storyTip">Subila a tu historia y etiquetá a la Lepra.</p>
     <div class="row2">
       <button class="btn share" id="storyShare">Compartir</button>
@@ -1091,35 +1101,185 @@ function storyText(T){
   const link = siteLink();
   return link ? base+' https://'+link : base;
 }
+// ---------- historia 2: el cuadro completo de la Copa (1080×1920) ----------
+// escudos de otro sitio: se piden con permiso CORS para poder exportar el canvas
+const loadCors = src => new Promise(ok=>{
+  const i = new Image(), t = setTimeout(()=>ok(null), 6000);
+  i.crossOrigin = 'anonymous';
+  i.onload = ()=>{ clearTimeout(t); ok(i); }; i.onerror = ()=>{ clearTimeout(t); ok(null); };
+  i.src = src + (src.includes('?') ? '&' : '?') + 'cv=1';
+});
+async function drawBracketStory(T){
+  try{ await Promise.all(['800 60px '+BC,'700 24px '+BC,'600 28px '+IN].map(f=>document.fonts.load(f))); }catch(e){}
+  const [esc, cup] = await Promise.all([loadImg('escudo.png'), loadImg('copa-argentina.png')]);
+  const logos = new Map();
+  await Promise.all(T.teams.filter(t=>!t.me && t.img).map(t=>loadCors(t.img).then(i=>{ if(i) logos.set(t, i); })));
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'), champ = T.myAlive, gold = '#e8b931', sky = '#4fa3e0';
+  let g = c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0, '#050d26'); g.addColorStop(.5, '#0b1a4d'); g.addColorStop(1, '#112063');
+  c.fillStyle = g; c.fillRect(0,0,W,H);
+  c.save(); c.globalAlpha = .04; c.fillStyle = '#fff';
+  for(let x=-H; x<W; x+=90){ c.beginPath(); c.moveTo(x,0); c.lineTo(x+40,0); c.lineTo(x+40+H,H); c.lineTo(x+H,H); c.fill(); }
+  c.restore();
+  // encabezado
+  if(esc){ const h = 110, w = esc.width*h/esc.height; c.drawImage(esc, 60, 70, w, h); }
+  c.fillStyle = '#fff'; c.font = '800 64px '+BC; c.fillText('MI COPA ARGENTINA', 196, 132);
+  c.fillStyle = sky; c.font = '600 27px '+IN; c.fillText('El cuadro completo · Copa de la Lepra', 198, 174);
+  const last = T.path[T.path.length-1];
+  const res = champ ? '¡CAMPEÓN CON LA LEPRA!' : 'ELIMINADO EN '+ROUNDS[last.r].toUpperCase();
+  c.fillStyle = champ ? gold : '#fff'; fit(c, res, W-120, 58, 800, BC); c.fillText(res, 60, 262);
+  // geometría: 5 columnas por lado + la final en el centro
+  const CW = [96,88,84,80,80], top = 330, bot = 1700, BH = bot-top, R = 17;
+  const colX = []; let x = 20;
+  for(let r=0;r<5;r++){ colX[r] = {L:x, w:CW[r]}; x += CW[r]; }
+  const fx = x, fw = W - 2*x; // columna de la final
+  const xOf = (r, right) => right ? W - colX[r].L - colX[r].w : colX[r].L;
+  // posición del escudo de un equipo: ronda r, lado, índice k (0..n-1 dentro del lado)
+  const pos = (r, right, k) => {
+    const n = 32>>r, y = top + (k+.5)*BH/n, cx = xOf(r,right);
+    return {x: right ? cx + colX[r].w - R - 6 : cx + R + 6, y};
+  };
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '700 22px '+BC; c.textAlign = 'center';
+  if(c.letterSpacing!==undefined) c.letterSpacing = '1px';
+  for(let r=0;r<5;r++) for(const right of [false,true]) c.fillText(RSHORT[r].toUpperCase(), xOf(r,right)+colX[r].w/2, top-22);
+  if(c.letterSpacing!==undefined) c.letterSpacing = '0px';
+  c.textAlign = 'left';
+  // líneas
+  const lineSeg = (pts, mine) => { c.strokeStyle = mine ? gold : 'rgba(255,255,255,.22)'; c.lineWidth = mine ? 5 : 2; c.beginPath(); c.moveTo(pts[0][0],pts[0][1]); pts.slice(1).forEach(p=>c.lineTo(p[0],p[1])); c.stroke(); };
+  const winnerOf = m => m.w===null ? null : (m.w===0 ? m.a : m.b);
+  const sideOf = (r,i) => r===4 ? i===1 : i >= T.br[r].length/2;
+  const local = (r,i) => r===4 ? 0 : (sideOf(r,i) ? i - T.br[r].length/2 : i);
+  const finalPos = right => ({x: W/2 + (right ? 1 : -1)*52, y: top + BH/2});
+  for(let r=0;r<5;r++){
+    T.br[r].forEach((m,i)=>{
+      const right = sideOf(r,i), j = local(r,i);
+      const pa = pos(r,right,2*j), pb = pos(r,right,2*j+1);
+      const ex = right ? xOf(r,right) : xOf(r,right) + colX[r].w;
+      const nx = r<4 ? pos(r+1,right,j) : finalPos(right);
+      const ny = (pa.y+pb.y)/2, w = winnerOf(m), mine = !!(w && w.me);
+      const toX = r<4 ? nx.x + (right ? R+2 : -R-2) : nx.x + (right ? 30 : -30);
+      // el tramo arranca después del marcador, para no tacharlo
+      const sx = right ? Math.max(pa.x - R - 46, ex + 4) : Math.min(pa.x + R + 46, ex - 4);
+      lineSeg([[sx, pa.y],[ex,pa.y]], mine && m.a===w);
+      lineSeg([[sx, pb.y],[ex,pb.y]], mine && m.b===w);
+      lineSeg([[ex,pa.y],[ex,pb.y]], false);
+      if(mine) lineSeg([[ex, (m.a===w?pa:pb).y],[ex,ny]], true);
+      lineSeg([[ex,ny],[toX,ny]], mine);
+    });
+  }
+  // escudo con marcador
+  const crest = (t, p, rad, played, won, goals, pen, right) => {
+    c.save();
+    if(played && !won) c.globalAlpha = .38;
+    c.beginPath(); c.arc(p.x, p.y, rad, 0, Math.PI*2); c.fillStyle = '#fff'; c.fill();
+    const im = t.me ? esc : logos.get(t);
+    if(im){ const s = rad*1.55, k = Math.min(s/im.width, s/im.height); c.drawImage(im, p.x - im.width*k/2, p.y - im.height*k/2, im.width*k, im.height*k); }
+    else { c.fillStyle = '#112063'; c.font = '800 '+Math.round(rad*.8)+'px '+BC; c.textAlign = 'center'; c.fillText(initials(tName(t)), p.x, p.y + rad*.28); c.textAlign = 'left'; }
+    if(t.me){ c.globalAlpha = 1; c.strokeStyle = gold; c.lineWidth = 5; c.beginPath(); c.arc(p.x, p.y, rad+3, 0, Math.PI*2); c.stroke(); }
+    if(played && goals!=null){
+      c.fillStyle = won ? '#fff' : '#9fb0d8'; c.font = '800 '+(rad>R?34:26)+'px '+BC;
+      const txt = String(goals) + (pen!=null ? '('+pen+')' : '');
+      c.textAlign = right ? 'right' : 'left';
+      c.fillText(txt, right ? p.x - rad - 6 : p.x + rad + 6, p.y + (rad>R?12:9));
+      c.textAlign = 'left';
+    }
+    c.restore();
+  };
+  for(let r=0;r<5;r++){
+    T.br[r].forEach((m,i)=>{
+      const right = sideOf(r,i), j = local(r,i), played = m.w!==null;
+      [[m.a,0],[m.b,1]].forEach(([t,idx])=>{ if(!t) return;
+        crest(t, pos(r,right,2*j+idx), R, played, m.w===idx, idx?m.gb:m.ga, played&&m.pens?m.pens[idx]:null, right);
+      });
+    });
+  }
+  // final, trofeo y campeón
+  const fm = T.br[5][0], cy = top + BH/2;
+  if(cup){ const h = 240, w = cup.width*h/cup.height; c.save(); c.shadowColor = 'rgba(232,185,49,.6)'; c.shadowBlur = 50; c.drawImage(cup, W/2 - w/2, cy - 70 - h, w, h); c.restore(); }
+  c.fillStyle = gold; c.font = '800 30px '+BC; c.textAlign = 'center';
+  if(c.letterSpacing!==undefined) c.letterSpacing = '2px';
+  c.fillText('FINAL', W/2, cy - 44);
+  if(c.letterSpacing!==undefined) c.letterSpacing = '0px';
+  c.textAlign = 'left';
+  if(fm.a) crest(fm.a, {x:W/2-48, y:cy}, 26, fm.w!==null, fm.w===0, null, null, false);
+  if(fm.b) crest(fm.b, {x:W/2+48, y:cy}, 26, fm.w!==null, fm.w===1, null, null, true);
+  if(fm.w!==null){
+    c.fillStyle = '#fff'; c.font = '800 40px '+BC; c.textAlign = 'center';
+    c.fillText(fm.ga+' - '+fm.gb, W/2, cy + 74);
+    if(fm.pens){ c.font = '600 20px '+IN; c.fillStyle = '#c9d6f0'; c.fillText('pen. '+fm.pens[0]+'-'+fm.pens[1], W/2, cy + 100); }
+    c.textAlign = 'left';
+  }
+  // pie: campeón y link
+  const ch = T.champion, chName = ch.me ? 'Independiente Rivadavia' : tName(ch);
+  rr(c, 60, 1740, W-120, 92, 18); c.fillStyle = champ ? 'rgba(232,185,49,.22)' : 'rgba(255,255,255,.08)'; c.fill();
+  const chImg = ch.me ? esc : logos.get(ch);
+  if(chImg){ const s = 64, k = Math.min(s/chImg.width, s/chImg.height); c.drawImage(chImg, 92, 1786 - chImg.height*k/2, chImg.width*k, chImg.height*k); }
+  c.fillStyle = gold; c.font = '800 28px '+BC; c.fillText('🏆 CAMPEÓN', 180, 1776);
+  c.fillStyle = '#fff'; fit(c, chName.toUpperCase(), W-120-160, 44, 800, BC); c.fillText(chName.toUpperCase(), 180, 1818);
+  const link = siteLink();
+  c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 26px '+IN; c.textAlign = 'center';
+  c.fillText('Armá tu once de la Lepra · '+link, W/2, 1884);
+  c.textAlign = 'left';
+  return new Promise(ok=>{ try{ cv.toBlob(ok, 'image/png'); }catch(e){ ok(null); } });
+}
+// cada imagen: {blob, url, file, data}
+function packSlide(blob, name){
+  if(!blob) return Promise.resolve(null);
+  const s = {blob, url: URL.createObjectURL(blob)};
+  try{ s.file = new File([blob], name, {type:'image/png'}); }catch(e){}
+  // con data: URL el "mantener apretado → guardar imagen" funciona también en navegadores internos
+  return new Promise(ok=>{ const fr = new FileReader(); fr.onload = ()=>{ s.data = fr.result; ok(s); }; fr.onerror = ()=>ok(s); fr.readAsDataURL(blob); });
+}
 function prepStory(T){
-  if(story && story.url) URL.revokeObjectURL(story.url);
-  story = {T, ready: drawStory(T).then(blob=>{
-    if(story.T!==T || !blob) return;
-    story.blob = blob; story.url = URL.createObjectURL(blob);
-    try{ story.file = new File([blob], 'copa-de-la-lepra.png', {type:'image/png'}); }catch(e){}
-    story.text = storyText(T);
-    // con data: URL el "mantener apretado → guardar imagen" funciona también en navegadores internos
-    return new Promise(ok=>{ const fr = new FileReader(); fr.onload = ()=>{ story.data = fr.result; ok(); }; fr.onerror = ()=>ok(); fr.readAsDataURL(blob); });
-  }).catch(()=>{})};
+  if(story && story.slides) story.slides.forEach(s=>s && URL.revokeObjectURL(s.url));
+  const st = story = {T, slides:[null,null], cur:0, text:storyText(T)};
+  st.ready = Promise.all([
+    drawStory(T).then(b=>packSlide(b, 'copa-de-la-lepra.png')).catch(()=>null),
+    drawBracketStory(T).then(b=>packSlide(b, 'copa-de-la-lepra-cuadro.png')).catch(()=>null)
+  ]).then(([a,b])=>{ st.slides = [a,b]; });
 }
 function dareText(T){
   const last = T.path[T.path.length-1];
   const base = T.myAlive ? 'Salí campeón de la Copa Argentina con mi once histórico de la Lepra 🏆 ¿Vos también?' : 'Llegué a '+ROUNDS[last.r].toLowerCase()+' de la Copa con mi once histórico de la Lepra. ¿Llegás más lejos? 🎲';
   return base+' https://'+siteLink();
 }
+const curSlide = () => story && story.slides[story.cur];
+function goSlide(i, smooth){
+  const sl = $('slides'); if(!story) return;
+  story.cur = i;
+  sl.scrollTo({left: i * (sl.clientWidth + 12), behavior: smooth ? 'smooth' : 'auto'});
+  $('dots').querySelectorAll('button').forEach(b=>b.classList.toggle('on', +b.dataset.i===i));
+  updateShareUi();
+}
+function updateShareUi(){
+  const s = curSlide(), tip = $('storyTip');
+  if(!s){ tip.classList.remove('warn'); tip.textContent = story && story.slides.some(Boolean) ? 'Esta imagen no se pudo generar. Deslizá para ver la otra.' : 'Preparando imágenes…'; return; }
+  const canShare = !inApp && s.file && navigator.canShare && navigator.canShare({files:[s.file]});
+  tip.classList.toggle('warn', inApp);
+  $('storyShare').textContent = canShare ? '📸 Compartir' : 'Descargar';
+  const swipe = story.cur===0 ? ' Deslizá para ver tu cuadro →' : '';
+  tip.textContent = inApp ? 'Mantené apretada la imagen y elegí "Guardar imagen". Si no aparece, abrí esta página en Chrome o Safari (menú ⋯ → Abrir en el navegador).'
+    : (canShare ? 'Tocá Compartir y elegí Instagram → Historia.' : 'Descargala o mantené apretada la imagen para guardarla.') + swipe;
+}
 async function openStory(){
   if(!story) return;
-  const sh = $('sheet'), img = $('storyImg');
-  sh.classList.add('on'); img.removeAttribute('src');
-  await story.ready;
-  if(!story.url){ $('storyTip').textContent = 'No se pudo generar la imagen en este navegador.'; return; }
-  img.src = story.data || story.url;
-  const canShare = !inApp && story.file && navigator.canShare && navigator.canShare({files:[story.file]});
-  const tip = $('storyTip'); tip.classList.toggle('warn', inApp);
-  $('storyShare').textContent = canShare ? '📸 Compartir' : 'Descargar';
-  tip.textContent = inApp ? 'Mantené apretada la imagen y elegí "Guardar imagen". Si no aparece, abrí esta página en Chrome o Safari (menú ⋯ → Abrir en el navegador).'
-    : canShare ? 'Tocá Compartir y elegí Instagram → Historia. También podés mantener apretada la imagen para guardarla.' : 'Descargala o mantené apretada la imagen para guardarla, y subila a tu historia.';
+  const st = story, imgs = $('slides').querySelectorAll('img');
+  $('sheet').classList.add('on');
+  imgs.forEach(i=>i.removeAttribute('src'));
+  goSlide(0, false);
+  await st.ready;
+  if(story!==st) return;
+  st.slides.forEach((s,i)=>{ if(s) imgs[i].src = s.data || s.url; });
+  if(!st.slides.some(Boolean)){ $('storyTip').textContent = 'No se pudo generar la imagen en este navegador.'; return; }
+  updateShareUi();
 }
+$('dots').querySelectorAll('button').forEach(b=>b.onclick=()=>goSlide(+b.dataset.i, true));
+$('slides').addEventListener('scroll', ()=>{
+  if(!story) return;
+  const sl = $('slides'), i = Math.round(sl.scrollLeft / (sl.clientWidth + 12));
+  if(i!==story.cur){ story.cur = i; $('dots').querySelectorAll('button').forEach(b=>b.classList.toggle('on', +b.dataset.i===i)); updateShareUi(); }
+}, {passive:true});
 $('storyDare').onclick = async ()=>{
   if(!story) return;
   const text = dareText(story.T);
@@ -1129,11 +1289,11 @@ $('storyDare').onclick = async ()=>{
   window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
 };
 $('storyShare').onclick = async ()=>{
-  if(!story || !story.url) return;
-  if(story.file && navigator.canShare && navigator.canShare({files:[story.file]})){
-    try{ await navigator.share({files:[story.file], text:story.text}); return; }catch(e){ if(e && e.name==='AbortError') return; }
+  const s = curSlide(); if(!s) return;
+  if(s.file && navigator.canShare && navigator.canShare({files:[s.file]})){
+    try{ await navigator.share({files:[s.file], text:story.text}); return; }catch(e){ if(e && e.name==='AbortError') return; }
   }
-  const a = document.createElement('a'); a.href = story.url; a.download = 'copa-de-la-lepra.png';
+  const a = document.createElement('a'); a.href = s.url; a.download = s.file ? s.file.name : 'copa-de-la-lepra.png';
   document.body.appendChild(a); a.click(); a.remove();
   $('storyTip').textContent = 'Si no se descargó, mantené apretada la imagen para guardarla.';
 };
