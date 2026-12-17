@@ -325,6 +325,14 @@ const roadTex = canvasTex(64, 256, (g, w, h) => {
   g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(4, 0, 1.5, h); g.fillRect(w - 5.5, 0, 1.5, h);
 }, [1, 40]);
 flat(20, 2400, new THREE.MeshStandardMaterial({ map: roadTex, roughness: .95 }), -132, 0, 0.03, -TILT * 0);
+// Caminitos de polvo de ladrillo a los dos lados de la avenida, justo afuera de las hileras de árboles
+const dustTex = canvasTex(64, 64, (g, w, h) => {
+  g.fillStyle = '#b8603f'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '140,60,35' : '215,140,105'},${.1 + rnd() * .2})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); }
+}, [1, 120]);
+const dustMat = new THREE.MeshStandardMaterial({ map: dustTex, roughness: 1 });
+flat(5, 2400, dustMat, -114.5, 0, 0.035);
+flat(5, 2400, dustMat, -149.5, 0, 0.035);
 // Canchitas de fútbol al sur y canchas de tenis
 const smallPitch = canvasTex(256, 384, (g, w, h) => {
   g.fillStyle = '#3f9a52'; g.fillRect(0, 0, w, h);
@@ -616,6 +624,144 @@ function crestCanvas() {
   piece(() => { g.moveTo(...p(-.02, .22)); g.lineTo(...p(-.02, -.25)); g.lineTo(...p(.08, -.25));        // R
                 g.arc(...p(.08, -.135), s(.115 * k), -90 * D, 90 * D); g.lineTo(...p(-.02, -.02)); }, s(.1), 'square');
   piece(() => { g.moveTo(...p(.06, -.02)); g.lineTo(...p(.21, .22)); }, s(.1), 'butt', .035);              // pata de la R
+  return c;
+}
+// Escudos antiguos pintados en el paredón de la Popular Norte, debajo de la pantalla (blanco sobre transparente).
+// El primero: monograma de trazo fino sin aro, con la C grande abierta a la derecha, la S alta en el medio,
+// la I con travesaño y gancho abajo y la R a la derecha.
+function crestThinCanvas() {
+  const N = 1024, R = 470, D = Math.PI / 180, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'), s = x => x * R;
+  g.translate(N / 2, N / 2); g.strokeStyle = '#fff'; g.lineWidth = s(.055); g.lineCap = 'round'; g.lineJoin = 'round';
+  const st = f => { g.beginPath(); f(); g.stroke(); };
+  st(() => g.arc(s(.06), 0, s(.95), -95 * D, 35 * D, true));                                             // C
+  st(() => { g.ellipse(s(.02), s(-.42), s(.3), s(.4), 0, -15 * D, 90 * D, true);                        // S
+             g.ellipse(s(.02), s(.38), s(.34), s(.4), 0, -90 * D, 165 * D); });
+  st(() => { g.moveTo(s(-.3), s(-.12)); g.lineTo(s(-.3), s(.38)); g.quadraticCurveTo(s(-.3), s(.55), s(-.45), s(.5)); });   // I con gancho
+  st(() => { g.moveTo(s(-.47), s(.1)); g.lineTo(s(-.13), s(.1)); });                                      // travesaño
+  st(() => { g.moveTo(s(.36), s(.45)); g.lineTo(s(.36), s(-.12)); g.lineTo(s(.48), s(-.12));              // R
+             g.arc(s(.48), s(.02), s(.14), -90 * D, 90 * D); g.lineTo(s(.36), s(.16)); g.moveTo(s(.47), s(.16)); g.lineTo(s(.66), s(.45)); });
+  return c;
+}
+// El del medio: doble aro fino y, adentro, la C y el monograma S·I R dibujados en contorno (trazo hueco),
+// entrelazados.
+function crestRingsCanvas() {
+  const N = 1024, R = 488, D = Math.PI / 180, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'), s = x => x * R;
+  g.translate(N / 2, N / 2); g.strokeStyle = g.fillStyle = '#fff'; g.lineJoin = 'round';
+  const ring = (r, w) => { g.lineWidth = s(w); g.beginPath(); g.arc(0, 0, s(r), 0, Math.PI * 2); g.stroke(); };
+  ring(.93, .05); ring(.74, .06);
+  // pieza en contorno: borra un margen, pinta el trazo ancho y le vacía el centro
+  const piece = (path, w, t = .03, cap = 'butt') => {
+    const pass = (op, lw) => { g.globalCompositeOperation = op; g.lineWidth = s(lw); g.lineCap = cap; g.beginPath(); path(); g.stroke(); };
+    pass('destination-out', w + .06); pass('source-over', w); pass('destination-out', w - 2 * t);
+    g.globalCompositeOperation = 'source-over';
+  };
+  piece(() => g.arc(0, 0, s(.53), 40 * D, 320 * D), .15);                                                // C
+  piece(() => { g.ellipse(s(-.02), s(-.2), s(.2), s(.17), 0, -10 * D, 90 * D, true);                     // S
+                g.ellipse(s(.0), s(.14), s(.23), s(.17), 0, -90 * D, 170 * D); }, .12);
+  piece(() => { g.moveTo(s(.0), s(-.24)); g.lineTo(s(.0), s(.22)); }, .1, .03, 'square');               // I
+  piece(() => { g.moveTo(s(.14), s(.24)); g.lineTo(s(.14), s(-.24)); g.lineTo(s(.22), s(-.24));          // R
+                g.arc(s(.22), s(-.13), s(.11), -90 * D, 90 * D); g.lineTo(s(.14), s(-.02)); }, .1, .03, 'square');
+  piece(() => { g.moveTo(s(.22), s(-.02)); g.lineTo(s(.36), s(.24)); }, .1);                             // pata de la R
+  g.beginPath(); g.arc(s(-.16), s(.1), s(.045), 0, Math.PI * 2); g.fill();                                // punto
+  return c;
+}
+// Lo que muestra la pantalla de la Popular Norte: fondo azul violáceo con «1913» repetido, estrellitas en
+// las esquinas, el logo de la Liga Profesional arriba, el escudo de Independiente Rivadavia con la estrella
+// dorada, el 5-1, el escudo a bastones de Gimnasia y Esgrima («G Y E 1908») y la fila de sponsors abajo.
+function scoreboardCanvas(img) {
+  const W = 2048, H = 1195, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), X = f => f * W, Y = f => f * H, D = Math.PI / 180;
+  const bg = g.createRadialGradient(W * .5, H * .5, 0, W * .5, H * .5, W * .6);
+  bg.addColorStop(0, '#272b74'); bg.addColorStop(1, '#191d58');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // «1913» de fondo, en filas corridas
+  g.font = `900 ${Y(.125)}px "Arial Black", Arial, sans-serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.fillStyle = 'rgba(150,160,235,.09)';
+  const tw = g.measureText('1913').width + Y(.03);
+  for (let r = 0; r < 9; r++) { const y = Y(.05 + r * .118), off = -((r * .37) % 1) * tw; for (let x = off; x < W; x += tw) g.fillText('1913', x, y); }
+  const star = (x, y, r, col) => {
+    g.fillStyle = col; g.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -90 * D + i * 36 * D, rr = i % 2 ? r * .42 : r; g.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); }
+    g.closePath(); g.fill();
+  };
+  star(X(.03), Y(.04), Y(.012), '#fff'); star(X(.965), Y(.06), Y(.012), '#fff');
+  g.fillStyle = g.strokeStyle = '#fff'; g.textAlign = 'center';
+  // Liga Profesional de Fútbol
+  g.lineWidth = 5; g.beginPath(); g.roundRect(X(.41), Y(.11), X(.045), Y(.135), 8); g.stroke();
+  g.beginPath(); g.arc(X(.4325), Y(.15), Y(.022), 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(X(.418), Y(.2)); g.quadraticCurveTo(X(.4325), Y(.16), X(.447), Y(.2)); g.lineTo(X(.418), Y(.2)); g.fill();
+  g.font = `800 ${Y(.03)}px Arial, sans-serif`; g.fillText('LPF', X(.4325), Y(.225));
+  g.textAlign = 'left'; g.font = `700 ${Y(.032)}px "Barlow Condensed", Arial, sans-serif`;
+  ['LIGA', 'PROFESIONAL', 'DE FÚTBOL'].forEach((t, i) => g.fillText(t, X(.468), Y(.14 + i * .04)));
+  // Independiente Rivadavia: el escudo oficial (la imagen embebida, recortada al aro blanco) con la estrella
+  // dorada arriba. Mientras la imagen no cargó se dibuja una versión a mano.
+  {
+    const cx = X(.243), cy = Y(.54), R = Y(.2);
+    star(cx, cy - R * 1.38, R * .27, '#e0a52a');
+    if (img) {
+      g.save(); g.beginPath(); g.arc(cx, cy, R * .975, 0, Math.PI * 2); g.clip();
+      g.drawImage(img, cx - R, cy - R, 2 * R, 2 * R); g.restore();
+    } else {
+    g.strokeStyle = g.fillStyle = '#fff';
+    g.lineWidth = R * .075; g.beginPath(); g.arc(cx, cy, R * .955, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = R * .035; g.beginPath(); g.arc(cx, cy, R * .64, 0, Math.PI * 2); g.stroke();
+    g.font = `700 ${R * .17}px "Barlow Condensed", Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const arcText = (txt, r, mid, span, top) => {
+      for (let i = 0; i < txt.length; i++) {
+        const t = i / (txt.length - 1), a = top ? mid - span / 2 + t * span : mid + span / 2 - t * span;
+        g.save(); g.translate(cx + r * Math.cos(a), cy + r * Math.sin(a)); g.rotate(top ? a + 90 * D : a - 90 * D); g.fillText(txt[i], 0, 0); g.restore();
+      }
+    };
+    arcText('INDEPENDIENTE RIVADAVIA', R * .78, -90 * D, 200 * D, true);
+    arcText('MENDOZA', R * .78, 90 * D, 72 * D, false);
+    for (const a of [32, 148]) { g.beginPath(); g.arc(cx + R * .78 * Math.cos(a * D), cy + R * .78 * Math.sin(a * D), R * .03, 0, Math.PI * 2); g.fill(); }
+    const k = .66; g.drawImage(crestCanvas(), cx - R * k, cy - R * k, 2 * R * k, 2 * R * k);
+    }
+  }
+  // resultado
+  g.fillStyle = '#fff'; g.font = `900 ${Y(.27)}px "Arial Black", Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('5', X(.446), Y(.5)); g.fillText('1', X(.594), Y(.5));
+  g.fillRect(X(.5), Y(.49), X(.035), Y(.04));
+  // Gimnasia y Esgrima de Mendoza: escudo a bastones blancos y negros con la franja «G Y E 1908»
+  {
+    const L = X(.664), R = X(.893), T = Y(.308), hb = Y(.38), se = Y(.6), B = Y(.774), mx = (L + R) / 2;
+    const ks = .72; g.save(); g.translate(mx, (T + B) / 2); g.scale(ks, ks); g.translate(-mx, -(T + B) / 2);   // un poco más chico
+    const body = () => { g.beginPath(); g.moveTo(L, hb); g.lineTo(R, hb); g.lineTo(R, se); g.quadraticCurveTo(R, Y(.7), mx, B); g.quadraticCurveTo(L, Y(.7), L, se); g.closePath(); };
+    g.save(); body(); g.clip();
+    for (let i = 0; i < 7; i++) { g.fillStyle = i % 2 ? '#f4f4f4' : '#0c0c0c'; g.fillRect(L + i * (R - L) / 7, hb, (R - L) / 7 + 1, B - hb); }
+    g.restore();
+    g.fillStyle = '#f4f4f4'; g.fillRect(L, T, R - L, hb - T);
+    g.fillStyle = '#111'; g.font = `800 ${Y(.055)}px Arial, sans-serif`; g.textAlign = 'center';
+    g.fillText('G Y E 1908', mx, (T + hb) / 2 + 2);
+    g.strokeStyle = '#fff'; g.lineWidth = Y(.012); g.lineJoin = 'round';
+    body(); g.stroke(); g.strokeRect(L, T, R - L, hb - T);
+    g.strokeStyle = '#0c0c0c'; g.lineWidth = Y(.004); g.beginPath(); g.moveTo(L, hb); g.lineTo(R, hb); g.stroke();
+    g.restore();
+  }
+  // fila de sponsors (los que no se leen en la foto van solo con su ícono y una línea)
+  {
+    const items = [['edemsa', 0], ['UNO', 0], ['ZANELLA', 0], ['', 1], ['', 1], ['', 2], ['saigro', 0]];
+    const bw = X(.12), gap = X(.012), y0 = Y(.875), bh = Y(.08);
+    items.forEach(([t, icon], i) => {
+      const x0 = X(.043) + i * (bw + gap), xm = x0 + bw / 2, ym = y0 + bh / 2;
+      g.fillStyle = '#161a44'; g.strokeStyle = '#fff'; g.lineWidth = 3;
+      g.beginPath(); g.roundRect(x0, y0, bw, bh, 10); g.fill(); g.stroke();
+      g.fillStyle = '#fff';
+      if (t) { g.font = `${t === 'UNO' ? 900 : 700} ${Y(t === 'ZANELLA' ? .036 : .042)}px Arial, sans-serif`; g.fillText(t, xm, ym + 2); }
+      else if (icon === 1) {
+        g.beginPath(); g.arc(x0 + bw * .2, ym, bh * .17, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(x0 + bw * .32, ym - bh * .07, bw * .55, bh * .14);
+      } else {
+        g.beginPath(); g.moveTo(xm, ym - bh * .3); g.lineTo(xm + bh * .2, ym - bh * .05); g.lineTo(xm, ym + bh * .2); g.lineTo(xm - bh * .2, ym - bh * .05); g.closePath(); g.fill();
+        g.fillRect(xm - bw * .12, ym + bh * .26, bw * .24, bh * .06);
+      }
+    });
+  }
+  // líneas de los módulos LED
+  g.fillStyle = 'rgba(0,0,20,.14)';
+  for (let y = 0; y < H; y += 5) g.fillRect(0, y, W, 1.5);
   return c;
 }
 function signTex(text, w = 1024, h = 96, bg = '#0d2350', fg = '#ffffff', font = 64) {
@@ -1039,7 +1185,7 @@ function buildStand(cfg) {
     const rm = new THREE.Mesh(mergeGeometries(rg), M.mint); rm.castShadow = true; grp.add(rm);
   }
   grp.updateMatrixWorld(true);
-  cfg.labelPos = grp.localToWorld(new THREE.Vector3(0, top + 4, vEnd * .55));
+  cfg.labelPos = grp.localToWorld(new THREE.Vector3(cfg.labelU ?? 0, top + 4, vEnd * .55));   // labelU corre el cartel a lo largo
   if (cfg.extra) cfg.extra(cfg, grp);
   stands.push(cfg);
   return cfg;
@@ -1372,6 +1518,8 @@ const NORTE = buildStand({
   // OSM: x -43,7 … 45 (89 m) y 11,5 m de profundidad, a ~8 m detrás del arco
   // El foso es ancho (5 m) y llega hasta el borde del césped (z -53): el piso queda casi a nivel de la cancha
   kind: 'popular', origin: V(.7, 0, -53.6), dir: V(0, 0, -1), L: 88.8, rows: 15, tread: .74, riser: .38, base: .1, wall: 0, v0: 5,
+  labelU: -22,   // el cartel con el nombre va corrido al este (a la derecha desde la cancha) para no tapar la pantalla
+
   // Solo escalones azules: sin alambrado delante ni barandas en el medio; baranda únicamente en los bordes
   // y, del lado del playón, la reja azul que separa el sector de los dirigentes visitantes
   // Escalones lisos, todos del mismo azul marino que la Platea Este y la Popular Sur, sin pintura ni escaleras aparte
@@ -1419,15 +1567,40 @@ const NORTE = buildStand({
       // pintada del mismo azul marino que la tribuna
       const bm = new THREE.Mesh(mergeGeometries(blue), std(0x1f2a55, { metalness: .35, roughness: .5 })); bm.castShadow = true; g.add(bm);
     }
-    // Paredón de fondo todo azul marino, del mismo color que los escalones, con tres escudos del club
-    // (al medio y a un cuarto de cada punta) mirando a la cancha. No hay pantalla.
-    const bh = 2.2, y = st.top + 1.2 + bh / 2, v = st.vEnd + .55;
+    // Paredón de fondo todo azul marino, del mismo color que los escalones, con una junta horizontal a media
+    // altura y, en el medio y debajo de la pantalla, tres escudos históricos pintados en blanco mirando a la
+    // cancha (desde la cancha, de izquierda a derecha: el monograma fino, el de doble aro y el de aro grueso).
+    // Ojo: el grupo está girado 180°, así que la izquierda vista desde la cancha es +u.
+    const bh = 2.2, y = st.top + 1.2 + bh / 2, v = st.vEnd + .55, wallTop = y + bh / 2;
     box(st.L, bh, .3, st.bodyMat, 0, y, v + .15, g);
-    const tex = new THREE.TextureLoader().load(ESCUDO_IMG); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const escMat = new THREE.MeshStandardMaterial({ map: tex, roughness: .5 }), r = .95;
-    for (const u of [-st.L / 4, 0, st.L / 4]) {
-      const e = new THREE.Mesh(new THREE.CircleGeometry(r, 64), escMat);
-      e.rotation.y = Math.PI; e.position.set(u, y, v - .02); g.add(e);
+    box(st.L, .025, .02, std(0x141c3c, { roughness: .9 }), 0, y - .05, v - .005, g, false);
+    for (const [u, cv, d] of [[5.6, crestThinCanvas(), 2.05], [0, crestRingsCanvas(), 2.05], [-5.6, crestCanvas(), 2.15]]) {
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      const e = new THREE.Mesh(new THREE.PlaneGeometry(d, d), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0x6a6a6a, transparent: true, roughness: .7, polygonOffset: true, polygonOffsetFactor: -2 }));
+      e.rotation.y = Math.PI; e.position.set(u, y, v - .012); g.add(e);
+    }
+    // Pantalla LED sobre el paredón, como está hoy: la estructura quedó forrada en una caja azul marino con un
+    // marco finito alrededor del módulo, sobre una viga con dos columnas y dos tornapuntas en diagonal.
+    // Muestra el resultado del clásico: Independiente Rivadavia 5 - 1 Gimnasia y Esgrima de Mendoza.
+    {
+      const yB = wallTop + .65, yS = yB + .14, CW = 12, CH = 7.2, D = 1, SW = 11.52, SH = 6.72;
+      const vF = v + .25, vc = vF + D / 2, cy = yS + CH / 2;
+      const navy = std(0x1c2650, { metalness: .35, roughness: .55 }), frameMat = std(0x1b2232, { metalness: .5, roughness: .45 });
+      box(CW, CH, D, navy, 0, cy, vc, g);
+      box(CW + .3, .28, D + .3, frameMat, 0, yB, vc, g);
+      const st2 = [];
+      for (const sg of [-1, 1]) {
+        st2.push(new THREE.CylinderGeometry(.22, .22, yB - .14, 20).translate(sg * 3.1, (yB - .14) / 2, vc));
+        st2.push(beam(V(sg * 5.6, yB - .14, vc), V(sg * 3.3, yB - .8, vc), .1));
+      }
+      const sm = new THREE.Mesh(mergeGeometries(st2.map(x => x.index ? x.toNonIndexed() : x)), frameMat); sm.castShadow = true; g.add(sm);
+      // módulo LED encendido (sin luces de la escena, con sus propios colores)
+      const tex = new THREE.CanvasTexture(scoreboardCanvas()); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      const crestImg = new Image();
+      crestImg.onload = () => { tex.image = scoreboardCanvas(crestImg); tex.needsUpdate = true; };
+      crestImg.src = ESCUDO_IMG;
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+      face.rotation.y = Math.PI; face.position.set(0, cy, vF - .012); g.add(face);
     }
   },
 });
@@ -1605,15 +1778,18 @@ function smallGoal(x, z, dir, frameMat) {
   }
 }
 
-// ---------- Dos canchitas de fútbol 5 de césped sintético detrás de la Popular Sur ----------
+// ---------- Cuatro canchitas de fútbol 5 de césped sintético detrás de la Popular Sur ----------
 // Ocupan todo el fondo de la tribuna, del paredón al muro perimetral sur, una al lado de la otra
-// a lo largo de la tribuna (arcos en los extremos este y oeste de cada una); alambrado verde
+// a lo largo de la tribuna (un arco pegado a la Iúdica y el otro hacia el muro); alambrado verde
 // alrededor, red entre las dos y columnas de luz.
 {
-  const z0 = 73.9, z1 = 94.5, zc = (z0 + z1) / 2, D = z1 - z0, xs = [-36.2, 4, 44.2], FH = 4.5;
-  const turf = (W) => canvasTex(Math.round(384 * W / D), 384, (c, w, h) => {
-    const s = h / D;
-    for (let i = 0; i < 14; i++) { c.fillStyle = i % 2 ? '#3f8f45' : '#4a9c4e'; c.fillRect(i * w / 14, 0, w / 14 + 1, h); }
+  const z0 = 73.9, z1 = 94.5, zc = (z0 + z1) / 2, D = z1 - z0, xs = [-36.2, -16.1, 4, 24.1, 44.2], FH = 4.5;
+  // la cancha se dibuja girada 90°: los arcos quedan en los extremos norte y sur (hacia la Iúdica y hacia el muro)
+  const turf = (W) => canvasTex(Math.round(384 * W / D), 384, (c, w0, h0) => {
+    c.translate(w0 / 2, h0 / 2); c.rotate(Math.PI / 2);
+    const w = h0, h = w0, s = w0 / W;
+    c.translate(-w / 2, -h / 2);
+    for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#3f8f45' : '#4a9c4e'; c.fillRect(i * w / 8, 0, w / 8 + 1, h); }
     for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(${rnd() < .5 ? '20,60,20' : '180,220,150'},${rnd() * .06})`; c.fillRect(rnd() * w, rnd() * h, 2, 2); }
     const m = 1.2 * s;
     c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = .1 * s;
@@ -1641,17 +1817,17 @@ function smallGoal(x, z, dir, frameMat) {
     for (let i = 0; i <= n; i++) posts.push(new THREE.BoxGeometry(.08, FH + .1, .08).translate(xa + (xb - xa) * i / n, (FH + .1) / 2, za + (zb - za) * i / n));
     posts.push(beam(V(xa, FH, za), V(xb, FH, zb), .035));
   };
-  for (let k = 0; k < 2; k++) {
+  for (let k = 0; k < 4; k++) {
     const xa = xs[k] + .2, xb = xs[k + 1] - .2, W = xb - xa, xc = (xa + xb) / 2;
     grounds.push(flat(W, D, new THREE.MeshStandardMaterial({ map: turf(W), roughness: 1 }), xc, zc, .045));
-    smallGoal(xa + 1.2, zc, 'E', white); smallGoal(xb - 1.2, zc, 'W', white);   // la boca sobre la línea de fondo
+    smallGoal(xc, z0 + 1.2, 'S', white); smallGoal(xc, z1 - 1.2, 'N', white);   // un arco mirando a la Iúdica y otro al muro
     // columnas de luz en las esquinas
     for (const x of [xa + .3, xb - .3]) for (const z of [z0 + .3, z1 - .3]) {
       posts.push(new THREE.CylinderGeometry(.07, .1, 8, 8).translate(x, 4, z));
       posts.push(new THREE.BoxGeometry(.9, .25, .5).translate(x + (x < xc ? .4 : -.4), 8, z));
     }
   }
-  fence(xs[0], z0, xs[2], z0); fence(xs[0], z1, xs[2], z1);
+  fence(xs[0], z0, xs[4], z0); fence(xs[0], z1, xs[4], z1);
   for (const x of xs) fence(x, z0, x, z1);
   const pm = new THREE.Mesh(mergeGeometries(posts), postMat); pm.castShadow = true; scene.add(pm);
 }
@@ -1933,20 +2109,21 @@ for (const [tx, tz] of [[61, -38], [61, 0], [61, 38], [-71.4, 40], [-71.4, 8], [
   const leaves = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), M.leaf, N);
   const tmp = new THREE.Object3D(), c = new THREE.Color();
   const blocked = (x, z) =>
-    (Math.abs(x) < 80 && z > -92 && z < 101) || Math.abs(x + 132) < 15 || (x > -410 && x < -240 && z > -170) ||
+    (Math.abs(x) < 80 && z > -92 && z < 101) || Math.abs(x + 132) < 26 || (x > -410 && x < -240 && z > -170) ||
     (x > -58 && x < 60 && z > 103 && z < 147) || (x > -42 && x < 80 && z > 194 && z < 236) ||
     (x > 128 && x < 222 && z > -50 && z < 108) || (x > 80 && x < 195 && z > 130 && z < 250);
   let k = 0, tries = 0;
-  const place = (x, z, s) => {
-    if (k >= N || blocked(x, z)) return;
-    const th = 3 + rnd() * 3 * s, cr = (2.6 + rnd() * 2.4) * s;
+  const place = (x, z, s, fixed = false) => {
+    if (k >= N || (!fixed && blocked(x, z))) return;
+    const th = fixed ? 5.5 : 3 + rnd() * 3 * s, cr = fixed ? 3.8 : (2.6 + rnd() * 2.4) * s;
     tmp.position.set(x, 0, z); tmp.rotation.set(0, 0, 0); tmp.scale.set(1, th, 1); tmp.updateMatrix(); trunks.setMatrixAt(k, tmp.matrix);
     tmp.position.set(x, th + cr * .7, z); tmp.rotation.set(rnd(), rnd() * 6, 0); tmp.scale.set(cr, cr * (.85 + rnd() * .3), cr); tmp.updateMatrix(); leaves.setMatrixAt(k, tmp.matrix);
     c.setHSL(.22 + rnd() * .1, .35 + rnd() * .2, .26 + rnd() * .12); leaves.setColorAt(k, c);
     k++;
   };
   // Hileras de plátanos sobre Boulogne Sur Mer
-  for (let z = -700; z <= 700; z += 11) { place(-119, z + rnd() * 2, 1.1); place(-145, z + rnd() * 2, 1.1); }
+  // perfectamente alineados: misma separación, mismo tamaño, sin variación
+  for (let z = -700; z <= 700; z += 12) { place(-119, z, 1, true); place(-145, z, 1, true); }
   while (k < N && tries++ < 20000) {
     const a = rnd() * Math.PI * 2, r = 85 + Math.pow(rnd(), .8) * 520;
     place(Math.cos(a) * r, Math.sin(a) * r, .9 + rnd() * .5);
