@@ -34,6 +34,27 @@
     <div class="stadium"><small>Estadio</small><strong>Bautista Gargantini</strong></div>
   </section>
 
+  <nav class="games" aria-label="Juegos de La Catedral">
+    <a class="gcard daily" href="quien.html">
+      <span class="ic">🕵️</span>
+      <div class="gt"><h3>¿Quién es?<span id="gNum"></span></h3><p>El jugador misterioso del día</p></div>
+      <div class="st" id="gQuien"></div>
+    </a>
+    <a class="gcard daily" href="copa.html?dia">
+      <span class="ic">🏆</span>
+      <div class="gt"><h3>Copa del Día</h3><p>Tu once histórico contra la Copa</p></div>
+      <div class="st" id="gCopa"></div>
+    </a>
+    <a class="gcard" href="copa.html">
+      <span class="ic">🎲</span>
+      <div class="gt"><h3>Copa libre</h3><p>Jugá la Copa cuando quieras</p></div>
+    </a>
+    <a class="gcard" href="quien.html?practica">
+      <span class="ic">🎯</span>
+      <div class="gt"><h3>Práctica</h3><p>¿Quién es? sin límite</p></div>
+    </a>
+  </nav>
+
   <section class="stage">
     <div class="viewer" id="viewer">
       <canvas id="c" tabindex="0" aria-label="Estadio en 3D. Usá las flechas para mirar alrededor."></canvas>
@@ -93,24 +114,31 @@
   <p class="by">Desarrollado por <strong>Iván Freiberg</strong><a class="soc" href="https://www.instagram.com/ivanfreiberg/" target="_blank" rel="noopener" aria-label="Instagram de Iván Freiberg (@ivanfreiberg)" title="@ivanfreiberg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a><a class="soc" href="https://x.com/ivanfreiberg" target="_blank" rel="noopener" aria-label="X de Iván Freiberg (@ivanfreiberg)" title="@ivanfreiberg en X"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></p>
 </footer>
 
-<dialog class="promo" id="promo" aria-labelledby="promoTitle">
-  <button class="promo-x" id="promoX" type="button" aria-label="Cerrar">&times;</button>
-  <img class="promo-cup" src="copa-argentina.png" alt="Trofeo de la Copa Argentina">
-  <p class="promo-kicker">Nuevo · El juego de La Catedral</p>
-  <h2 id="promoTitle">Jugá la Copa Argentina</h2>
-  <p class="promo-text">Armá un plantel histórico de Independiente Rivadavia y salí a buscar la Copa.</p>
-  <a class="promo-go" href="copa.html" autofocus><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Jugar ahora</a>
-  <button class="promo-later" id="promoLater" type="button">Ahora no, quiero ver el estadio</button>
-</dialog>
 <script>
+// estado de los juegos del día (lo mismo que muestra juegos.html)
 (function(){
-  var d=document.getElementById('promo'); if(!d||!d.showModal) return;
-  try{ if(sessionStorage.getItem('promoCopa')) return; sessionStorage.setItem('promoCopa','1'); }catch(e){}
-  function close(){ d.close(); }
-  document.getElementById('promoX').onclick=close;
-  document.getElementById('promoLater').onclick=close;
-  d.addEventListener('click',function(e){ if(e.target===d) close(); });
-  setTimeout(function(){ d.showModal(); },600);
+  function $(id){ return document.getElementById(id); }
+  function get(k){ try{ var v = localStorage.getItem('lepra.'+k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+  var dayKey = function(d){ return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(d || new Date()); };
+  var keyUTC = function(k){ return Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10)); };
+  var addDays = function(k, n){ return new Date(keyUTC(k) + n*864e5).toISOString().slice(0,10); };
+  var today = dayKey(), ayer = addDays(today, -1);
+  var live = function(ult, racha){ return ult && (ult===today || ult===ayer) ? racha : 0; };
+  var streak = function(n){ return n ? '<span class="pill streak">🔥 '+n+(n===1?' día':' días')+'</span>' : ''; };
+  var ROUNDS = ['32avos','16avos','Octavos','Cuartos','Semifinal','Final'];
+  var num = Math.round((keyUTC(today) - keyUTC('2026-12-18'))/864e5) + 1;
+  if(num > 0) $('gNum').textContent = ' #'+num;
+
+  var q = get('quien') || {}, qh = (q.hist||{})[today], qa = get('quienarm');
+  $('gQuien').innerHTML =
+    (qh ? (qh.ok ? '<span class="pill ok">✓ Lo sacaste en '+qh.n+'/6</span>' : '<span class="pill bad">✗ Hoy no salió</span>')
+        : qa && qa.day===today && qa.guesses && qa.guesses.length ? '<span class="pill todo">En juego · '+qa.guesses.length+'/6</span>'
+        : '<span class="pill todo">Te falta jugar hoy</span>') + streak(live(q.ult, q.racha||0));
+
+  var c = (get('stats') || {}).dia || {}, ch = (c.hist||{})[today];
+  $('gCopa').innerHTML =
+    (ch ? '<span class="pill '+(ch.reach===6?'ok':'bad')+'">'+(ch.reach===6 ? '🏆 Campeón' : 'Afuera en '+ROUNDS[ch.reach])+'</span>'
+        : '<span class="pill todo">Te falta jugar hoy</span>') + streak(live(c.ult, c.racha||0));
 })();
 </script>
 
