@@ -151,9 +151,11 @@ h1 span{color:var(--sky)}
 .rkbtns .btn{flex:1 1 140px}
 .ck{color:var(--ok);font-weight:800}
 .linkish{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font-weight:700;cursor:pointer}
-.tabs{display:flex;gap:6px;margin-bottom:10px}
-.tabs button{flex:1;border:1.5px solid var(--royal);background:#fff;color:var(--royal);border-radius:9px;padding:7px;font:800 16px 'Barlow Condensed';letter-spacing:1px;text-transform:uppercase}
-.tabs button.on{background:var(--royal);color:#fff}
+.tabs{display:flex;justify-content:center;margin-bottom:10px}
+.seg{display:inline-flex;background:#e9e6dc;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--royal);color:#fff;box-shadow:0 2px 6px rgba(17,32,99,.25)}
+@media (max-width:640px){.seg button{padding:9px 14px;font-size:13.5px}}
 .comm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
 .comm div{background:var(--sky2);border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
 .comm b{display:block;font:800 24px/1.05 'Barlow Condensed';color:var(--royal)}
@@ -578,7 +580,7 @@ async function openRank(tab){
   RK = tab || RK;
   const box = $('rbox'), s = loadStats();
   openSheet('rank');
-  const head = '<h3>Ranking · ¿Quién es? #'+dayNum(today)+'</h3><div class="tabs"><button data-t="dia"'+(RK==='dia'?' class="on"':'')+'>Hoy</button><button data-t="semana"'+(RK==='semana'?' class="on"':'')+'>Semana</button><button data-t="general"'+(RK==='general'?' class="on"':'')+'>General</button></div>';
+  const head = '<h3>Ranking · ¿Quién es? #'+dayNum(today)+'</h3><div class="tabs"><div class="seg"><button data-t="dia"'+(RK==='dia'?' class="on"':'')+'>Hoy</button><button data-t="semana"'+(RK==='semana'?' class="on"':'')+'>Semana</button><button data-t="general"'+(RK==='general'?' class="on"':'')+'>General</button></div></div>';
   const foot = '<button class="btn" style="width:100%" data-close>Cerrar</button>';
   const wire = ()=>{
     box.querySelectorAll('.tabs button').forEach(b=>b.onclick = ()=>openRank(b.dataset.t));
