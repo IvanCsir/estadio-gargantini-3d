@@ -58,7 +58,26 @@ h1 span{color:var(--sky)}
 .card:not(.daily) .pill.streak{background:var(--sky2);color:var(--royal)}
 .card .em{letter-spacing:1px}
 .card .go{position:absolute;right:16px;top:16px;font:800 15px 'Barlow Condensed';letter-spacing:1.5px;text-transform:uppercase;opacity:.75}
-.legal{margin:0;background:#0b1d42;color:#c9d3e8;text-align:center;padding:22px 20px;font-size:12.5px;line-height:1.55}
+.rank{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 12px;margin-bottom:6px}
+.rank .rh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.rank .rh h2{margin:0;font:800 26px/1 'Barlow Condensed';text-transform:uppercase;letter-spacing:.5px;color:var(--royal)}
+.rank .rh small{color:var(--muted);font-size:13px}
+.rkt{width:100%;border-collapse:collapse;font-size:14.5px}
+.rkt td{padding:8px 4px;border-bottom:1px solid var(--line)}
+.rkt tr:last-child td{border-bottom:0}
+.rkt td:first-child{width:34px;font:800 18px 'Barlow Condensed';color:var(--muted)}
+.rkt tr.top1 td:first-child{color:var(--gold)}
+.rkt td.r{text-align:right;white-space:nowrap}
+.rkt tr.yo td{background:#fff4d6;font-weight:700}
+.rkt tr.sep td{text-align:center;color:var(--muted);border:0;padding:2px}
+.rkt small{color:var(--muted);font-weight:500}
+.rkt tr.more{display:none}
+.rank.all .rkt tr.more{display:table-row}
+.ck{color:var(--ok);font-weight:800}
+.rank .empty{margin:10px 0;color:var(--muted);font-size:14px}
+.rank .hint{margin:8px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
+.linkish{background:none;border:0;padding:0;color:var(--royal);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.rank .tog{display:block;margin:8px auto 2px}.legal{margin:0;background:#0b1d42;color:#c9d3e8;text-align:center;padding:22px 20px;font-size:12.5px;line-height:1.55}
 .legal p{max-width:760px;margin:0 auto}
 .legal .by{margin-top:8px;color:#8fa0c4;font-size:12px}
 .legal .by strong{color:#fff;font-weight:600}
@@ -74,7 +93,7 @@ h1 span{color:var(--sky)}
   <img src="escudo.png" alt="Escudo de Independiente Rivadavia">
   <div class="brand">Los juegos<span>de la Catedral</span></div>
   <button class="acct" id="btnCuenta" type="button">👤</button>
-  <a class="back" href="index.html">← Estadio 3D</a>
+  <a class="back" href="index.html">← La Catedral</a>
 </header>
 
 <main class="wrap">
@@ -83,8 +102,13 @@ h1 span{color:var(--sky)}
   <p class="lead">Todos los días hay un jugador misterioso y una Copa nueva, iguales para todos. Jugá, mantené la racha y compartí el resultado con el grupo.</p>
   <p class="clock">Juegos nuevos en <b id="cd">–</b> (0 h, hora argentina)</p>
 
-  <div class="sec">Del día</div>
-  <div class="grid">
+  <section class="rank" id="rank" aria-live="polite">
+    <div class="rh"><h2>🏅 Ranking general</h2><small>de la semana · ¿Quién es? + Copa del Día</small></div>
+    <div id="rkBody"><p class="empty">Cargando…</p></div>
+    <p class="hint">De lunes a domingo. Cada juego da hasta 10 puntos por día: en ¿Quién es?, 10 al primer intento, 8, 6, 4, 3 y 2 al sexto; en la Copa, campeón 10, final 7, semi 5, cuartos 3, octavos 2 y 16avos 1. <span class="ck">✓</span> entró con su cuenta de Google.</p>
+  </section>
+
+  <div class="sec">Del día</div>  <div class="grid">
     <a class="card daily" href="quien.html">
       <span class="go">Jugar →</span>
       <span class="ic">🕵️</span>
@@ -115,7 +139,7 @@ h1 span{color:var(--sky)}
       <h2>¿Quién es? · Práctica</h2>
       <p>Un jugador misterioso al azar, sin límite. Ideal para entrenar antes del del día.</p>
     </a>
-    <a class="card" href="index.html">
+    <a class="card" href="estadio.html">
       <span class="go">Ver →</span>
       <span class="ic">🏟️</span>
       <h2>La Catedral en 3D</h2>
@@ -163,6 +187,35 @@ function tick(){
   $('cd').textContent = Math.floor(t/3600)+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
   if(t===0) location.reload();
 }
+// Ranking general de la semana
+const esc = s => String(s).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+async function cargarRanking(){
+  const el = $('rkBody'), box = $('rank');
+  if(!window.Cuenta){ el.innerHTML = '<p class="empty">No se pudo cargar el ranking.</p>'; return; }
+  try{
+    await Cuenta.ready;
+    const rows = await Cuenta.rpc('general_ranking_semana', {p_device:Cuenta.device()});
+    if(!rows || !rows.length){ el.innerHTML = '<p class="empty">Todavía no hay resultados esta semana. ¡Jugá y arrancá primero!</p>'; return; }
+    const SHOW = 5;
+    let h = '<table class="rkt">', last = 0, hidden = 0;
+    rows.forEach((r, i)=>{
+      const more = i >= SHOW && !r.yo;
+      if(more) hidden++;
+      if(r.puesto > last+1 && last>=20) h += '<tr class="sep"><td colspan="3">⋯</td></tr>';
+      h += '<tr class="'+[r.yo?'yo':'', more?'more':'', r.puesto===1?'top1':''].join(' ').trim()+'"><td>'+r.puesto+'</td><td>'+esc(r.apodo||'—')+(r.cuenta?' <span class="ck" title="Entró con Google">✓</span>':'')+(r.yo?' <small>(vos)</small>':'')+'</td><td class="r"><b>'+r.puntos+'</b> pts <small>· 🕵️ '+r.quien+' · 🏆 '+r.copa+'</small></td></tr>';
+      last = r.puesto;
+    });
+    h += '</table>';
+    if(hidden) h += '<button class="linkish tog" id="rkTog" type="button">Ver todo el ranking</button>';
+    el.innerHTML = h;
+    if(hidden) $('rkTog').onclick = ()=>{ const all = box.classList.toggle('all'); $('rkTog').textContent = all ? 'Ver menos' : 'Ver todo el ranking'; };
+  }catch(e){
+    el.innerHTML = '<p class="empty">No se pudo cargar el ranking. <button class="linkish" id="rkRetry" type="button">Reintentar</button></p>';
+    $('rkRetry').onclick = ()=>{ el.innerHTML = '<p class="empty">Cargando…</p>'; cargarRanking(); };
+  }
+}
+cargarRanking();
+if(window.Cuenta) Cuenta.onChange(cargarRanking);
 tick(); setInterval(tick, 1000);
 })();
 </script>

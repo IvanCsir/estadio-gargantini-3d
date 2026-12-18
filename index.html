@@ -1,116 +1,139 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>La Catedral en 3D · Estadio Bautista Gargantini</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112063">
+<title>La Catedral · Independiente Rivadavia</title>
 <link rel="icon" type="image/png" href="escudo.png">
-<meta name="description" content="Recorré en 3D el estadio Bautista Gargantini de Independiente Rivadavia, en el Parque General San Martín de Mendoza.">
+<link rel="apple-touch-icon" href="escudo.png">
+<link rel="canonical" href="https://ivancsir.github.io/la-catedral/">
+<meta name="description" content="La Catedral: juegos diarios de Independiente Rivadavia y el estadio Bautista Gargantini en 3D.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="La Catedral">
+<meta property="og:title" content="La Catedral">
+<meta property="og:description" content="Juegos de la Lepra todos los días y el Bautista Gargantini en 3D.">
+<meta property="og:url" content="https://ivancsir.github.io/la-catedral/">
+<meta property="og:image" content="https://ivancsir.github.io/la-catedral/copa-og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css">
-<script type="importmap">
-{ "imports": {
-  "three": "./vendor/three/build/three.module.min.js",
-  "three/addons/": "./vendor/three/examples/jsm/"
-} }
-</script>
+<style>
+:root{--bone:#f5f3ec;--royal:#112063;--night:#0a1233;--sky:#4fa3e0;--sky2:#cfe6f8;--card:#fffdf8;--line:#dcdad0;--muted:#5d6784;--gold:#d9a521}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bone);color:var(--night);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;min-height:100vh;display:flex;flex-direction:column}
+.top{background:linear-gradient(180deg,#071533,#112063);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px}
+.top img{height:46px;width:auto;display:block}
+.top .brand{font-family:'Barlow Condensed';font-weight:800;letter-spacing:2px;text-transform:uppercase;line-height:1;font-size:19px}
+.top .brand span{display:block;color:var(--sky);font-size:13px;letter-spacing:3px}
+.top .apoyo{margin-left:auto;display:inline-flex;align-items:center;gap:7px;background:#009ee3;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 15px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:background .15s,transform .15s;white-space:nowrap}
+.top .apoyo:hover{background:#0b8fcc;transform:translateY(-1px)}
+
+.hero{background:linear-gradient(180deg,#112063 0%,#1a3184 100%);color:#fff;padding:44px 20px 120px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -1px;height:90px;background:var(--bone);border-radius:50% 50% 0 0/100% 100% 0 0}
+.hero .kicker{margin:0 0 10px;font:700 15px 'Barlow Condensed';letter-spacing:2.5px;text-transform:uppercase;color:var(--sky2);display:inline-flex;gap:6px;align-items:center}
+.hero h1{margin:0;font:800 clamp(64px,14vw,132px)/.88 'Barlow Condensed';text-transform:uppercase;letter-spacing:-1px}
+.hero h1 span{color:var(--sky)}
+.hero .sub{margin:12px auto 0;max-width:560px;color:#c9d6f2;font-size:16px;line-height:1.5}
+.hero .crest{width:74px;height:auto;margin:0 auto 14px;display:block;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
+
+.wrap{max-width:1000px;width:100%;margin:-86px auto 0;padding:0 20px 56px;position:relative;z-index:1;flex:1}
+.boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.box{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;text-decoration:none;color:inherit;overflow:hidden;box-shadow:0 14px 36px rgba(10,18,51,.14);transition:transform .14s,box-shadow .14s}
+.box:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(10,18,51,.2)}
+.box .art{height:200px;display:flex;align-items:center;justify-content:center;position:relative}
+.box .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.box h2{margin:0;font:800 40px/1 'Barlow Condensed';text-transform:uppercase;letter-spacing:.5px;color:var(--royal)}
+.box p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+.box .cta{margin-top:auto;padding-top:12px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:var(--royal);color:#fff;border-radius:999px;padding:9px 18px;font:800 18px 'Barlow Condensed';letter-spacing:1.5px;text-transform:uppercase}
+.box:hover .cta{background:#1d3590}
+
+.box.games .art{background:radial-gradient(circle at 30% 30%,#2a49b5,#112063 70%)}
+.box.games .art .em{font-size:64px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.box.games .art{gap:22px}
+.box.games .art .em.s{font-size:44px;opacity:.9;transform:translateY(10px)}
+.list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.list li{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;color:var(--night);flex-wrap:wrap}
+.list li .ic{width:22px;text-align:center}
+.list li .st{margin-left:auto;display:flex;gap:5px}
+.pill{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.todo{background:var(--gold);color:#3a2a00}
+.pill.ok{background:#2fae67;color:#fff}
+.pill.bad{background:#e7e9f1;color:var(--muted)}
+.pill.streak{background:var(--sky2);color:var(--royal)}
+.pill.rk{background:var(--royal);color:#fff}
+
+.box.stadium .art{background:linear-gradient(180deg,#8ec5ee,#cfe6f8 60%,#e7f1e2)}
+.box.stadium .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transition:transform .5s}
+.box.stadium:hover .art img{transform:scale(1.04)}
+.box.stadium .art{overflow:hidden}
+.box.stadium .art .tag{position:absolute;left:12px;top:12px;background:rgba(10,18,51,.78);color:#fff;font:700 13px 'Barlow Condensed';letter-spacing:1.5px;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+
+.legal{margin:0;background:#0b1d42;color:#c9d3e8;text-align:center;padding:22px 20px;font-size:12.5px;line-height:1.55}
+.legal p{max-width:760px;margin:0 auto}
+.legal .by{margin-top:8px;color:#8fa0c4;font-size:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.legal .by strong{color:#fff;font-weight:600}
+.legal .soc{color:#c9d3e8;display:inline-flex}
+.legal .soc:hover{color:#fff}
+
+@media (max-width:720px){
+  .top{padding:10px 14px;gap:8px}.top img{height:38px}.top .brand{font-size:16px}.top .apoyo{font-size:13px;padding:7px 11px}
+  .top .apoyo .lng{display:none}
+  .hero{padding:30px 16px 104px}.hero .crest{width:60px}
+  .wrap{padding:0 12px 40px}
+  .boxes{grid-template-columns:1fr;gap:14px}
+  .box .art{height:130px}
+  .box h2{font-size:34px}
+}
+@media (min-width:721px){.top .apoyo .sht{display:none}}
+</style>
 </head>
 <body>
 <header class="top">
-  <div class="mark"><img src="escudo.png" alt="Escudo de Independiente Rivadavia"></div>
-  <div class="brand">La Catedral<span>en 3D</span></div>
-  <a class="jugar" href="juegos.html" title="Los juegos de la Catedral: ¿Quién es? y la Copa del Día"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Jugá</a>
-  <a class="apoyo" href="https://mpago.la/1GPie7f" target="_blank" rel="noopener" title="Colaborá con el proyecto por Mercado Pago"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.4 10.6 20C5.4 15.3 2 12.2 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.400 22 8.500c0 3.700-3.400 6.800-8.600 11.500z"/></svg>Apoyá el proyecto</a>
+  <img src="escudo.png" alt="Escudo de Independiente Rivadavia">
+  <div class="brand">La Catedral<span>Independiente Rivadavia</span></div>
+  <a class="apoyo" href="https://mpago.la/1GPie7f" target="_blank" rel="noopener" title="Colaborá con el proyecto por Mercado Pago"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.4 10.6 20C5.4 15.3 2 12.2 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.7-3.4 6.8-8.6 11.5z"/></svg><span class="lng">Apoyá el proyecto</span><span class="sht">Apoyá</span></a>
 </header>
 
-<main class="wrap">
-  <section class="head">
-    <div>
-      <p class="kicker"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Parque General San Martín · Mendoza</p>
-      <h1>La Catedral <span>en 3D</span></h1>
-    </div>
-    <div class="stadium"><small>Estadio</small><strong>Bautista Gargantini</strong></div>
-  </section>
+<section class="hero">
+  <p class="kicker"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Parque General San Martín · Mendoza</p>
+  <h1>La <span>Catedral</span></h1>
+  <p class="sub">El rincón de los hinchas de la Lepra: los juegos de todos los días y el estadio Bautista Gargantini para recorrer en 3D.</p>
+</section>
 
-  <nav class="games" aria-label="Juegos de La Catedral">
-    <a class="gcard daily" href="quien.html">
-      <span class="ic">🕵️</span>
-      <div class="gt"><h3>¿Quién es?<span id="gNum"></span></h3><p>El jugador misterioso del día</p></div>
-      <div class="st" id="gQuien"></div>
+<main class="wrap">
+  <nav class="boxes" aria-label="Secciones de La Catedral">
+    <a class="box games" href="juegos.html">
+      <div class="art"><span class="em s">🕵️</span><span class="em">🏆</span><span class="em s">🏅</span></div>
+      <div class="body">
+        <h2>Juegos</h2>
+        <p>Un jugador misterioso y una Copa nueva cada día, iguales para todos. Sumá puntos en el ranking general de la semana.</p>
+        <ul class="list">
+          <li><span class="ic">🕵️</span>¿Quién es?<span id="gNum"></span><span class="st" id="gQuien"></span></li>
+          <li><span class="ic">🏆</span>Copa del Día<span class="st" id="gCopa"></span></li>
+          <li><span class="ic">🏅</span>Ranking general<span class="st"><span class="pill rk">Semana</span></span></li>
+        </ul>
+        <span class="cta">Jugar <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+      </div>
     </a>
-    <a class="gcard daily" href="copa.html?dia">
-      <span class="ic">🏆</span>
-      <div class="gt"><h3>Copa del Día</h3><p>Tu once histórico contra la Copa</p></div>
-      <div class="st" id="gCopa"></div>
-    </a>
-    <a class="gcard" href="copa.html">
-      <span class="ic">🎲</span>
-      <div class="gt"><h3>Copa libre</h3><p>Jugá la Copa cuando quieras</p></div>
-    </a>
-    <a class="gcard" href="quien.html?practica">
-      <span class="ic">🎯</span>
-      <div class="gt"><h3>Práctica</h3><p>¿Quién es? sin límite</p></div>
+
+    <a class="box stadium" href="estadio.html">
+      <div class="art">
+        <img src="estadio-3d.jpg" width="870" height="598" alt="El estadio Bautista Gargantini en el modelo 3D" loading="lazy"><span class="tag">3D interactivo</span>
+      </div>
+      <div class="body">
+        <h2>La Catedral en 3D</h2>
+        <p>Recorré el Bautista Gargantini tribuna por tribuna, elegí tu lugar, bajá a la cancha y miralo de día o de noche con las torres prendidas.</p>
+        <span class="cta">Recorrer <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+      </div>
     </a>
   </nav>
-
-  <section class="stage">
-    <div class="viewer" id="viewer">
-      <canvas id="c" tabindex="0" aria-label="Estadio en 3D. Usá las flechas para mirar alrededor."></canvas>
-      <div class="labels" id="labels"></div>
-      <div class="badge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path id="badgeIcon" d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10"/></svg><div><strong id="badgeTitle">Vista general</strong><span id="badgeSub"></span></div></div>
-      <div class="camctl" aria-label="Controles de cámara">
-        <button id="bLabels" title="Ocultar nombres" aria-label="Ocultar nombres" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></button>
-        <button id="bIn" title="Acercar" aria-label="Acercar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
-        <button id="bOut" title="Alejar" aria-label="Alejar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/></svg></button>
-        <button id="bReset" title="Centrar vista" aria-label="Centrar vista"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
-      </div>
-      <div class="stick" id="stick" aria-label="Moverse: arrastrá en la dirección; al llegar al borde corrés"><i></i></div>
-      <div class="hint"><span id="hint" role="status">Tocá la cancha o una grada · Arrastrá para girar</span></div>
-      <div class="loading" id="loading">Armando La Catedral…</div>
-    </div>
-
-    <aside class="side" aria-label="Selección de tribunas">
-      <h2>Recorré el estadio</h2>
-      <p id="sideHint">Elegí la cancha o una tribuna.</p>
-      <div id="list" style="display:flex;flex-direction:column;gap:7px"></div>
-      <div class="point" id="pointPanel" hidden>
-        <div class="point-head"><span>Elegí el punto</span><small id="rowInfo"></small></div>
-        <canvas id="mini" width="540" height="230"></canvas>
-        <div class="sliders">
-          <label>Fila<input type="range" id="rowR" min="1" max="20" value="10"></label>
-          <label>Posición lateral<input type="range" id="latR" min="0" max="1000" value="500"></label>
-        </div>
-      </div>
-    </aside>
-
-    <div class="timebar" role="group" aria-label="Hora del estadio">
-      <label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hora del día <input type="time" id="tTime" value="10:00"></label>
-      <input type="range" id="tRange" min="0" max="1439" value="600" aria-label="Ajustar hora del día">
-      <div class="pre"><button data-t="570">Mañana</button><button data-t="1065">Tarde</button><button data-t="1305">Noche</button></div>
-    </div>
-  </section>
-
-  <section class="about">
-    <div>
-      <h2>Sobre La Catedral</h2>
-      <p>El estadio Bautista Gargantini es la casa de Independiente Rivadavia desde el 5 de abril de 1925. Está dentro del Parque General San Martín, en la ciudad de Mendoza, con la cordillera de fondo, y por eso los hinchas lo llaman <em>La Catedral del Parque</em>.</p>
-      <p>En esta versión en 3D podés recorrer sus cuatro sectores (las plateas Oeste y Este y las populares Don Salvador Iúdica y Alfredo Luis Vila), elegir una fila y un lugar para ver la cancha desde ahí, bajar al campo de juego y entrar por el túnel a los vestuarios. Con la hora del día lo ves con la luz del sol mendocino o de noche, con las torres de iluminación prendidas.</p>
-      <p class="note">Proyecto de hinchas, sin relación oficial con el club. La planta de la cancha y las tribunas sale de <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> (© colaboradores de OpenStreetMap, ODbL). Las alturas, la cantidad de filas, los techos, los interiores y la numeración de asientos son aproximaciones del modelo 3D.</p>
-    </div>
-    <div class="facts">
-      <div class="fact"><small>Ubicación</small><strong>Parque Gral. San Martín, Mendoza</strong></div>
-      <div class="fact"><small>Inaugurado</small><strong>5 de abril de 1925</strong></div>
-      <div class="fact"><small>Capacidad</small><strong>Unos 24.000 espectadores</strong></div>
-      <div class="fact"><small>Campo de juego</small><strong>100 × 70 m</strong></div>
-      <div class="fact" style="grid-column:span 2"><small>Sectores</small><strong>Oeste · Este · Iúdica (Sur) · Vila (Norte)</strong></div>
-    </div>
-  </section>
 </main>
 
 <footer class="legal">
-  <p>La Catedral en 3D no está afiliada, patrocinada ni respaldada por ninguna liga, federación ni club. Los escudos y marcas pertenecen a sus dueños y se muestran solo para identificar a los equipos.</p>
+  <p>La Catedral no está afiliada, patrocinada ni respaldada por ninguna liga, federación ni club. Los escudos y marcas pertenecen a sus dueños y se muestran solo para identificar a los equipos.</p>
   <p class="by">Desarrollado por <strong>Iván Freiberg</strong><a class="soc" href="https://www.instagram.com/ivanfreiberg/" target="_blank" rel="noopener" aria-label="Instagram de Iván Freiberg (@ivanfreiberg)" title="@ivanfreiberg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a><a class="soc" href="https://x.com/ivanfreiberg" target="_blank" rel="noopener" aria-label="X de Iván Freiberg (@ivanfreiberg)" title="@ivanfreiberg en X"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></p>
 </footer>
 
@@ -124,24 +147,22 @@
   var addDays = function(k, n){ return new Date(keyUTC(k) + n*864e5).toISOString().slice(0,10); };
   var today = dayKey(), ayer = addDays(today, -1);
   var live = function(ult, racha){ return ult && (ult===today || ult===ayer) ? racha : 0; };
-  var streak = function(n){ return n ? '<span class="pill streak">🔥 '+n+(n===1?' día':' días')+'</span>' : ''; };
-  var ROUNDS = ['32avos','16avos','Octavos','Cuartos','Semifinal','Final'];
+  var streak = function(n){ return n ? '<span class="pill streak">🔥 '+n+'</span>' : ''; };
+  var ROUNDS = ['32avos','16avos','Octavos','Cuartos','Semi','Final'];
   var num = Math.round((keyUTC(today) - keyUTC('2026-12-18'))/864e5) + 1;
   if(num > 0) $('gNum').textContent = ' #'+num;
 
   var q = get('quien') || {}, qh = (q.hist||{})[today], qa = get('quienarm');
   $('gQuien').innerHTML =
-    (qh ? (qh.ok ? '<span class="pill ok">✓ Lo sacaste en '+qh.n+'/6</span>' : '<span class="pill bad">✗ Hoy no salió</span>')
+    (qh ? (qh.ok ? '<span class="pill ok">✓ '+qh.n+'/6</span>' : '<span class="pill bad">✗ Hoy no</span>')
         : qa && qa.day===today && qa.guesses && qa.guesses.length ? '<span class="pill todo">En juego · '+qa.guesses.length+'/6</span>'
-        : '<span class="pill todo">Te falta jugar hoy</span>') + streak(live(q.ult, q.racha||0));
+        : '<span class="pill todo">Te falta</span>') + streak(live(q.ult, q.racha||0));
 
   var c = (get('stats') || {}).dia || {}, ch = (c.hist||{})[today];
   $('gCopa').innerHTML =
     (ch ? '<span class="pill '+(ch.reach===6?'ok':'bad')+'">'+(ch.reach===6 ? '🏆 Campeón' : 'Afuera en '+ROUNDS[ch.reach])+'</span>'
-        : '<span class="pill todo">Te falta jugar hoy</span>') + streak(live(c.ult, c.racha||0));
+        : '<span class="pill todo">Te falta</span>') + streak(live(c.ult, c.racha||0));
 })();
 </script>
-
-<script type="module" src="js/main.js"></script>
 </body>
 </html>
