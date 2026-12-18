@@ -415,7 +415,7 @@ function render(animLast){
 
   const rows = G.guesses.map((id, gi)=>{
     const p = BY[id], anim = animLast && gi===G.guesses.length-1;
-    return '<div class="gr'+(id===G.mid?' win':'')+(anim?' new':'')+'"><div class="gn">'+avatar(p,'av')+'<span>'+esc(p.n)+' <small>'+esc(PUESTO[p.pos])+' · '+p.rango+'</small></span><span class="res">'+(id===G.mid ? '✅' : '❌')+'</span></div></div>';
+    return '<div class="gr'+(id===G.mid?' win':'')+(anim?' new':'')+'"><div class="gn">'+avatar(p,'av')+'<span>'+esc(p.n)+' <small>'+esc(PUESTO[p.pos])+(G.done ? ' · '+p.rango : '')+'</small></span><span class="res">'+(id===G.mid ? '✅' : '❌')+'</span></div></div>';
   }).reverse();
   if(!G.done) for(let i=G.guesses.length;i<MAX;i++) rows.push('<div class="empty"></div>');
   $('rows').innerHTML = rows.join('');
@@ -494,7 +494,7 @@ function showSug(){
     .sort((a,b)=>(b.k.startsWith(q)-a.k.startsWith(q)) || b.pj-a.pj).slice(0,8);
   act = 0;
   const box = $('sug');
-  box.innerHTML = SUG.length ? SUG.map((p,i)=>'<button type="button" role="option" data-id="'+p.id+'" class="'+(i===0?'act':'')+'">'+avatar(p,'av')+'<span><strong>'+esc(p.n)+'</strong><small>'+esc(PUESTO[p.pos])+' · '+p.rango+'</small></span></button>').join('') : '<div class="none">No hay ningún jugador con ese nombre.</div>';
+  box.innerHTML = SUG.length ? SUG.map((p,i)=>'<button type="button" role="option" data-id="'+p.id+'" class="'+(i===0?'act':'')+'">'+avatar(p,'av')+'<span><strong>'+esc(p.n)+'</strong><small>'+esc(PUESTO[p.pos])+'</small></span></button>').join('') : '<div class="none">No hay ningún jugador con ese nombre.</div>';
   box.classList.add('on');
 }
 $('q').addEventListener('input', showSug);
