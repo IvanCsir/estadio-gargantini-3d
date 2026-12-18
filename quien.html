@@ -603,8 +603,8 @@ async function openRank(tab){
       }
     } else if(RK==='general'){
       const rows = await rpc('general_ranking_semana', {p_device:Cuenta.device()});
-      body += rows.length ? table(rows, r=>'<b>'+r.puntos+'</b> pts <small>· 🕵️ '+r.quien+' · 🏆 '+r.copa+' · 🔲 '+r.grilla+'</small>') : '<p class="empty2">Todavía no hay resultados esta semana.</p>';
-      body += '<p class="hint">Suma ¿Quién es?, la Copa del Día y la grilla, de lunes a domingo. Cada juego da hasta 10 puntos por día: en ¿Quién es?, 10 al primer intento, 8, 6, 4, 3 y 2 al sexto; en la Copa, campeón 10, final 7, semi 5, cuartos 3, octavos 2 y 16avos 1; en la grilla, 1 por casillero lleno y 1 más si la completás.</p>';
+      body += rows.length ? table(rows, r=>'<b>'+r.puntos+'</b> pts <small>· 🕵️ '+r.quien+' · 🏆 '+r.copa+' · 🔲 '+r.grilla+' · 📅 '+(r.anio||0)+'</small>') : '<p class="empty2">Todavía no hay resultados esta semana.</p>';
+      body += '<p class="hint">Suma ¿Quién es?, la Copa del Día, la grilla y ¿De qué año es?, de lunes a domingo. Cada juego da hasta 10 puntos por día: en ¿Quién es?, 10 al primer intento, 8, 6, 4, 3 y 2 al sexto; en la Copa, campeón 10, final 7, semi 5, cuartos 3, octavos 2 y 16avos 1; en la grilla, 1 por casillero lleno y 1 más si la completás; en ¿De qué año es?, 10 si acertás.</p>';
     } else {
       const rows = await rpc('quien_ranking_semana', {p_device:Cuenta.device()});
       body += rows.length ? table(rows, r=>'<b>'+r.puntos+'</b> pts <small>· '+r.dias+(r.dias==1?' día':' días')+'</small>') : '<p class="empty2">Todavía no hay resultados esta semana.</p>';

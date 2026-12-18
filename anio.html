@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112063">
+<title>¿De qué año es? · El plantel leproso</title>
+<link rel="icon" type="image/png" href="escudo.png">
+<link rel="apple-touch-icon" href="escudo.png">
+<link rel="canonical" href="https://ivancsir.github.io/la-catedral/anio.html">
+<meta name="description" content="Te damos 4 jugadores de Independiente Rivadavia que compartieron plantel: adiviná de qué año es. Un solo intento por día.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="La Catedral en 3D">
+<meta property="og:title" content="¿De qué año es? · El plantel leproso">
+<meta property="og:description" content="4 jugadores, un año, un intento. ¿Te acordás en qué plantel jugaron juntos?">
+<meta property="og:url" content="https://ivancsir.github.io/la-catedral/anio.html">
+<meta property="og:image" content="https://ivancsir.github.io/la-catedral/copa-og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bone:#f5f3ec; --royal:#112063; --night:#0a1233; --sky:#4fa3e0; --sky2:#cfe6f8;
+  --card:#fffdf8; --line:#dcdad0; --muted:#5d6784; --ok:#1f8a4c; --okbg:#e3f4ea; --gold:#d9a521; --bad:#c0392b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bone);color:var(--night);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.top{background:linear-gradient(180deg,#071533,#112063);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px}
+.top img{height:46px;width:auto;display:block}
+.top .brand{font-family:'Barlow Condensed';font-weight:800;letter-spacing:2px;text-transform:uppercase;line-height:1;font-size:19px}
+.top .brand span{display:block;color:var(--sky);font-size:13px;letter-spacing:3px}
+.top a.back{margin-left:auto;color:#cfe0fa;text-decoration:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.3);padding:8px 14px;border-radius:999px;white-space:nowrap}
+.top a.back:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:760px;margin:0 auto;padding:22px 20px 50px}
+.kicker{margin:0 0 4px;font-family:'Barlow Condensed';font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--royal);font-size:15px}
+h1{margin:0 0 6px;font-family:'Barlow Condensed';font-weight:800;font-size:clamp(40px,8vw,60px);line-height:.95;text-transform:uppercase;color:var(--royal)}
+h1 span{color:var(--sky)}
+.lead{margin:0 0 14px;color:var(--muted);font-size:15px;line-height:1.5}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.bar .tag{margin-right:auto;font-family:'Barlow Condensed';font-weight:800;font-size:20px;letter-spacing:1px;text-transform:uppercase;color:var(--royal)}
+.bar .tag small{font-family:Inter;font-weight:600;font-size:13px;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.btn{border:0;border-radius:11px;padding:13px 16px;font-family:'Barlow Condensed';font-weight:800;letter-spacing:1.5px;text-transform:uppercase;font-size:20px;background:var(--royal);color:#fff;box-shadow:0 4px 0 var(--night);transition:transform .1s,box-shadow .1s;text-decoration:none;text-align:center;display:inline-block}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--night)}
+.btn.sky{background:var(--sky);box-shadow:0 4px 0 #2b78b3}
+.btn.ghost{background:transparent;color:var(--royal);border:1.5px solid var(--royal);box-shadow:none;font-size:16px;padding:10px 12px}
+.acts3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.act .l{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){ .act{font-size:11.5px;padding:8px 2px} .act .i{font-size:18px} }
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font:700 13px Inter,system-ui,sans-serif;color:var(--royal);min-width:0;transition:border-color .12s,background .12s}
+.act:hover{border-color:var(--sky);background:var(--sky2)}
+.act .i{font-size:20px;line-height:1}
+.pract{background:#fff4d6;border:1px solid #ecd9a0;border-radius:11px;padding:9px 12px;font-size:13.5px;margin-bottom:12px;display:none;color:#5c4500}
+.pract.on{display:block}
+.stat{display:flex;gap:8px;margin-bottom:12px}
+.stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.stat b{display:block;font:800 28px/1.05 'Barlow Condensed';color:var(--royal);letter-spacing:0}
+/* jugadores */
+.players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.pl{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.pl.new{animation:pop .45s both;border-color:var(--sky);background:var(--sky2)}
+.pl .ph{width:52px;height:52px;border-radius:50%;background:#e7e4d8 center/cover no-repeat;flex:none;display:grid;place-items:center;font:800 20px 'Barlow Condensed';color:var(--muted);overflow:hidden}
+.pl .ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.pl .tx{min-width:0}
+.pl .nm{font:800 18px/1.05 'Barlow Condensed';text-transform:uppercase;letter-spacing:.3px;color:var(--night);overflow-wrap:anywhere}
+.pl .ps{font-size:12px;color:var(--muted);margin-top:2px}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+/* años */
+.q{margin:0 0 8px;font:800 22px/1 'Barlow Condensed';text-transform:uppercase;letter-spacing:.5px;color:var(--royal)}
+.years{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.yr{border:2px solid var(--line);background:#fff;border-radius:11px;padding:11px 0;font:800 22px/1 'Barlow Condensed';color:var(--royal);letter-spacing:.5px;transition:border-color .12s,background .12s,transform .1s}
+.yr:not(:disabled):hover{border-color:var(--sky);background:var(--sky2);transform:translateY(-1px)}
+.yr:disabled{cursor:default}
+.yr.bad{background:#fbeeec;border-color:#d8b4ae;color:#a8564c;text-decoration:line-through;text-decoration-thickness:2px}
+.yr.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.yr.out{opacity:.35}
+.hist{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.hist div{display:flex;align-items:center;gap:10px;background:#fbeeec;border:1px solid #e6c6c1;border-radius:11px;padding:8px 12px;font-size:14px;line-height:1.35}
+.hist b{font:800 22px/1 'Barlow Condensed';color:#a8564c;min-width:46px}
+.hist .ar{margin-left:auto;font-size:13px;font-weight:700;color:#7a3b34;white-space:nowrap}
+.giveup{display:block;margin:0 auto 6px;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline}
+/* final */
+.end{display:none;background:var(--royal);color:#fff;border-radius:16px;padding:18px;margin:4px 0 16px;text-align:center}
+.end.on{display:block}
+.end h3{margin:0;font:800 34px/1 'Barlow Condensed';text-transform:uppercase;letter-spacing:1px}
+.end p{margin:8px 0 0;font-size:14.5px;line-height:1.45;color:#dbe4f7}
+.end .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.end .facts div{background:rgba(255,255,255,.1);border-radius:10px;padding:7px 4px;font-size:11px;color:#c8d4ee;font-weight:600}
+.end .facts b{display:block;font:800 26px/1.05 'Barlow Condensed';color:#fff}
+.end .squad{margin:12px 0 0;text-align:left;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+.end .squad h4{margin:0 0 6px;font:800 16px/1 'Barlow Condensed';letter-spacing:1px;text-transform:uppercase;color:var(--sky)}
+.end .squad ul{margin:0;padding:0;list-style:none;columns:2;column-gap:14px;font-size:13px;line-height:1.55;color:#dbe4f7}
+.end .squad li{break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.end .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.end .acts .btn{flex:1 1 160px}
+.end .btn.ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+.end .next{margin-top:12px;font-size:13px;color:#b9c8e6}
+.end .next b{font-variant-numeric:tabular-nums;color:#fff}
+.end .next a{color:#fff}
+/* hojas */
+.sheet{position:fixed;inset:0;z-index:100;background:rgba(5,10,30,.82);display:none;align-items:center;justify-content:center;padding:16px}
+.sheet.on{display:flex}
+.box2{background:var(--card);border-radius:18px;padding:18px;width:min(440px,100%);max-height:100%;overflow:auto}
+.box2 h3{margin:0 0 10px;font:800 28px/1 'Barlow Condensed';text-transform:uppercase;color:var(--royal)}
+.box2 p,.box2 li{font-size:14px;line-height:1.5;color:var(--night)}
+.box2 ul{padding-left:18px;margin:8px 0}
+.box2 table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+.box2 td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.box2 td:last-child{text-align:right;font-weight:800;color:var(--royal);white-space:nowrap}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 14px}
+.nums div{background:var(--sky2);border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
+.nums b{display:block;font:800 28px/1.05 'Barlow Condensed';color:var(--royal)}
+/* ranking */
+.rkq{margin-top:12px;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:14px;color:#fff}
+.rkq:empty{display:none}
+.rkbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.rkbtns .btn{flex:1 1 140px;font-size:16px;padding:10px 14px;box-shadow:none;background:#fff;color:var(--royal)}
+.rkbtns .btn.alt{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}
+.ck{color:var(--ok);font-weight:800}
+.linkish{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font-weight:700;cursor:pointer}
+.tabs{display:flex;justify-content:center;margin-bottom:10px}
+.seg{display:inline-flex;background:#e9e6dc;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--royal);color:#fff;box-shadow:0 2px 6px rgba(17,32,99,.25)}
+.comm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.comm div{background:var(--sky2);border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
+.comm b{display:block;font:800 24px/1.05 'Barlow Condensed';color:var(--royal)}
+.rkt{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}
+.rkt td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.rkt td:first-child{width:30px;font:800 17px 'Barlow Condensed';color:var(--muted)}
+.rkt td.r{text-align:right;white-space:nowrap}
+.rkt tr.yo td{background:#fff4d6;font-weight:700}
+.rkt tr.sep td{text-align:center;color:var(--muted);border:0;padding:2px}
+.rkt small{color:var(--muted);font-weight:500}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0 0 10px}
+.empty2{color:var(--muted);font-size:14px;text-align:center;padding:14px 0}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--night);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:all .25s;z-index:200;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast.bad{background:var(--bad)}
+footer.note{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.5}
+.legal{margin:0;background:#0b1d42;color:#c9d3e8;text-align:center;padding:22px 20px;font-size:12.5px;line-height:1.55}
+.legal p{max-width:760px;margin:0 auto}
+.legal .by{margin-top:8px;color:#8fa0c4;font-size:12px;letter-spacing:.3px}
+.legal .by strong{color:#fff;font-weight:600}
+@media (max-width:560px){
+  .top{padding:10px 14px}.top img{height:38px}.top .brand{font-size:16px}.top a.back{font-size:13px;padding:7px 11px}
+  .wrap{padding:16px 10px 40px}
+  .players{grid-template-columns:1fr}
+  .pl .ph{width:46px;height:46px}
+  .years{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="escudo.png" alt="Escudo de Independiente Rivadavia">
+  <div class="brand">¿De qué año<span>es el plantel?</span></div>
+  <a class="back" href="juegos.html">← Más juegos</a>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Independiente Rivadavia · 2010 – 2026</p>
+  <h1>¿De qué <span>año es?</span></h1>
+  <p class="lead">Te mostramos <b>4 jugadores que compartieron plantel</b>. Adiviná en qué temporada: tenés <b>un solo intento</b> y sumás solo si acertás. Hay uno por día, igual para todos.</p>
+
+  <div class="bar"><span class="tag" id="tag"></span></div>
+  <nav class="acts3" aria-label="Opciones">
+    <button class="act" id="btnHelp" type="button"><span class="i">❓</span><span class="l">Cómo jugar</span></button>
+    <button class="act" id="btnRank" type="button"><span class="i">🏅</span><span class="l">Ranking</span></button>
+    <button class="act" id="btnStats" type="button"><span class="i">📊</span><span class="l">Mis números</span></button>
+    <button class="act" id="btnCuenta" type="button"><span class="i">👤</span><span class="l">Entrar</span></button>
+  </nav>
+  <div class="pract" id="pract"></div>
+
+  <div class="stat">
+    <div><b id="sTries">1</b>intento</div>
+    <div><b id="sShown">4</b>jugadores</div>
+    <div><b id="sPts">10</b>puntos en juego</div>
+  </div>
+
+  <div class="players" id="players"></div>
+  <div class="hist" id="hist"></div>
+
+  <p class="q" id="ask">¿De qué temporada?</p>
+  <div class="years" id="years"></div>
+  <button class="giveup" id="giveup" type="button">Me rindo</button>
+
+  <div class="end" id="end"></div>
+
+  <footer class="note">
+    Datos: Transfermarkt (temporadas 2010 a 2026). Se muestran jugadores que tuvieron minutos en la temporada. Los años anteriores a 2010 no se usan porque el registro está incompleto. Es un juego de fans, sin relación oficial con el club.
+  </footer>
+</main>
+
+<footer class="legal">
+  <p>La Catedral en 3D no está afiliada, patrocinada ni respaldada por ninguna liga, federación ni club. Los escudos y marcas pertenecen a sus dueños y se muestran solo para identificar a los equipos.</p>
+  <p class="by">Desarrollado por <strong>Iván Freiberg</strong></p>
+</footer>
+
+<div class="sheet" id="help" role="dialog" aria-modal="true" aria-label="Cómo se juega"><div class="box2">
+  <h3>Cómo se juega</h3>
+  <p>Hay un plantel misterioso de Independiente Rivadavia. Vemos <b>4 jugadores</b> que estuvieron en él y vos tenés que decir <b>de qué año</b> es.</p>
+  <ul>
+    <li>Tenés <b>un solo intento</b>: elegís el año y listo.</li>
+    <li>Los 4 jugadores coinciden en un único año, así que hay una sola respuesta.</li>
+    <li>Si acertás sumás <b>10 puntos</b>. Si no, 0 (pero te mostramos de qué año era).</li>
+  </ul>
+  
+  <p>Hay un plantel nuevo todos los días a las 0 h (hora argentina), igual para todos.</p>
+  <button class="btn" style="width:100%" data-close>¡Dale!</button>
+</div></div>
+<div class="sheet" id="stats" role="dialog" aria-modal="true" aria-label="Mis números"><div class="box2" id="sbox"></div></div>
+<div class="sheet" id="rank" role="dialog" aria-modal="true" aria-label="Ranking de ¿De qué año es?"><div class="box2" id="rbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/cuenta.js"></script>
+<script src="copa-datos.js"></script>
+<script>
+(function(){
+const D = window.COPA_DATOS;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- azar con semilla (el mismo que el resto de los juegos) ----------
+function hashStr(s){ let h = 1779033703 ^ s.length; for(let i=0;i<s.length;i++){ h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h<<13 | h>>>19; } h = Math.imul(h ^ h>>>16, 2246822507); h = Math.imul(h ^ h>>>13, 3266489909); return (h ^ h>>>16)>>>0; }
+function seeded(s){ let a = hashStr(s); return ()=>{ a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0) / 4294967296; }; }
+function shuffle(arr, r){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+
+// ---------- fechas (hora de Argentina) ----------
+const dayKey = d => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(d || new Date());
+const keyUTC = k => Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
+const addDays = (k, n) => new Date(keyUTC(k) + n*864e5).toISOString().slice(0,10);
+const DAY0 = '2026-12-18'; // ¿De qué año es? #1
+const dayNum = k => Math.round((keyUTC(k) - keyUTC(DAY0))/864e5) + 1;
+const store = {
+  get(k, def){ try{ const v = localStorage.getItem('lepra.'+k); return v ? JSON.parse(v) : def; }catch(e){ return def; } },
+  set(k, v){ try{ localStorage.setItem('lepra.'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+// ---------- datos ----------
+const PUESTO = {POR:'Arquero',DFC:'Defensor central',LI:'Lateral izquierdo',LD:'Lateral derecho',VOL:'Volante central',MC:'Mediocampista',MEI:'Enganche',EI:'Extremo izquierdo',ED:'Extremo derecho',DC:'Centrodelantero'};
+const Y0 = 2010, Y1 = Math.max(...Object.keys(D.temporadas).map(Number));
+const YEARS = []; for(let y=Y0; y<=Y1; y++) if(D.temporadas[y]) YEARS.push(y);
+const JY = {};   // id -> todos los años en que figura
+const POSY = {}; // "año|id" -> puesto
+for(const [y, lista] of Object.entries(D.temporadas)){
+  for(const [id,pos] of lista){ (JY[id] || (JY[id] = new Set())).add(+y); POSY[y+'|'+id] = pos; }
+}
+// los que tuvieron minutos en la temporada son los reconocibles
+const conMinutos = y => D.temporadas[y].filter(r=>D.jugadores[r[0]] && (r[4]>=5 || r[7]>=300)).map(r=>String(r[0]));
+
+function generar(semilla){
+  const r = seeded(semilla);
+  const y = YEARS[Math.floor(r()*YEARS.length)];
+  const pool = conMinutos(y);
+  const todos = pool.length >= 4 ? pool : D.temporadas[y].map(x=>String(x[0])).filter(id=>D.jugadores[id]);
+  let mejor = null;
+  for(let i=0; i<600; i++){
+    const mezcla = shuffle(todos, r);
+    const cuatro = mezcla.slice(0,4);
+    const otros = [...JY[cuatro[0]]].filter(a=>cuatro.every(id=>JY[id].has(a)));
+    if(otros.length===1) return {year:y, ids:mezcla};      // un solo año posible
+    if(!mejor || otros.length < mejor.n) mejor = {n:otros.length, ids:mezcla};
+  }
+  return {year:y, ids:mejor.ids};
+}
+
+// ---------- partida ----------
+const MAX = 1, PUNTOS = [10], VISTOS = 4;
+const today = dayKey();
+const practica = new URLSearchParams(location.search).has('practica');
+let R, G; // R: {year, ids}; G: {day, year, guesses:[año], done, ok}
+const nombre = id => D.jugadores[id].n;
+const mostrados = () => R.ids.slice(0, VISTOS);
+const jugoEn = (id, y) => JY[id].has(y);
+
+function start(){
+  if(practica){
+    R = generar('ANIOPRACT-'+Math.random());
+    G = {day:null, year:R.year, guesses:[], done:false, ok:false};
+  } else {
+    R = generar('ANIO-'+today);
+    const a = store.get('anioarm', null);
+    G = a && a.day===today && a.year===R.year ? a : {day:today, year:R.year, guesses:[], done:false, ok:false};
+  }
+  $('tag').innerHTML = practica ? 'Práctica <small>no cuenta para la racha</small>' : '#'+dayNum(today)+' <small>'+new Date(keyUTC(today)).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})+'</small>';
+  $('pract').classList.toggle('on', practica);
+  $('pract').innerHTML = practica ? '🎲 Estás en modo práctica: un plantel al azar. <a href="anio.html">Volver al del día</a>.' : '';
+  render(0);
+}
+const save = () => { if(!practica) store.set('anioarm', G); };
+const puntos = () => G.ok ? PUNTOS[0] : 0;
+
+// ---------- estadísticas ----------
+function loadStats(){
+  const s = store.get('anio', null) || {};
+  return {jugadas:s.jugadas||0, ok:s.ok||0, pts:s.pts||0, racha:s.racha||0, maxRacha:s.maxRacha||0, ult:s.ult||null, hist:s.hist||{}};
+}
+const liveStreak = s => s.ult && (s.ult===today || s.ult===addDays(today,-1)) ? s.racha : 0;
+function finish(){
+  G.done = true; save();
+  if(practica) return;
+  const s = loadStats();
+  if(s.hist[today]) return;
+  s.jugadas++; if(G.ok) s.ok++; s.pts += puntos();
+  if(G.ok){ s.racha = s.ult===addDays(today,-1) ? s.racha+1 : 1; s.ult = today; s.maxRacha = Math.max(s.maxRacha, s.racha); }
+  else { s.racha = 0; s.ult = today; }
+  s.hist[today] = {ok:G.ok, n:G.guesses.length, pts:puntos(), sq:cuadritos()};
+  const ks = Object.keys(s.hist).sort(); ks.slice(0, Math.max(0, ks.length-60)).forEach(k=>delete s.hist[k]);
+  store.set('anio', s);
+  // para el ranking: se manda cuando haya sesión o apodo
+  store.set('aniopend', {dia:today, ok:G.ok, anio:G.guesses[0]});
+}
+
+// ---------- jugar ----------
+function adivinar(y){
+  if(G.done || G.guesses.includes(y)) return;
+  G.guesses.push(y);
+  if(y===G.year){ G.ok = true; finish(); toast('✅ ¡Era '+y+'! +'+puntos()+' pts'); }
+  else { finish(); toast('❌ No era '+y+' · era '+G.year, true); }
+  render(G.guesses.length-1);
+}
+
+// ---------- pintado ----------
+function render(nuevoDesde){
+  const vistos = mostrados();
+  $('players').innerHTML = vistos.map((id,i)=>{
+    const j = D.jugadores[id], pos = POSY[R.year+'|'+id];
+    const ini = nombre(id).split(' ').map(w=>w[0]).slice(0,2).join('');
+    const foto = j.img ? '<img src="'+esc(j.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
+    return '<div class="pl'+(nuevoDesde && !G.done && i===vistos.length-1 ? ' new' : '')+'"><div class="ph">'+foto+esc(ini)+'</div><div class="tx"><div class="nm">'+esc(nombre(id))+'</div><div class="ps">'+esc(PUESTO[pos]||'')+'</div></div></div>';
+  }).join('');
+  $('hist').innerHTML = G.guesses.map((y,k)=>[y,k]).filter(([y])=>y!==G.year).map(([y,k])=>{
+    const antes = R.ids.slice(0, VISTOS);
+    const cuantos = antes.filter(id=>jugoEn(id, y)).length;
+    return '<div><b>'+y+'</b><span>'+cuantos+' de los '+antes.length+' jugaron ese año</span><span class="ar">Era '+G.year+'</span></div>';
+  }).join('');
+  const malos = G.guesses.filter(y=>y!==G.year);
+  const lo = Math.max(0, ...malos.filter(y=>y<G.year)), hi = Math.min(9999, ...malos.filter(y=>y>G.year));
+  $('years').innerHTML = YEARS.map(y=>{
+    const bad = G.guesses.includes(y) && y!==G.year, ok = G.done && y===G.year;
+    const out = !G.done && !G.guesses.includes(y) && (y<lo || y>hi);
+    return '<button type="button" class="yr'+(bad?' bad':'')+(ok?' ok':'')+(out?' out':'')+'" data-y="'+y+'"'+(G.done||G.guesses.includes(y) ? ' disabled' : '')+'>'+y+'</button>';
+  }).join('');
+  $('years').querySelectorAll('.yr:not(:disabled)').forEach(b=>b.onclick = ()=>adivinar(+b.dataset.y));
+  $('ask').style.display = G.done ? 'none' : '';
+  $('sTries').textContent = MAX - G.guesses.length;
+  $('sShown').textContent = vistos.length;
+  $('sPts').textContent = G.done ? puntos() : PUNTOS[G.guesses.length];
+  $('giveup').style.display = G.done || !G.guesses.length ? 'none' : '';
+  renderEnd();
+}
+
+function renderEnd(){
+  const e = $('end');
+  if(!G.done){ e.className = 'end'; e.innerHTML = ''; return; }
+  const s = loadStats(), n = G.guesses.length;
+  e.className = 'end on';
+  const titulo = G.ok ? (n===1 ? '¡Con los ojos cerrados! 🏆' : n<=3 ? '¡Muy bien!' : '¡Justo!') : '¡Uh, no salió!';
+  const racha = !practica && liveStreak(s) ? ' 🔥 Racha: '+liveStreak(s)+(liveStreak(s)===1?' día':' días')+'.' : '';
+  const plantel = D.temporadas[G.year].filter(r=>D.jugadores[r[0]]).sort((a,b)=>b[7]-a[7]).slice(0,10);
+  e.innerHTML = '<h3>'+titulo+'</h3><p>'+(G.ok ? 'Era el plantel de <b>'+G.year+'</b> y lo sacaste al primer intento.' : 'Era el plantel de <b>'+G.year+'</b> y elegiste '+G.guesses[0]+'.')+racha+'</p>'+
+    '<div class="facts"><div><b>'+G.year+'</b>temporada</div><div><b>'+puntos()+'</b>puntos</div><div><b>'+(G.ok ? '✓' : '✗')+'</b>resultado</div></div>'+
+    '<div class="squad"><h4>Los que más jugaron en '+G.year+'</h4><ul>'+plantel.map(r=>'<li>'+esc(nombre(r[0]))+'</li>').join('')+'</ul></div>'+
+    '<div class="acts">'+
+      (practica ? '<button class="btn sky" id="eAgain">🎲 Otro de práctica</button>' : '<button class="btn sky" id="eShare">Compartir resultado</button>')+
+      '<a class="btn ghost" href="juegos.html">Más juegos</a>'+
+    '</div>'+
+    (practica ? '' : '<div class="rkq" id="rkq"></div><p class="next">Próximo plantel en <b id="cd"></b> · <a href="anio.html?practica">jugá uno de práctica</a></p>');
+  if($('eShare')) $('eShare').onclick = share;
+  rkInline();
+  if($('eAgain')) $('eAgain').onclick = ()=>{ start(); window.scrollTo({top:0,behavior:'smooth'}); };
+  tick();
+}
+
+// cuenta regresiva hasta las 0 h de Argentina (UTC-3, sin horario de verano)
+function tick(){
+  const el = $('cd'); if(!el) return;
+  const now = Date.now(), off = 3*36e5;
+  const next = (Math.floor((now - off)/864e5) + 1)*864e5 + off;
+  const t = Math.max(0, Math.floor((next - now)/1000));
+  el.textContent = Math.floor(t/3600)+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  if(t===0 && !practica) location.reload();
+}
+setInterval(tick, 1000);
+
+// ---------- compartir ----------
+const CANON = 'ivancsir.github.io/la-catedral/anio.html';
+const link = ()=>{
+  if(!/^https?:$/.test(location.protocol) || /claude|usercontent|localhost|127\.0\.0\.1/.test(location.host)) return 'https://'+CANON;
+  return location.origin + location.pathname;
+};
+const inApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger|Line\/|musical_ly|Bytedance|TikTok|Snapchat|Twitter/i.test(navigator.userAgent);
+function cuadritos(){
+  return G.ok ? '🟩' : '⬛';
+}
+function share(){
+  const text = '¿De qué año es? · #'+dayNum(today)+' · '+(G.ok ? 'Lo saqué al primer intento' : 'No me salió')+' '+cuadritos()+'\n¿Te acordás del plantel? '+link();
+  if(navigator.share && !inApp){
+    navigator.share({text}).catch(e=>{ if(!e || e.name!=='AbortError') copy(text); });
+  } else copy(text);
+}
+function copy(text){
+  const done = ()=>toast('Copiado. Pegalo en el grupo 📋');
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(done, ()=>window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank'));
+  else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+let tt;
+function toast(msg, bad){ const t = $('toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('on'), 2600); }
+
+// ---------- ranking (Supabase) ----------
+// mirar es libre; para entrar hay que iniciar sesión con Google o poner un apodo (js/cuenta.js)
+const Cuenta = window.Cuenta;
+const rpc = (fn, args) => Cuenta ? Cuenta.rpc(fn, args) : Promise.reject(new Error('sin conexion'));
+let sending = null;
+function sendPend(){
+  const p = store.get('aniopend', null);
+  if(!p || !Cuenta) return Promise.resolve(null);
+  const conCuenta = Cuenta.user && Cuenta.apodo, conApodo = !Cuenta.user && Cuenta.apodoLocal;
+  if(!conCuenta && !conApodo) return Promise.resolve(null);
+  if(p.dia < addDays(today, -1)){ localStorage.removeItem('lepra.aniopend'); return Promise.resolve(null); } // ya no se acepta
+  if(sending) return sending;
+  const args = {p_dia:p.dia, p_ok:!!p.ok, p_anio:p.anio};
+  if(!conCuenta){ args.p_device = Cuenta.device(); args.p_apodo = Cuenta.apodoLocal; }
+  sending = rpc('anio_enviar', args)
+    .then(r=>{
+      const s = loadStats(), h = s.hist[p.dia];
+      if(h){ h.puesto = r.puesto; h.total = r.total; store.set('anio', s); }
+      localStorage.removeItem('lepra.aniopend'); return r;
+    })
+    .finally(()=>{ sending = null; });
+  return sending;
+}
+// bloque dentro de la tarjeta final: entrar con Google o con apodo, enviar y mostrar el puesto
+function rkInline(aviso){
+  const el = $('rkq'); if(!el || practica || !G.done) return;
+  const h = loadStats().hist[today], p = store.get('aniopend', null);
+  if(h && h.puesto){ el.innerHTML = '🏅 Entraste al ranking: <b>'+h.puesto+'° de '+h.total+'</b> · <button class="linkish" id="rkSee">Ver ranking</button>'; $('rkSee').onclick = ()=>openRank('dia'); return; }
+  if(h && !p && Cuenta && Cuenta.user){ el.innerHTML = '🏅 Ya estás en el ranking de hoy · <button class="linkish" id="rkSee">Ver ranking</button>'; $('rkSee').onclick = ()=>openRank('dia'); return; }
+  if(!p || p.dia!==today || !Cuenta){ el.innerHTML = ''; return; }
+  const conApodo = ()=>Cuenta.pedirApodoLocal().then(a=>{ if(a) rkInline(); });
+  const ask = (msg, botones)=>{
+    el.innerHTML = msg+'<div class="rkbtns">'+botones.map((b,i)=>'<button class="btn'+(i ? ' alt' : '')+'" type="button">'+b[0]+'</button>').join('')+'</div>';
+    el.querySelectorAll('.rkbtns button').forEach((b,i)=>b.onclick = botones[i][1]);
+  };
+  const go = ()=>{
+    el.innerHTML = 'Enviando al ranking…';
+    sendPend().then(r=>{ if(r) rkInline(); })
+      .catch(e=>{
+        if(/sin apodo/.test(e.message)) ask('🏅 Elegí tu apodo para entrar al ranking de hoy', [['Elegir apodo', ()=>Cuenta.pedirApodo()]]);
+        else if(/apodo invalido/.test(e.message)){ Cuenta.olvidarApodoLocal(); rkInline('Ese apodo no se puede usar. Probá con otro.'); }
+        else { el.innerHTML = 'No se pudo conectar con el ranking. <button class="linkish" id="rkRetry">Reintentar</button>'; $('rkRetry').onclick = go; }
+      });
+  };
+  if(Cuenta.user){
+    if(Cuenta.apodo) go(); else ask('🏅 Elegí tu apodo para entrar al ranking de hoy', [['Elegir apodo', ()=>Cuenta.pedirApodo()]]);
+  } else if(Cuenta.apodoLocal) go();
+  else ask(aviso || '🏅 <b>Entrá al ranking de hoy</b>', [
+    ['Entrar con Google', ()=>Cuenta.pedirEntrar(true).then(r=>{ if(r==='apodo') conApodo(); })],
+    ['Con apodo', conApodo]
+  ]);
+}
+
+let RK = 'dia';
+async function openRank(tab){
+  RK = tab || RK;
+  const box = $('rbox'), s = loadStats();
+  openSheet('rank');
+  const head = '<h3>Ranking · ¿De qué año es? #'+dayNum(today)+'</h3><div class="tabs"><div class="seg"><button data-t="dia"'+(RK==='dia'?' class="on"':'')+'>Hoy</button><button data-t="semana"'+(RK==='semana'?' class="on"':'')+'>Semana</button><button data-t="general"'+(RK==='general'?' class="on"':'')+'>General</button></div></div>';
+  const foot = '<button class="btn" style="width:100%" data-close>Cerrar</button>';
+  const wire = ()=>{
+    box.querySelectorAll('.tabs button').forEach(b=>b.onclick = ()=>openRank(b.dataset.t));
+    if($('rkLogin')) $('rkLogin').onclick = ()=>Cuenta.pedirEntrar();
+  };
+  box.innerHTML = head+'<p class="empty2">Cargando…</p>'+foot; wire();
+  try{
+    let body = '';
+    if(RK==='dia'){
+      // el ranking del día se ve recién cuando terminaste, así no se filtra nada
+      if(!s.hist[today]){
+        body = '<p class="empty2">Jugá el de hoy para ver el ranking del día.</p>';
+      } else {
+        const [rows, sum] = await Promise.all([rpc('anio_ranking_dia', {p_dia:today, p_device:Cuenta.device()}), rpc('anio_resumen_dia', {p_dia:today})]);
+        body += '<div class="comm"><div><b>'+(sum.total||0)+'</b>jugaron hoy</div><div><b>'+(sum.aciertos||0)+'</b>acertaron</div><div><b>'+(sum.porcentaje||0)+'%</b>de aciertos</div></div>';
+        body += rows.length ? table(rows, r=>r.ok ? '<b>✓ Acertó</b>' : '<small>✗ '+r.anio+'</small>') : '<p class="empty2">Todavía nadie entró al ranking de hoy. ¡Podés ser el primero!</p>';
+        body += '<p class="hint">Primero los que acertaron, en orden de llegada.</p>';
+      }
+    } else if(RK==='general'){
+      const rows = await rpc('general_ranking_semana', {p_device:Cuenta.device()});
+      body += rows.length ? table(rows, r=>'<b>'+r.puntos+'</b> pts <small>· 🕵️ '+r.quien+' · 🏆 '+r.copa+' · 🔲 '+r.grilla+' · 📅 '+(r.anio||0)+'</small>') : '<p class="empty2">Todavía no hay resultados esta semana.</p>';
+      body += '<p class="hint">Suma ¿Quién es?, la Copa del Día, la grilla y ¿De qué año es?, de lunes a domingo. Cada juego da hasta 10 puntos por día: acá, 10 si acertás el año.</p>';
+    } else {
+      const rows = await rpc('anio_ranking_semana', {p_device:Cuenta.device()});
+      body += rows.length ? table(rows, r=>'<b>'+r.puntos+'</b> pts <small>· '+r.aciertos+(r.aciertos==1?' acierto':' aciertos')+' de '+r.dias+'</small>') : '<p class="empty2">Todavía no hay resultados esta semana.</p>';
+      body += '<p class="hint">De lunes a domingo: 10 puntos por cada día que acertaste.</p>';
+    }
+    body += '<p class="hint">✓ entró con su cuenta de Google.'+(Cuenta && !Cuenta.user ? ' <button class="linkish" id="rkLogin">Entrá vos también</button>.' : '')+'</p>';
+    if(!$('rank').classList.contains('on')) return;
+    box.innerHTML = head+body+foot; wire();
+  }catch(e){
+    box.innerHTML = head+'<p class="empty2">No se pudo cargar el ranking. Revisá la conexión y probá de nuevo.</p>'+foot; wire();
+  }
+}
+function table(rows, right){
+  let h = '<table class="rkt">', last = 0;
+  for(const r of rows){
+    if(r.puesto > last+1 && last>=20) h += '<tr class="sep"><td colspan="3">⋯</td></tr>';
+    h += '<tr'+(r.yo?' class="yo"':'')+'><td>'+r.puesto+'</td><td>'+esc(r.apodo)+(r.cuenta?' <span class="ck" title="Entró con Google">✓</span>':'')+(r.yo?' <small>(vos)</small>':'')+'</td><td class="r">'+right(r)+'</td></tr>';
+    last = r.puesto;
+  }
+  return h+'</table>';
+}
+
+// ---------- cuenta: mismo historial en todos los dispositivos ----------
+async function syncCuenta(){
+  if(!Cuenta || !Cuenta.user) return;
+  try{
+    await sendPend().catch(()=>{});
+    const r = await rpc('mis_resultados');
+    if(!r || !Array.isArray(r.anio)) return;
+    const s = loadStats(); let cambio = false;
+    for(const x of r.anio){
+      if(s.hist[x.dia]) continue;
+      s.hist[x.dia] = {ok:x.ok, n:1, pts:x.ok ? 10 : 0};
+      s.jugadas++; if(x.ok){ s.ok++; s.pts += 10; }
+      cambio = true;
+    }
+    if(!cambio) return;
+    // racha: días seguidos acertados
+    let racha = 0, ult = null;
+    for(const k of Object.keys(s.hist).sort()){
+      const consec = ult && addDays(ult,1)===k;
+      racha = s.hist[k].ok ? (consec ? racha+1 : 1) : 0; ult = k; s.maxRacha = Math.max(s.maxRacha, racha);
+    }
+    s.racha = racha; s.ult = ult;
+    store.set('anio', s);
+    // si el de hoy ya lo jugaste en otro dispositivo, se muestra terminado
+    const hoy = r.anio.find(x=>x.dia===today);
+    if(hoy && !practica && !G.done){
+      G = {day:today, year:R.year, guesses:[hoy.anio], done:true, ok:hoy.ok};
+      save(); render(0);
+    }
+  }catch(e){}
+}
+if(Cuenta){
+  const pintarCuenta = ()=>{
+    const b = $('btnCuenta');
+    b.innerHTML = '<span class="i">👤</span><span class="l">'+(Cuenta.user ? esc(Cuenta.apodo || 'Mi cuenta') : 'Entrar')+'</span>';
+    b.title = Cuenta.user ? 'Tu cuenta' : 'Entrar con Google';
+  };
+  $('btnCuenta').onclick = ()=>Cuenta.abrir();
+  pintarCuenta(); Cuenta.onChange(pintarCuenta);
+  let antes;
+  Cuenta.onChange(()=>{
+    const ahora = Cuenta.user ? Cuenta.user.id+'|'+(Cuenta.apodo||'') : '';
+    if(ahora===antes) return; antes = ahora;
+    rkInline(); syncCuenta().then(rkInline);
+  });
+} else $('btnCuenta').style.display = 'none';
+$('btnRank').onclick = ()=>openRank('dia');
+
+// ---------- hojas ----------
+function openSheet(id){ $(id).classList.add('on'); }
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click', e=>{
+  if(e.target===s || e.target.closest('[data-close]')) s.classList.remove('on');
+}));
+$('btnHelp').onclick = ()=>openSheet('help');
+$('btnStats').onclick = ()=>{
+  const s = loadStats();
+  $('sbox').innerHTML = '<h3>Mis números</h3>'+
+    '<div class="nums"><div><b>'+s.jugadas+'</b>jugadas</div><div><b>'+(s.jugadas ? Math.round(s.ok*100/s.jugadas) : 0)+'%</b>acertadas</div><div><b>'+liveStreak(s)+'</b>🔥 racha</div><div><b>'+s.maxRacha+'</b>mejor racha</div></div>'+
+    (s.jugadas ? '<p style="margin:0 0 12px">Puntos totales: <b>'+s.pts+'</b></p>' : '<p style="color:var(--muted)">Todavía no jugaste ninguno en este celular.</p>')+
+    '<button class="btn" style="width:100%" data-close>Cerrar</button>';
+  openSheet('stats');
+};
+$('giveup').onclick = ()=>{ if(!G.done && confirm('¿Rendirte? Te mostramos de qué año era.')){ finish(); render(0); } };
+
+start();
+if(!practica && !store.get('aniovisto', false)){ store.set('aniovisto', true); openSheet('help'); }
+})();
+</script>
+</body>
+</html>
