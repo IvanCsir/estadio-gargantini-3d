@@ -166,7 +166,14 @@ h1 span{color:var(--sky)}
 .rkt small{color:var(--muted);font-weight:500}
 .hint{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0 0 10px}
 .empty2{color:var(--muted);font-size:14px;text-align:center;padding:14px 0}
-@media (max-width:560px){ .bar .lng{display:none} }
+/* barra de opciones: cómo se juega, ranking, mis números y cuenta */
+.acts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font:700 13px Inter,system-ui,sans-serif;color:var(--royal);min-width:0;transition:border-color .12s,background .12s}
+.act:hover{border-color:var(--sky);background:var(--sky2)}
+.act .i{font-size:20px;line-height:1}
+.act .l{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{margin-bottom:8px}
+@media (max-width:420px){ .act{font-size:11.5px;padding:8px 2px} .act .i{font-size:18px} }
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--night);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:all .25s;z-index:200;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .pract{background:#fff4d6;border:1px solid #ecd9a0;border-radius:11px;padding:9px 12px;font-size:13.5px;margin-bottom:12px;display:none;color:#5c4500}
@@ -198,13 +205,13 @@ footer.note{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.5}
   <h1>¿Quién es <span>el de hoy?</span></h1>
   <p class="lead">Hay un jugador de la Lepra escondido, el mismo para todos. Arrancás con una pista: en qué años jugó. Cada vez que le errás se destapa una pista nueva y la foto se aclara un poco más. Tenés <b>6 intentos</b>.</p>
 
-  <div class="bar">
-    <span class="tag" id="tag"></span>
-    <button class="chip" id="btnHelp" aria-label="Cómo se juega">❓<span class="lng"> Cómo se juega</span></button>
-    <button class="chip" id="btnRank" aria-label="Ranking">🏅<span class="lng"> Ranking</span></button>
-    <button class="chip" id="btnStats" aria-label="Mis números">📊<span class="lng"> Mis números</span></button>
-    <button class="chip" id="btnCuenta" aria-label="Tu cuenta">👤</button>
-  </div>
+  <div class="bar"><span class="tag" id="tag"></span></div>
+  <nav class="acts4" aria-label="Opciones">
+    <button class="act" id="btnHelp" type="button"><span class="i">❓</span><span class="l">Cómo jugar</span></button>
+    <button class="act" id="btnRank" type="button"><span class="i">🏅</span><span class="l">Ranking</span></button>
+    <button class="act" id="btnStats" type="button"><span class="i">📊</span><span class="l">Mis números</span></button>
+    <button class="act" id="btnCuenta" type="button"><span class="i">👤</span><span class="l">Entrar</span></button>
+  </nav>
   <div class="pract" id="pract"></div>
 
   <section class="myst">
@@ -645,7 +652,13 @@ async function syncCuenta(){
   }catch(e){}
 }
 if(Cuenta){
-  Cuenta.chip($('btnCuenta'));
+  const pintarCuenta = ()=>{
+    const b = $('btnCuenta');
+    b.innerHTML = '<span class="i">👤</span><span class="l">'+(Cuenta.user ? esc(Cuenta.apodo || 'Mi cuenta') : 'Entrar')+'</span>';
+    b.title = Cuenta.user ? 'Tu cuenta' : 'Entrar con Google';
+  };
+  $('btnCuenta').onclick = ()=>Cuenta.abrir();
+  pintarCuenta(); Cuenta.onChange(pintarCuenta);
   let antes;
   Cuenta.onChange(()=>{
     const ahora = Cuenta.user ? Cuenta.user.id+'|'+(Cuenta.apodo||'') : '';
