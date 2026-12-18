@@ -1507,7 +1507,7 @@ async function openRank(tab){
   const today = dayKey(), box = $('rbox'), played = dayResult(today);
   $('rank').classList.add('on');
   const head = '<h3>Ranking · Copa del Día #'+dayNum(today)+'</h3>'+
-    '<div class="rktabs"><div class="seg" id="rkTabs"><button data-t="dia"'+(RK==='dia'?' class="on"':'')+'>Hoy</button><button data-t="semana"'+(RK==='semana'?' class="on"':'')+'>Semana</button></div></div>';
+    '<div class="rktabs"><div class="seg" id="rkTabs"><button data-t="dia"'+(RK==='dia'?' class="on"':'')+'>Hoy</button><button data-t="semana"'+(RK==='semana'?' class="on"':'')+'>Semana</button><button data-t="general"'+(RK==='general'?' class="on"':'')+'>General</button></div></div>';
   const foot = (played ? '' : '<button class="btn" id="rkPlay">📅 Jugar la Copa del Día</button>')+'<div class="row2"><button class="btn ghost" id="rkClose">Cerrar</button></div>';
   const wire = ()=>{
     box.querySelectorAll('#rkTabs button').forEach(b=>b.onclick = ()=>openRank(b.dataset.t));
@@ -1524,6 +1524,10 @@ async function openRank(tab){
         '<div><b>'+(pj ? esc(pj.n.split(' ').slice(-1)[0])+' <small>'+esc(String(top.y).slice(-2))+'\'</small>' : '–')+'</b>el más elegido</div></div>';
       body += rows.length ? table(rows, r=>'<span class="em">'+esc(r.emojis)+'</span>', r=>'<b>'+r.media+'</b>') : '<p class="empty">Todavía nadie entró al ranking de hoy. ¡Podés ser el primero!</p>';
       body += '<p class="hint" style="margin:0">Primero quién llegó más lejos, después la media del once y, si siguen empatados, quién terminó antes.</p>';
+    } else if(RK==='general'){
+      const rows = await rpc('general_ranking_semana', {p_device:Cuenta.device()});
+      body += rows.length ? table(rows, r=>'🕵️ '+r.quien+' · 🏆 '+r.copa, r=>'<b>'+r.puntos+'</b> pts') : '<p class="empty">Todavía no hay resultados esta semana.</p>';
+      body += '<p class="hint" style="margin:0">Suma la Copa del Día y ¿Quién es?, de lunes a domingo. Cada juego da hasta 10 puntos por día: en la Copa, campeón 10, final 7, semi 5, cuartos 3, octavos 2 y 16avos 1; en ¿Quién es?, 10 al primer intento, 8, 6, 4, 3 y 2 al sexto.</p>';
     } else {
       const rows = await rpc('copa_ranking_semana', {p_device:Cuenta.device()});
       body += rows.length ? table(rows, r=>r.dias+(r.dias==1?' día':' días'), r=>'<b>'+r.puntos+'</b> pts') : '<p class="empty">Todavía no hay resultados esta semana.</p>';

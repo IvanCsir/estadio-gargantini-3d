@@ -11,6 +11,7 @@ El inicio de sesión usa el botón propio de Google (Google Identity Services, I
 - `mi_perfil()`, `guardar_apodo(p_apodo)`: el apodo de la cuenta (pasa por el mismo filtro que antes).
 - Copa del Día: `copa_enviar(...)`, `copa_ranking_dia(p_dia)`, `copa_ranking_semana()`, `copa_resumen_dia(p_dia)`.
 - ¿Quién es?: `quien_enviar(p_dia, p_intentos, p_ok, p_filas, p_ids)`, `quien_ranking_dia(p_dia)`, `quien_ranking_semana()`, `quien_resumen_dia(p_dia)`. Semana: 6 puntos si lo sacás al primer intento, 1 al sexto, 0 si no salió.
+- General (`ranking-general.sql`): `general_ranking_semana(p_device)` suma los dos juegos de la semana, hasta 10 puntos por juego y por día (¿Quién es?: 10/8/6/4/3/2 según el intento; Copa: campeón 10, final 7, semi 5, cuartos 3, octavos 2, 16avos 1). Se ve en la pestaña General del ranking de cada juego.
 - `mis_resultados()`: los resultados de la cuenta, para tener la misma racha en todos los dispositivos.
 
 Enviar, el perfil y `mis_resultados` solo los puede usar `authenticated`; los rankings y resúmenes, cualquiera. Un resultado por día y por cuenta (no se pisa).
