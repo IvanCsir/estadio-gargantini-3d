@@ -15,5 +15,6 @@ Estadio Bautista Gargantini en 3D (HTML + Three.js, sin build). Se sirve la carp
 - `copa.html` + `copa-datos.js`: el juego de la Copa (al entrar a `index.html` un pop-up lo promociona, una vez por sesión); `scripts/generar-copa-datos.mjs` genera los datos.
   - Cada partida sale de una semilla (planteles en orden y Copa). Modos: libre, Copa del Día (`copa.html?dia`, semilla de la fecha en hora argentina, una por día) y desafío (`copa.html?d=CÓDIGO&r=ronda&m=media[&h=1]`, el link de "Desafiá a un amigo").
   - Estadísticas, rachas, mejor once y la Copa del Día en curso se guardan en `localStorage` (claves `lepra.*`).
+  - Ranking de la Copa del Día (hoy y semana) y datos de la comunidad en Supabase: ver `supabase/`.
 
 Los módulos respetan el orden original: cada uno solo importa de los anteriores.
