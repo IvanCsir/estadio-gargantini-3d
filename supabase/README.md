@@ -2,9 +2,11 @@
 
 Proyecto `La Catedral` (región sa-east-1). Las tablas están cerradas (RLS sin políticas y sin permisos para `anon` ni `authenticated`): todo el acceso pasa por funciones que las páginas llaman por `/rest/v1/rpc/`. La clave que usan las páginas es la publicable (es pública por diseño).
 
-## Con cuenta de Google (`cuentas.sql`)
+## Con cuenta de Google o solo con apodo (`cuentas.sql` + `apodo-sin-cuenta.sql`)
 
-Para entrar a los rankings hay que iniciar sesión con Google (`js/cuenta.js`); mirarlos es libre. Cada cuenta tiene un apodo (tabla `perfiles`), que se usa en los dos juegos.
+Se entra a los rankings de dos formas (`js/cuenta.js`): con Google (aparece con ✓, columna `cuenta`) o solo con apodo, atado al navegador (`p_device` + `p_apodo`). Cada cuenta tiene un apodo (tabla `perfiles`), que se usa en los dos juegos. Al iniciar sesión, `vincular_dispositivo(p_device)` pasa a la cuenta lo jugado con apodo en ese navegador (si la cuenta ya tenía resultado ese día, el del navegador se descarta). Las funciones de envío y de ranking de abajo aceptan además `p_device` (y `p_apodo` para enviar sin sesión).
+
+El inicio de sesión usa el botón propio de Google (Google Identity Services, ID de cliente en `js/cuenta.js`) y `signInWithIdToken`: la ventana de Google muestra el nombre de la app y la dirección de la página, no la de Supabase. Si ese botón no carga, queda el inicio de sesión por redirección de Supabase.
 
 - `mi_perfil()`, `guardar_apodo(p_apodo)`: el apodo de la cuenta (pasa por el mismo filtro que antes).
 - Copa del Día: `copa_enviar(...)`, `copa_ranking_dia(p_dia)`, `copa_ranking_semana()`, `copa_resumen_dia(p_dia)`.
@@ -18,7 +20,7 @@ Enviar, el perfil y `mis_resultados` solo los puede usar `authenticated`; los ra
 1. **Google Cloud Console** (console.cloud.google.com), en un proyecto nuevo o uno tuyo:
    - *APIs y servicios → Pantalla de consentimiento de OAuth* (o *Google Auth Platform → Branding*): tipo **Externo**, nombre "La Catedral en 3D", tu mail de soporte, logo opcional. Alcances: solo los básicos (`email`, `profile`, `openid`), que no necesitan verificación. Después, en *Público*, tocá **Publicar app** (si queda "en prueba", solo pueden entrar los usuarios de prueba que cargues).
    - *Credenciales → Crear credenciales → ID de cliente de OAuth*, tipo **Aplicación web**:
-     - Orígenes de JavaScript autorizados: `https://ivancsir.github.io`
+     - Orígenes de JavaScript autorizados: `https://ivancsir.github.io` (y `http://localhost:8138` para probar en la compu)
      - URI de redireccionamiento autorizados: `https://czlxunxehmzmhklqhyaf.supabase.co/auth/v1/callback`
    - Copiá el **ID de cliente** y el **Secreto del cliente**.
 2. **Supabase → Authentication → Sign In / Providers → Google**: activalo y pegá el ID y el secreto. Guardá.

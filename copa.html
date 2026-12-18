@@ -487,6 +487,9 @@ body.daydone .game,body.daydone #copa{display:none!important}
 .done .rkform{justify-content:center;max-width:420px;margin:8px auto 0}
 .done .rkform .btn{background:var(--royal);color:#fff}
 .rkmsg{font-size:13px;opacity:.9;margin-top:6px}
+.rkform .btn.alt{background:transparent;color:inherit;border:1.5px solid currentColor}
+.done .rkform .btn.alt,.storyrk .rkform .btn.alt{background:transparent;color:var(--royal);border:1.5px solid var(--royal)}
+.ck{color:var(--ok);font-weight:800}
 .result .linkish,.done .linkish{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer}
 .rktabs{display:flex;justify-content:center}
 .rkt{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -1408,10 +1411,15 @@ function queueResult(T){
 let sending = null;
 function sendPend(){
   const p = store.get('pend', null);
-  if(!p || !Cuenta || !Cuenta.user || !Cuenta.apodo) return Promise.resolve(null);
+  if(!p || !Cuenta) return Promise.resolve(null);
+  // con cuenta (y apodo de la cuenta) o, sin sesión, con el apodo de este navegador
+  const conCuenta = Cuenta.user && Cuenta.apodo, conApodo = !Cuenta.user && Cuenta.apodoLocal;
+  if(!conCuenta && !conApodo) return Promise.resolve(null);
   if(p.dia < addDays(dayKey(), -1)){ store.del('pend'); return Promise.resolve(null); } // ya no se acepta
   if(sending) return sending;
-  sending = rpc('copa_enviar', {p_dia:p.dia, p_reach:p.reach, p_media:p.media, p_emojis:p.emojis, p_formacion:p.formacion, p_equipo:p.equipo})
+  const args = {p_dia:p.dia, p_reach:p.reach, p_media:p.media, p_emojis:p.emojis, p_formacion:p.formacion, p_equipo:p.equipo};
+  if(!conCuenta){ args.p_device = Cuenta.device(); args.p_apodo = Cuenta.apodoLocal; }
+  sending = rpc('copa_enviar', args)
     .then(r=>{
       const st = loadStats(), h = st.dia.hist[p.dia];
       if(h){ h.puesto = r.puesto; h.total = r.total; store.set('stats', st); }
@@ -1420,29 +1428,36 @@ function sendPend(){
     .finally(()=>{ sending = null; });
   return sending;
 }
-// bloque chico debajo del resultado: entrar con Google, elegir apodo, enviar y mostrar el puesto
-function rkInline(el){
+// bloque chico debajo del resultado: entrar con Google o con apodo, enviar y mostrar el puesto
+function rkInline(el, aviso){
   if(!el || MODE.kind!=='dia') return;
   const h = dayResult(MODE.day), p = store.get('pend', null);
   const link = ' · <button class="linkish" data-rk>Ver ranking</button>';
   const wire = ()=>el.querySelectorAll('[data-rk]').forEach(b=>b.onclick = ()=>openRank('dia'));
   if(h && h.puesto){ el.innerHTML = '<div class="rkmsg">🏅 Entraste al ranking: <b>'+h.puesto+'° de '+h.total+'</b> al terminar'+link+'</div>'; wire(); return; }
+  if(h && !p && Cuenta && Cuenta.user){ el.innerHTML = '<div class="rkmsg">🏅 Ya estás en el ranking de hoy'+link+'</div>'; wire(); return; }
   if(!p || p.dia!==MODE.day || !Cuenta){ el.innerHTML = ''; return; }
-  const ask = (msg, label, fn)=>{
-    el.innerHTML = '<div class="rkmsg">'+msg+'</div><div class="rkform"><button class="btn" type="button">'+label+'</button></div>';
-    el.querySelector('.rkform button').onclick = fn;
+  const conApodo =()=>Cuenta.pedirApodoLocal().then(a=>{ if(a) rkAll(); });
+  const ask = (msg, botones)=>{
+    el.innerHTML = '<div class="rkmsg">'+msg+'</div><div class="rkform">'+botones.map((b,i)=>'<button class="btn'+(i ? ' alt' : '')+'" type="button">'+b[0]+'</button>').join('')+'</div>';
+    el.querySelectorAll('.rkform button').forEach((b,i)=>b.onclick = botones[i][1]);
   };
   const go = ()=>{
     el.innerHTML = '<div class="rkmsg">Enviando al ranking…</div>';
     sendPend().then(r=>{ if(r) rkAll(); else rkInline(el); })
       .catch(e=>{
-        if(/sin apodo/.test(e.message)) ask('🏅 Elegí tu apodo para entrar al ranking de hoy', 'Elegir apodo', ()=>Cuenta.pedirApodo());
+        if(/sin apodo/.test(e.message)) ask('🏅 Elegí tu apodo para entrar al ranking de hoy', [['Elegir apodo', ()=>Cuenta.pedirApodo()]]);
+        else if(/apodo invalido/.test(e.message)){ Cuenta.olvidarApodoLocal(); rkInline(el, 'Ese apodo no se puede usar. Probá con otro.'); }
         else { el.innerHTML = '<div class="rkmsg">No se pudo conectar con el ranking. <button class="linkish" id="rkRetry">Reintentar</button></div>'; el.querySelector('#rkRetry').onclick = go; }
       });
   };
-  if(!Cuenta.user) ask('🏅 <b>Entrá al ranking de hoy</b> con tu cuenta de Google', 'Entrar con Google', ()=>Cuenta.entrar());
-  else if(!Cuenta.apodo) ask('🏅 Elegí tu apodo para entrar al ranking de hoy', 'Elegir apodo', ()=>Cuenta.pedirApodo());
-  else go();
+  if(Cuenta.user){
+    if(Cuenta.apodo) go(); else ask('🏅 Elegí tu apodo para entrar al ranking de hoy', [['Elegir apodo', ()=>Cuenta.pedirApodo()]]);
+  } else if(Cuenta.apodoLocal) go();
+  else ask(aviso || '🏅 <b>Entrá al ranking de hoy</b>', [
+    ['Entrar con Google', ()=>Cuenta.pedirEntrar(true).then(r=>{ if(r==='apodo') conApodo(); })],
+    ['Con apodo', conApodo]
+  ]);
 }
 // el mismo bloque aparece en el resultado, en la pantalla de "ya jugaste hoy" y en el pop-up de compartir:
 // cuando se manda desde uno, se actualizan todos
@@ -1474,18 +1489,18 @@ async function openRank(tab){
   try{
     let body = '';
     if(RK==='dia'){
-      const [rows, sum] = await Promise.all([rpc('copa_ranking_dia', {p_dia:today}), rpc('copa_resumen_dia', {p_dia:today})]);
+      const [rows, sum] = await Promise.all([rpc('copa_ranking_dia', {p_dia:today, p_device:Cuenta.device()}), rpc('copa_resumen_dia', {p_dia:today})]);
       const top = sum && sum.top, pj = top && D.jugadores[top.id];
       body += '<div class="comm"><div><b>'+(sum.total||0)+'</b>jugaron hoy</div><div><b>'+(sum.total ? Math.round(sum.campeones*100/sum.total) : 0)+'%</b>salió campeón</div>'+
         '<div><b>'+(pj ? esc(pj.n.split(' ').slice(-1)[0])+' <small>'+esc(String(top.y).slice(-2))+'\'</small>' : '–')+'</b>el más elegido</div></div>';
       body += rows.length ? table(rows, r=>'<span class="em">'+esc(r.emojis)+'</span>', r=>'<b>'+r.media+'</b>') : '<p class="empty">Todavía nadie entró al ranking de hoy. ¡Podés ser el primero!</p>';
       body += '<p class="hint" style="margin:0">Primero quién llegó más lejos, después la media del once y, si siguen empatados, quién terminó antes.</p>';
     } else {
-      const rows = await rpc('copa_ranking_semana');
+      const rows = await rpc('copa_ranking_semana', {p_device:Cuenta.device()});
       body += rows.length ? table(rows, r=>r.dias+(r.dias==1?' día':' días'), r=>'<b>'+r.puntos+'</b> pts') : '<p class="empty">Todavía no hay resultados esta semana.</p>';
       body += '<p class="hint" style="margin:0">De lunes a domingo: 1 punto por ronda superada en cada Copa del Día y 10 por salir campeón.</p>';
     }
-    if(Cuenta && !Cuenta.user) body += '<p class="hint" style="margin:0">Para aparecer en el ranking, <button class="linkish" id="rkLogin">entrá con Google</button>.</p>';
+    body += '<p class="hint" style="margin:0">✓ entró con su cuenta de Google.'+(Cuenta && !Cuenta.user ? ' <button class="linkish" id="rkLogin">Entrá vos también</button>.' : '')+'</p>';
     if(!$('rank').classList.contains('on')) return;
     box.innerHTML = head+body+foot; wire();
     if($('rkLogin')) $('rkLogin').onclick = ()=>Cuenta.pedirEntrar();
@@ -1497,7 +1512,7 @@ function table(rows, mid, right){
   let h = '<table class="rkt">', last = 0;
   for(const r of rows){
     if(r.puesto > last+1 && last>=20) h += '<tr class="sep"><td colspan="4">⋯</td></tr>';
-    h += '<tr'+(r.yo?' class="yo"':'')+'><td>'+r.puesto+'</td><td>'+esc(r.apodo)+(r.yo?' <small>(vos)</small>':'')+'</td><td class="r">'+mid(r)+'</td><td class="r">'+right(r)+'</td></tr>';
+    h += '<tr'+(r.yo?' class="yo"':'')+'><td>'+r.puesto+'</td><td>'+esc(r.apodo)+(r.cuenta?' <span class="ck" title="Entró con Google">✓</span>':'')+(r.yo?' <small>(vos)</small>':'')+'</td><td class="r">'+mid(r)+'</td><td class="r">'+right(r)+'</td></tr>';
     last = r.puesto;
   }
   return h+'</table>';
