@@ -424,6 +424,15 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
 .sheet .btn{font-size:18px;padding:12px 10px}
 .sheet .btn.dare{width:100%;background:#25d366;box-shadow:0 4px 0 #128c4a;color:#fff;font-size:17px}
 .sheet .tip.warn{background:#fff4d6;color:#6b4e00;border-radius:10px;padding:8px 10px}
+/* apodo y ranking de la Copa del Día dentro del pop-up de compartir */
+#sheet .box2{overflow-y:auto}
+.storyrk{display:none;width:100%;background:var(--sky2);color:var(--night);border-radius:12px;padding:8px 12px 10px;text-align:center}
+#sheet.rkon .storyrk{display:block}
+#sheet.rkon .slides{width:min(100%,calc(min(44vh,600px)*9/16));width:min(100%,calc(min(44dvh,600px)*9/16))}
+.storyrk .rkmsg{margin-top:0;font-size:14px}
+.storyrk .rkmsg b{color:var(--royal)}
+.storyrk .rkform{margin-top:6px}
+.storyrk .rkform .btn{background:var(--royal);color:#fff;font-size:16px;padding:10px 14px}
 .mbar .mi.how b{font-family:'Barlow Condensed';font-size:19px;letter-spacing:.5px;text-transform:uppercase;color:var(--royal)}
 .mbar .mi.how small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* modos: libre, Copa del Día y desafío */
@@ -603,6 +612,7 @@ body.daydone .game,body.daydone #copa{display:none!important}
 <div class="mbar" id="mbar"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Imagen para compartir">
   <div class="box2">
+    <div class="storyrk" id="storyRk"></div>
     <div class="dots" id="dots"><button class="on" data-i="0">Mi once</button><button data-i="1">Mi cuadro</button></div>
     <div class="slides" id="slides">
       <img alt="Resumen de tu Copa para compartir">
@@ -1442,7 +1452,7 @@ function rkInline(el){
   };
   const go = ()=>{
     el.innerHTML = '<div class="rkmsg">Enviando al ranking…</div>';
-    sendPend().then(r=>{ if(r) rkInline(el); else form(); })
+    sendPend().then(r=>{ if(r) rkAll(); else form(); })
       .catch(e=>{
         if(/apodo/.test(e.message)){ store.del('apodo'); form('Ese apodo no se puede usar. Probá con otro (letras, números y espacios).'); }
         else { el.innerHTML = '<div class="rkmsg">No se pudo conectar con el ranking. <button class="linkish" id="rkRetry">Reintentar</button></div>'; el.querySelector('#rkRetry').onclick = go; }
@@ -1450,11 +1460,22 @@ function rkInline(el){
   };
   if(store.get('apodo', null)) go(); else form();
 }
+// el mismo bloque aparece en el resultado, en la pantalla de "ya jugaste hoy" y en el pop-up de compartir:
+// cuando se manda desde uno, se actualizan todos
+function rkAll(){ ['rk','rkd','storyRk'].forEach(id=>rkInline($(id))); }
+// en el pop-up de compartir (se abre solo al terminar) se pide el apodo arriba de la imagen
+function rkStory(){
+  const el = $('storyRk');
+  el.innerHTML = '';
+  if(MODE.kind==='dia' && story && story.T && story.T.done) rkInline(el);
+  $('sheet').classList.toggle('rkon', el.innerHTML!=='');
+}
 
 // ventana del ranking: hoy y la semana, con datos de la comunidad
 let RK = 'dia';
 async function openRank(tab){
   RK = tab || RK;
+  $('sheet').classList.remove('on'); // si se abre desde el pop-up de compartir, no quedan dos ventanas encimadas
   const today = dayKey(), box = $('rbox'), played = dayResult(today);
   $('rank').classList.add('on');
   const head = '<h3>Ranking · Copa del Día #'+dayNum(today)+'</h3>'+
@@ -1840,6 +1861,7 @@ function updateShareUi(){
 async function openStory(){
   if(!story) return;
   const st = story, imgs = $('slides').querySelectorAll('img');
+  rkStory();
   $('sheet').classList.add('on');
   imgs.forEach(i=>i.removeAttribute('src'));
   goSlide(0, false);
