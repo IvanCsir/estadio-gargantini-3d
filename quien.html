@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112063">
+<title>¿Quién es? · El jugador misterioso de la Lepra</title>
+<link rel="icon" type="image/png" href="escudo.png">
+<link rel="apple-touch-icon" href="escudo.png">
+<link rel="canonical" href="https://ivancsir.github.io/la-catedral/quien.html">
+<meta name="description" content="Un jugador de Independiente Rivadavia escondido por día. Tenés 6 intentos para adivinarlo con pistas de puesto, año, partidos y goles.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="La Catedral en 3D">
+<meta property="og:title" content="¿Quién es? · El jugador misterioso de la Lepra">
+<meta property="og:description" content="Un jugador de la Lepra escondido por día. 6 intentos. ¿Lo sacás?">
+<meta property="og:url" content="https://ivancsir.github.io/la-catedral/quien.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bone:#f5f3ec; --royal:#112063; --night:#0a1233; --sky:#4fa3e0; --sky2:#cfe6f8;
+  --card:#fffdf8; --line:#dcdad0; --muted:#5d6784; --ok:#1f8a4c; --near:#d9a521; --no:#7c8296;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bone);color:var(--night);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.top{background:linear-gradient(180deg,#071533,#112063);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px}
+.top img{height:46px;width:auto;display:block}
+.top .brand{font-family:'Barlow Condensed';font-weight:800;letter-spacing:2px;text-transform:uppercase;line-height:1;font-size:19px}
+.top .brand span{display:block;color:var(--sky);font-size:13px;letter-spacing:3px}
+.top a.back{margin-left:auto;color:#cfe0fa;text-decoration:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.3);padding:8px 14px;border-radius:999px;white-space:nowrap}
+.top a.back:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:760px;margin:0 auto;padding:22px 20px 50px}
+.kicker{margin:0 0 4px;font-family:'Barlow Condensed';font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--royal);font-size:15px}
+h1{margin:0 0 6px;font-family:'Barlow Condensed';font-weight:800;font-size:clamp(40px,8vw,60px);line-height:.95;text-transform:uppercase;color:var(--royal)}
+h1 span{color:var(--sky)}
+.lead{margin:0 0 14px;color:var(--muted);font-size:15px;line-height:1.5}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1.5px solid var(--royal);background:#fff;color:var(--royal);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600}
+.chip:hover{background:var(--sky2)}
+.bar .tag{margin-right:auto;font-family:'Barlow Condensed';font-weight:800;font-size:20px;letter-spacing:1px;text-transform:uppercase;color:var(--royal)}
+.bar .tag small{font-family:Inter;font-weight:600;font-size:13px;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.btn{border:0;border-radius:11px;padding:13px 16px;font-family:'Barlow Condensed';font-weight:800;letter-spacing:1.5px;text-transform:uppercase;font-size:20px;background:var(--royal);color:#fff;box-shadow:0 4px 0 var(--night);transition:transform .1s,box-shadow .1s;text-decoration:none;text-align:center;display:inline-block}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--night)}
+.btn.sky{background:var(--sky);box-shadow:0 4px 0 #2b78b3}
+.btn.ghost{background:transparent;color:var(--royal);border:1.5px solid var(--royal);box-shadow:none;font-size:16px;padding:10px 12px}
+/* foto misteriosa */
+.myst{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.ph{width:112px;height:112px;border-radius:50%;flex:none;overflow:hidden;position:relative;background:var(--sky2);border:3px solid var(--royal);display:grid;place-items:center}
+.ph img{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;object-position:top;background:#fff;transition:filter .6s}
+.ph .q{font:800 54px 'Barlow Condensed';color:var(--royal)}
+.myst .tx{flex:1;min-width:0}
+.myst h2{margin:0;font:800 28px/1 'Barlow Condensed';text-transform:uppercase;color:var(--royal);letter-spacing:.5px}
+.myst p{margin:5px 0 0;color:var(--muted);font-size:13.5px;line-height:1.4}
+.pips{display:flex;gap:5px;margin-top:9px}
+.pips i{width:22px;height:7px;border-radius:4px;background:#e3e0d5}
+.pips i.u{background:var(--royal)}
+.pips i.w{background:var(--ok)}
+.clue{margin-top:9px;font-size:13px;line-height:1.35;color:var(--muted)}
+.clue.on{display:inline-block;background:#fff4d6;border:1px solid #ecd9a0;color:#5c4500;border-radius:9px;padding:6px 10px;animation:pop .4s both}
+.clue.on b{color:var(--night)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+/* buscador */
+.search{position:relative;margin-bottom:14px}
+.search input{width:100%;font:600 17px Inter,system-ui,sans-serif;padding:14px 16px;border-radius:12px;border:2px solid var(--royal);background:#fff;color:var(--night);outline:none}
+.search input:focus{box-shadow:0 0 0 4px rgba(79,163,224,.3)}
+.search input:disabled{opacity:.5;border-color:var(--line)}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(10,18,51,.18);z-index:20;overflow:hidden;display:none;max-height:340px;overflow-y:auto}
+.sug.on{display:block}
+.sug button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px 12px;text-align:left;border-top:1px solid #efede6}
+.sug button:first-child{border-top:0}
+.sug button:hover,.sug button.act{background:var(--sky2)}
+.sug .av{width:34px;height:34px;border-radius:50%;background:var(--sky2);overflow:hidden;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--royal)}
+.sug .av,.gn .av{position:relative;display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--royal)}
+.sug .av img,.gn .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;background:#fff}
+.sug strong{display:block;font-size:14.5px}
+.sug small{color:var(--muted);font-size:12px}
+.sug .none{padding:12px;color:var(--muted);font-size:14px}
+/* intentos */
+.heads,.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.heads{margin:0 0 5px;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);text-align:center}
+.rows{display:flex;flex-direction:column;gap:10px}
+.gr{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:8px}
+.gn{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;font-size:14.5px}
+.gn .av{width:26px;height:26px;border-radius:50%;overflow:hidden;background:var(--sky2);flex:none}
+.gn small{font-weight:500;color:var(--muted);font-size:12px}
+.gr.win{border-color:var(--ok);box-shadow:0 0 0 2px rgba(31,138,76,.25)}
+.t{border-radius:9px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:var(--no);text-align:center;padding:4px 2px;animation:flip .45s both}
+.t b{font:800 22px/1 'Barlow Condensed';letter-spacing:.3px}
+.t span{font-size:10px;font-weight:600;opacity:.92;margin-top:2px;line-height:1.1}
+.t.ok{background:var(--ok)}
+.t.near{background:var(--near)}
+.t.x{background:#b9bccb}
+@keyframes flip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+.empty{border:2px dashed var(--line);border-radius:13px;height:58px}
+/* final */
+.end{display:none;background:var(--royal);color:#fff;border-radius:16px;padding:18px;margin:4px 0 16px;text-align:center}
+.end.on{display:block}
+.end.lost{background:#3a4166}
+.end h3{margin:0;font:800 34px/1 'Barlow Condensed';text-transform:uppercase;letter-spacing:1px}
+.end p{margin:8px 0 0;font-size:14.5px;line-height:1.45;color:#dbe4f7}
+.end .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+.end .facts div{background:rgba(255,255,255,.1);border-radius:10px;padding:7px 4px;font-size:11px;color:#c8d4ee;font-weight:600}
+.end .facts b{display:block;font:800 26px/1.05 'Barlow Condensed';color:#fff}
+.end .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.end .acts .btn{flex:1 1 160px}
+.end .btn.ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+.end .next{margin-top:12px;font-size:13px;color:#b9c8e6}
+.end .next b{font-variant-numeric:tabular-nums;color:#fff}
+/* hojas */
+.sheet{position:fixed;inset:0;z-index:100;background:rgba(5,10,30,.82);display:none;align-items:center;justify-content:center;padding:16px}
+.sheet.on{display:flex}
+.box2{background:var(--card);border-radius:18px;padding:18px;width:min(440px,100%);max-height:100%;overflow:auto}
+.box2 h3{margin:0 0 10px;font:800 28px/1 'Barlow Condensed';text-transform:uppercase;color:var(--royal)}
+.box2 p,.box2 li{font-size:14px;line-height:1.5;color:var(--night)}
+.box2 ul{padding-left:18px;margin:8px 0}
+.lg{display:flex;gap:6px;align-items:center;margin:4px 0;font-size:13.5px}
+.lg i{width:22px;height:22px;border-radius:6px;flex:none}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 14px}
+.nums div{background:var(--sky2);border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
+.nums b{display:block;font:800 28px/1.05 'Barlow Condensed';color:var(--royal)}
+.dist{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.dist div{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.dist span{width:14px;text-align:right}
+.dist i{display:block;height:20px;border-radius:5px;background:var(--royal);color:#fff;font-style:normal;font-size:12px;padding:0 6px;line-height:20px;text-align:right;min-width:24px}
+.dist i.hl{background:var(--ok)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--night);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:all .25s;z-index:200;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.pract{background:#fff4d6;border:1px solid #ecd9a0;border-radius:11px;padding:9px 12px;font-size:13.5px;margin-bottom:12px;display:none;color:#5c4500}
+.pract.on{display:block}
+footer.note{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.5}
+.legal{margin:0;background:#0b1d42;color:#c9d3e8;text-align:center;padding:22px 20px;font-size:12.5px;line-height:1.55}
+.legal p{max-width:760px;margin:0 auto}
+.legal .by{margin-top:8px;color:#8fa0c4;font-size:12px;letter-spacing:.3px}
+.legal .by strong{color:#fff;font-weight:600}
+@media (max-width:560px){
+  .top{padding:10px 14px}.top img{height:38px}.top .brand{font-size:16px}.top a.back{font-size:13px;padding:7px 11px}
+  .wrap{padding:16px 12px 40px}
+  .ph{width:88px;height:88px}.myst h2{font-size:24px}
+  .t{min-height:48px}.t b{font-size:18px}.t span{font-size:9px}
+  .heads{font-size:9px;letter-spacing:0}
+  .end .facts b{font-size:22px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="escudo.png" alt="Escudo de Independiente Rivadavia">
+  <div class="brand">¿Quién es?<span>el jugador misterioso</span></div>
+  <a class="back" href="juegos.html">← Más juegos</a>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Independiente Rivadavia · 2008 – 2026</p>
+  <h1>¿Quién es <span>el de hoy?</span></h1>
+  <p class="lead">Hay un jugador de la Lepra escondido, el mismo para todos. Escribí un nombre: cada intento te dice si te acercaste en puesto, año de llegada, temporadas, partidos, goles y edad. Tenés <b>6 intentos</b> y la foto se aclara con cada uno.</p>
+
+  <div class="bar">
+    <span class="tag" id="tag"></span>
+    <button class="chip" id="btnHelp">❓ Cómo se juega</button>
+    <button class="chip" id="btnStats">📊 Mis números</button>
+  </div>
+  <div class="pract" id="pract"></div>
+
+  <section class="myst">
+    <div class="ph" id="ph"><span class="q">?</span></div>
+    <div class="tx">
+      <h2 id="mt">¿Quién es?</h2>
+      <p id="mp">La foto se va aclarando con cada intento.</p>
+      <div class="pips" id="pips"></div>
+      <div class="clue" id="clue"></div>
+    </div>
+  </section>
+
+  <div class="end" id="end"></div>
+
+  <div class="search" id="searchBox">
+    <input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Escribí el nombre de un jugador…" aria-label="Nombre del jugador">
+    <div class="sug" id="sug" role="listbox"></div>
+  </div>
+
+  <div class="heads"><div>Puesto</div><div>Llegó</div><div>Tempor.</div><div>Partidos</div><div>Goles</div><div>Edad al llegar</div></div>
+  <div class="rows" id="rows"></div>
+
+  <footer class="note">
+    Datos: Transfermarkt (temporadas 2008 a 2026). Partidos y goles son los que registra Transfermarkt con la Lepra en esas temporadas, que en algunos años están incompletos. El puesto es en el que más minutos jugó. Es un juego de fans, sin relación oficial con el club.
+  </footer>
+</main>
+
+<footer class="legal">
+  <p>La Catedral en 3D no está afiliada, patrocinada ni respaldada por ninguna liga, federación ni club. Los escudos y marcas pertenecen a sus dueños y se muestran solo para identificar a los equipos.</p>
+  <p class="by">Desarrollado por <strong>Iván Freiberg</strong></p>
+</footer>
+
+<div class="sheet" id="help" role="dialog" aria-modal="true" aria-label="Cómo se juega"><div class="box2">
+  <h3>Cómo se juega</h3>
+  <p>Adiviná el jugador de Independiente Rivadavia escondido. Hay uno nuevo cada día a las 0 h (hora argentina), igual para todos.</p>
+  <div class="lg"><i style="background:var(--ok)"></i> Verde: es exacto.</div>
+  <div class="lg"><i style="background:var(--near)"></i> Amarillo: estás cerca.</div>
+  <div class="lg"><i style="background:var(--no)"></i> Gris: lejos.</div>
+  <ul>
+    <li><b>Puesto</b>: amarillo si es de la misma línea (arquero, defensor, volante o delantero).</li>
+    <li><b>Llegó</b>: primera temporada en la Lepra. Amarillo a 2 años o menos.</li>
+    <li><b>Temporadas</b>: cuántas jugó. Amarillo a 1 o menos.</li>
+    <li><b>Partidos</b>: amarillo a 10 o menos. <b>Goles</b>: amarillo a 3 o menos.</li>
+    <li><b>Edad al llegar</b>: amarillo a 2 años o menos.</li>
+    <li>La flecha ▲ dice que el misterioso tiene <b>más</b>; ▼, que tiene <b>menos</b>.</li>
+    <li>Si fallás 3 veces, se destapa <b>de qué club llegó</b> a la Lepra.</li>
+  </ul>
+  <button class="btn" style="width:100%" data-close>¡Dale!</button>
+</div></div>
+<div class="sheet" id="stats" role="dialog" aria-modal="true" aria-label="Mis números"><div class="box2" id="sbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="copa-datos.js"></script>
+<script>
+(function(){
+const D = window.COPA_DATOS;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const initials = s => s.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+// ---------- azar con semilla (el mismo que la Copa) ----------
+function hashStr(s){ let h = 1779033703 ^ s.length; for(let i=0;i<s.length;i++){ h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h<<13 | h>>>19; } h = Math.imul(h ^ h>>>16, 2246822507); h = Math.imul(h ^ h>>>13, 3266489909); return (h ^ h>>>16)>>>0; }
+function seeded(s){ let a = hashStr(s); return ()=>{ a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0) / 4294967296; }; }
+function shuffle(arr, r){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+
+// ---------- fechas (hora de Argentina) ----------
+const dayKey = d => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(d || new Date());
+const keyUTC = k => Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
+const addDays = (k, n) => new Date(keyUTC(k) + n*864e5).toISOString().slice(0,10);
+const DAY0 = '2026-12-18'; // ¿Quién es? #1
+const dayNum = k => Math.round((keyUTC(k) - keyUTC(DAY0))/864e5) + 1;
+
+const store = {
+  get(k, def){ try{ const v = localStorage.getItem('lepra.'+k); return v ? JSON.parse(v) : def; }catch(e){ return def; } },
+  set(k, v){ try{ localStorage.setItem('lepra.'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+// ---------- jugadores: la carrera de cada uno en la Lepra ----------
+const LINEA = {POR:'ARQ',DFC:'DEF',LI:'DEF',LD:'DEF',VOL:'MED',MC:'MED',MEI:'MED',EI:'DEL',ED:'DEL',DC:'DEL'};
+const PUESTO = {POR:'Arquero',DFC:'Defensor central',LI:'Lateral izquierdo',LD:'Lateral derecho',VOL:'Volante central',MC:'Mediocampista',MEI:'Enganche',EI:'Extremo izquierdo',ED:'Extremo derecho',DC:'Centrodelantero'};
+const P = {};
+for(const [y, lista] of Object.entries(D.temporadas)){
+  for(const [id,pos,,,pj,g,a,min,edad] of lista){
+    const j = D.jugadores[id]; if(!j) continue;
+    const p = P[id] || (P[id] = {id, n:j.n, img:j.img, years:[], pj:0, g:0, a:0, min:0, pm:{}, er:null});
+    p.years.push(+y); p.pj += pj; p.g += g; p.a += a; p.min += min;
+    p.pm[pos] = (p.pm[pos]||0) + min + 1;
+    if(edad && !p.er) p.er = [+y, edad];
+  }
+}
+const ALL = Object.values(P).map(p=>{
+  p.years.sort((a,b)=>a-b);
+  p.desde = p.years[0]; p.hasta = p.years[p.years.length-1]; p.temps = p.years.length;
+  p.pos = Object.entries(p.pm).sort((a,b)=>b[1]-a[1])[0][0];
+  p.edad = p.er ? p.er[1] - (p.er[0] - p.desde) : null;
+  p.k = norm(p.n);
+  p.rango = p.desde===p.hasta ? String(p.desde) : p.desde+'–'+p.hasta;
+  return p;
+}).sort((a,b)=>a.k.localeCompare(b.k));
+const BY = Object.fromEntries(ALL.map(p=>[p.id,p]));
+
+// misteriosos posibles: todos los jugadores que tienen foto
+const POOL = ALL.filter(p=>p.img).map(p=>p.id).sort((a,b)=>a-b);
+function mysteryOf(k){
+  const i = dayNum(k) - 1, n = POOL.length, ciclo = Math.floor(i / n);
+  return shuffle(POOL, seeded('QUIEN-'+ciclo))[((i % n) + n) % n];
+}
+
+// ---------- pistas ----------
+const TOL = {desde:2, temps:1, pj:10, g:3, edad:2};
+function compare(g, m){
+  const num = (key, show) => {
+    const a = g[key], b = m[key];
+    if(a==null || b==null) return {c:'x', v:'–'};
+    if(a===b) return {c:'ok', v:show(a)};
+    return {c: Math.abs(a-b)<=TOL[key] ? 'near' : 'no', v:show(a), ar: b>a ? '▲' : '▼'};
+  };
+  return [
+    {c: g.pos===m.pos ? 'ok' : LINEA[g.pos]===LINEA[m.pos] ? 'near' : 'no', v:g.pos, s:LINEA[g.pos]},
+    num('desde', v=>"'"+String(v).slice(2)),
+    num('temps', v=>v),
+    num('pj', v=>v),
+    num('g', v=>v),
+    num('edad', v=>v)
+  ];
+}
+const SQ = {ok:'🟩', near:'🟨', no:'⬛', x:'⬛'};
+const BLUR = [22, 17, 13, 9, 6, 3];
+const MAX = 6;
+const PISTA = 3; // intentos fallidos para destapar de qué club llegó
+const llegoDesde = m => {
+  const de = D.jugadores[m.id].de;
+  if(de==='Inferiores') return '🧳 Salió de las <b>inferiores de la Lepra</b>.';
+  if(de==='Libre') return '🧳 Llegó <b>libre</b>, sin club.';
+  if(de) return '🧳 Llegó desde <b>'+esc(de)+'</b>.';
+  return '🧳 No tenemos registrado de qué club llegó.';
+};
+
+// ---------- modo ----------
+const today = dayKey();
+const practica = new URLSearchParams(location.search).has('practica');
+let G; // {day, mid, guesses:[ids], done, won}
+
+function loadStats(){
+  const s = store.get('quien', null) || {};
+  return {jugadas:s.jugadas||0, ganadas:s.ganadas||0, racha:s.racha||0, max:s.max||0, ult:s.ult||null,
+    dist: Array.isArray(s.dist) && s.dist.length===MAX ? s.dist : Array(MAX).fill(0), hist:s.hist||{}};
+}
+const liveStreak = s => s.ult && (s.ult===today || s.ult===addDays(today,-1)) ? s.racha : 0;
+
+function start(){
+  if(practica){
+    G = {day:null, mid: POOL[Math.floor(Math.random()*POOL.length)], guesses:[], done:false, won:false};
+  } else {
+    const a = store.get('quienarm', null);
+    G = a && a.day===today && a.mid===mysteryOf(today) ? a : {day:today, mid:mysteryOf(today), guesses:[], done:false, won:false};
+  }
+  $('tag').innerHTML = practica ? 'Práctica <small>no cuenta para la racha</small>' : '#'+dayNum(today)+' <small>'+new Date(keyUTC(today)).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})+'</small>';
+  $('pract').classList.toggle('on', practica);
+  $('pract').innerHTML = practica ? '🎲 Estás en modo práctica: un jugador al azar. <a href="quien.html">Volver al del día</a>.' : '';
+  render(false);
+}
+
+function save(){ if(!practica) store.set('quienarm', G); }
+
+function finish(won){
+  G.done = true; G.won = won; save();
+  if(practica) return;
+  const s = loadStats();
+  if(s.hist[today]) return;
+  s.jugadas++;
+  if(won){ s.ganadas++; s.dist[G.guesses.length-1]++; }
+  s.racha = won ? (s.ult===addDays(today,-1) ? s.racha+1 : 1) : 0;
+  s.ult = won ? today : s.ult;
+  s.max = Math.max(s.max, s.racha);
+  s.hist[today] = {n:G.guesses.length, ok:won, sq:shareRows()};
+  const ks = Object.keys(s.hist).sort(); ks.slice(0, Math.max(0, ks.length-60)).forEach(k=>delete s.hist[k]);
+  store.set('quien', s);
+}
+
+function guess(id){
+  if(G.done || G.guesses.includes(id)) return;
+  G.guesses.push(id);
+  $('q').value = ''; hideSug();
+  const won = id===G.mid;
+  if(won || G.guesses.length>=MAX) finish(won); else save();
+  render(true);
+}
+
+// ---------- pintado ----------
+function avatar(p, cls){
+  return '<span class="'+cls+'">'+esc(initials(p.n))+(p.img ? '<img src="'+esc(p.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '')+'</span>';
+}
+function tileHtml(c, i, anim){
+  const st = anim ? ' style="animation-delay:'+(i*0.12)+'s"' : ' style="animation:none"';
+  const sub = c.ar ? c.ar : (c.s || '');
+  return '<div class="t '+c.c+'"'+st+'><b>'+esc(c.v)+'</b>'+(sub ? '<span>'+sub+'</span>' : '')+'</div>';
+}
+function render(animLast){
+  const m = BY[G.mid];
+  const ph = $('ph');
+  const blur = G.done ? 0 : BLUR[Math.min(G.guesses.length, MAX-1)];
+  ph.innerHTML = m.img
+    ? '<span class="q">?</span><img src="'+esc(m.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()" style="filter:blur('+blur+'px)'+(G.done?'':' grayscale(1)')+'">'
+    : '<span class="q">'+(G.done ? esc(initials(m.n)) : '?')+'</span>';
+  $('mt').textContent = G.done ? m.n : '¿Quién es?';
+  $('mp').innerHTML = G.done ? esc(PUESTO[m.pos])+' · '+m.rango : (G.guesses.length ? 'Te quedan <b>'+(MAX-G.guesses.length)+'</b> '+(MAX-G.guesses.length===1?'intento':'intentos')+'.'+(m.img ? ' La foto se aclara un poco más.' : '') : 'Hay '+ALL.length+' jugadores para elegir. '+(m.img ? 'La foto se aclara con cada intento.' : 'Este no tiene foto: vas a tener que sacarlo solo con las pistas.'));
+  const clue = $('clue'), abierta = G.done || G.guesses.length >= PISTA;
+  clue.className = 'clue' + (abierta ? ' on' : '');
+  clue.innerHTML = abierta ? llegoDesde(m) : '🔒 Si fallás '+PISTA+' veces, se destapa de qué club llegó a la Lepra.';
+  $('pips').innerHTML =Array.from({length:MAX}, (_,i)=>'<i class="'+(i<G.guesses.length ? (G.won && i===G.guesses.length-1 ? 'w' : 'u') : '')+'"></i>').join('');
+
+  const rows = G.guesses.map((id, gi)=>{
+    const p = BY[id], cs = compare(p, m), anim = animLast && gi===G.guesses.length-1;
+    return '<div class="gr'+(id===G.mid?' win':'')+'"><div class="gn">'+avatar(p,'av')+esc(p.n)+' <small>'+p.rango+'</small></div><div class="tiles">'+cs.map((c,i)=>tileHtml(c,i,anim)).join('')+'</div></div>';
+  }).reverse();
+  if(!G.done) for(let i=G.guesses.length;i<MAX;i++) rows.push('<div class="empty"></div>');
+  $('rows').innerHTML = rows.join('');
+
+  $('q').disabled = G.done;
+  $('searchBox').style.display = G.done ? 'none' : '';
+  renderEnd(animLast);
+}
+
+function renderEnd(anim){
+  const e = $('end');
+  if(!G.done){ e.className = 'end'; e.innerHTML = ''; return; }
+  const m = BY[G.mid], s = loadStats();
+  e.className = 'end on'+(G.won ? '' : ' lost');
+  const head = G.won ? ['¡Lo sacaste!', 'Era <b>'+esc(m.n)+'</b>, en '+G.guesses.length+(G.guesses.length===1?' intento':' intentos')+'.'] : ['¡Uh, no salió!', 'Era <b>'+esc(m.n)+'</b>.'];
+  const racha = !practica && liveStreak(s) ? ' 🔥 Racha: '+liveStreak(s)+(liveStreak(s)===1?' día':' días')+'.' : '';
+  e.innerHTML = '<h3>'+head[0]+'</h3><p>'+head[1]+racha+'</p>'+
+    '<div class="facts"><div><b>'+m.temps+'</b>'+(m.temps===1?'temporada':'temporadas')+'</div><div><b>'+m.pj+'</b>partidos</div><div><b>'+m.g+'</b>'+(m.g===1?'gol':'goles')+'</div><div><b>'+m.a+'</b>'+(m.a===1?'asistencia':'asistencias')+'</div></div>'+
+    '<div class="acts">'+
+      (practica ? '<button class="btn sky" id="eAgain">🎲 Otro de práctica</button>' : '<button class="btn sky" id="eShare">Compartir resultado</button>')+
+      '<a class="btn ghost" href="juegos.html">Más juegos</a>'+
+    '</div>'+
+    (practica ? '' : '<p class="next">Próximo jugador misterioso en <b id="cd"></b> · <a href="quien.html?practica" style="color:#fff">jugá uno de práctica</a></p>');
+  if($('eShare')) $('eShare').onclick = share;
+  if($('eAgain')) $('eAgain').onclick = ()=>{ start(); window.scrollTo({top:0,behavior:'smooth'}); };
+  tick();
+  if(anim) setTimeout(()=>e.scrollIntoView({behavior:'smooth', block:'center'}), 900);
+}
+
+// cuenta regresiva hasta las 0 h de Argentina (UTC-3, sin horario de verano)
+function tick(){
+  const el = $('cd'); if(!el) return;
+  const now = Date.now(), off = 3*36e5;
+  const next = (Math.floor((now - off)/864e5) + 1)*864e5 + off;
+  let t = Math.max(0, Math.floor((next - now)/1000));
+  const h = Math.floor(t/3600), mi = Math.floor(t%3600/60), se = t%60;
+  el.textContent = h+':'+String(mi).padStart(2,'0')+':'+String(se).padStart(2,'0');
+  if(t===0 && !practica) location.reload();
+}
+setInterval(tick, 1000);
+
+// ---------- compartir ----------
+const CANON = 'ivancsir.github.io/la-catedral/quien.html';
+const link = ()=>{
+  if(!/^https?:$/.test(location.protocol) || /claude|usercontent|localhost|127\.0\.0\.1/.test(location.host)) return 'https://'+CANON;
+  return location.origin + location.pathname;
+};
+const inApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger|Line\/|musical_ly|Bytedance|TikTok|Snapchat|Twitter/i.test(navigator.userAgent);
+function shareRows(){ const m = BY[G.mid]; return G.guesses.map(id=>compare(BY[id], m).map(c=>SQ[c.c]).join('')); }
+function share(){
+  const text = '¿Quién es? · Lepra #'+dayNum(today)+' · '+(G.won ? G.guesses.length : 'X')+'/'+MAX+'\n'+shareRows().join('\n')+'\n¿Lo sacás? '+link();
+  if(navigator.share && !inApp){
+    navigator.share({text}).catch(e=>{ if(!e || e.name!=='AbortError') copy(text); });
+  } else copy(text);
+}
+function copy(text){
+  const done = ()=>toast('Copiado. Pegalo en el grupo 📋');
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(done, ()=>window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank'));
+  else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+let tt;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('on'), 2200); }
+
+// ---------- buscador ----------
+let SUG = [], act = 0;
+function hideSug(){ $('sug').classList.remove('on'); SUG = []; }
+function showSug(){
+  const q = norm($('q').value.trim());
+  if(q.length<2){ hideSug(); return; }
+  const words = q.split(/\s+/);
+  SUG = ALL.filter(p=>!G.guesses.includes(p.id) && words.every(w=>p.k.split(/[\s-]+/).some(x=>x.startsWith(w)) || (w.length>=3 && p.k.includes(w))))
+    .sort((a,b)=>(b.k.startsWith(q)-a.k.startsWith(q)) || b.pj-a.pj).slice(0,8);
+  act = 0;
+  const box = $('sug');
+  box.innerHTML = SUG.length ? SUG.map((p,i)=>'<button type="button" role="option" data-id="'+p.id+'" class="'+(i===0?'act':'')+'">'+avatar(p,'av')+'<span><strong>'+esc(p.n)+'</strong><small>'+esc(PUESTO[p.pos])+' · '+p.rango+'</small></span></button>').join('') : '<div class="none">No hay ningún jugador con ese nombre.</div>';
+  box.classList.add('on');
+}
+$('q').addEventListener('input', showSug);
+$('q').addEventListener('keydown', e=>{
+  const btns = [...$('sug').querySelectorAll('button')];
+  if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+    if(!btns.length) return; e.preventDefault();
+    act = (act + (e.key==='ArrowDown'?1:-1) + btns.length) % btns.length;
+    btns.forEach((b,i)=>b.classList.toggle('act', i===act)); btns[act].scrollIntoView({block:'nearest'});
+  } else if(e.key==='Enter'){
+    e.preventDefault(); if(SUG[act]) guess(SUG[act].id);
+  } else if(e.key==='Escape') hideSug();
+});
+$('sug').addEventListener('mousedown', e=>e.preventDefault());
+$('sug').addEventListener('click', e=>{ const b = e.target.closest('button[data-id]'); if(b) guess(b.dataset.id); });
+document.addEventListener('click', e=>{ if(!e.target.closest('#searchBox')) hideSug(); });
+
+// ---------- hojas ----------
+function openSheet(id){ $(id).classList.add('on'); }
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click', e=>{ if(e.target===s || e.target.closest('[data-close]')) s.classList.remove('on'); }));
+$('btnHelp').onclick = ()=>openSheet('help');
+$('btnStats').onclick = ()=>{
+  const s = loadStats(), mx = Math.max(1, ...s.dist), hoy = s.hist[today];
+  $('sbox').innerHTML = '<h3>Mis números</h3>'+
+    '<div class="nums"><div><b>'+s.jugadas+'</b>jugados</div><div><b>'+(s.jugadas ? Math.round(100*s.ganadas/s.jugadas) : 0)+'%</b>acertados</div><div><b>'+liveStreak(s)+'</b>🔥 racha</div><div><b>'+s.max+'</b>mejor racha</div></div>'+
+    '<p style="margin:0 0 6px;font-weight:700;color:var(--royal)">En cuántos intentos lo sacaste</p>'+
+    '<div class="dist">'+s.dist.map((v,i)=>'<div><span>'+(i+1)+'</span><i class="'+(hoy && hoy.ok && hoy.n===i+1 ? 'hl' : '')+'" style="width:'+(8+92*v/mx)+'%">'+v+'</i></div>').join('')+'</div>'+
+    (s.jugadas ? '' : '<p style="color:var(--muted)">Todavía no jugaste ninguno en este celular.</p>')+
+    '<button class="btn" style="width:100%" data-close>Cerrar</button>';
+  openSheet('stats');
+};
+
+start();
+if(!practica && !store.get('quienvisto', false)){ store.set('quienvisto', true); openSheet('help'); }
+})();
+</script>
+</body>
+</html>

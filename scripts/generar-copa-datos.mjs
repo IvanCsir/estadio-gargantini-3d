@@ -244,6 +244,8 @@ if (ESCRIBIR || iSalida >= 0) {
     for (const j of lista) {
       const prev = anterior.jugadores[j.id];
       jugadores[j.id] = { n: j.n, img: j.img || (prev && prev.img) || null };
+      // club de llegada: lo agrega scripts/generar-llegadas.mjs
+      if (prev && prev.de) jugadores[j.id].de = prev.de;
     }
   }
   const salida = { jugadores, temporadas, clubes: anterior.clubes };

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112063">
+<title>Los juegos de la Catedral · Independiente Rivadavia</title>
+<link rel="icon" type="image/png" href="escudo.png">
+<link rel="apple-touch-icon" href="escudo.png">
+<link rel="canonical" href="https://ivancsir.github.io/la-catedral/juegos.html">
+<meta name="description" content="Juegos diarios de Independiente Rivadavia: adiviná el jugador misterioso y armá tu once histórico para ganar la Copa.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="La Catedral en 3D">
+<meta property="og:title" content="Los juegos de la Catedral">
+<meta property="og:description" content="¿Quién es? y la Copa del Día: juegos nuevos de la Lepra todos los días.">
+<meta property="og:url" content="https://ivancsir.github.io/la-catedral/juegos.html">
+<meta property="og:image" content="https://ivancsir.github.io/la-catedral/copa-og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bone:#f5f3ec;--royal:#112063;--night:#0a1233;--sky:#4fa3e0;--sky2:#cfe6f8;--card:#fffdf8;--line:#dcdad0;--muted:#5d6784;--ok:#1f8a4c;--gold:#d9a521}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bone);color:var(--night);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.top{background:linear-gradient(180deg,#071533,#112063);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px}
+.top img{height:46px;width:auto;display:block}
+.top .brand{font-family:'Barlow Condensed';font-weight:800;letter-spacing:2px;text-transform:uppercase;line-height:1;font-size:19px}
+.top .brand span{display:block;color:var(--sky);font-size:13px;letter-spacing:3px}
+.top a.back{margin-left:auto;color:#cfe0fa;text-decoration:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.3);padding:8px 14px;border-radius:999px;white-space:nowrap}
+.top a.back:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:900px;margin:0 auto;padding:26px 20px 50px}
+.kicker{margin:0 0 4px;font-family:'Barlow Condensed';font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--royal);font-size:15px}
+h1{margin:0 0 6px;font-family:'Barlow Condensed';font-weight:800;font-size:clamp(42px,8vw,66px);line-height:.95;text-transform:uppercase;color:var(--royal)}
+h1 span{color:var(--sky)}
+.lead{margin:0 0 6px;color:var(--muted);font-size:15px;line-height:1.5}
+.clock{margin:0 0 20px;font-size:13.5px;color:var(--muted)}
+.clock b{color:var(--royal);font-variant-numeric:tabular-nums}
+.sec{margin:22px 0 10px;font-family:'Barlow Condensed';font-weight:800;font-size:22px;letter-spacing:1.5px;text-transform:uppercase;color:var(--royal)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s,border-color .12s;overflow:hidden}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(10,18,51,.12);border-color:var(--sky)}
+.card.daily{background:linear-gradient(160deg,#112063,#1d3590);color:#fff;border:0}
+.card .ic{font-size:34px;line-height:1}
+.card h2{margin:0;font:800 30px/1 'Barlow Condensed';text-transform:uppercase;letter-spacing:.5px;color:var(--royal)}
+.card.daily h2{color:#fff}
+.card p{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+.card.daily p{color:#c9d6f2}
+.card .st{margin-top:auto;padding-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:600}
+.pill{border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}
+.pill.todo{background:var(--gold);color:#3a2a00}
+.pill.ok{background:#2fae67;color:#fff}
+.pill.bad{background:rgba(255,255,255,.18);color:#fff}
+.pill.streak{background:rgba(255,255,255,.14);color:#fff}
+.card:not(.daily) .pill.streak{background:var(--sky2);color:var(--royal)}
+.card .em{letter-spacing:1px}
+.card .go{position:absolute;right:16px;top:16px;font:800 15px 'Barlow Condensed';letter-spacing:1.5px;text-transform:uppercase;opacity:.75}
+.legal{margin:0;background:#0b1d42;color:#c9d3e8;text-align:center;padding:22px 20px;font-size:12.5px;line-height:1.55}
+.legal p{max-width:760px;margin:0 auto}
+.legal .by{margin-top:8px;color:#8fa0c4;font-size:12px}
+.legal .by strong{color:#fff;font-weight:600}
+@media (max-width:640px){
+  .top{padding:10px 14px}.top img{height:38px}.top .brand{font-size:16px}.top a.back{font-size:13px;padding:7px 11px}
+  .wrap{padding:18px 12px 40px}
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="escudo.png" alt="Escudo de Independiente Rivadavia">
+  <div class="brand">Los juegos<span>de la Catedral</span></div>
+  <a class="back" href="index.html">← Estadio 3D</a>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Independiente Rivadavia · juegos de hinchas</p>
+  <h1>Los juegos <span>de la Catedral</span></h1>
+  <p class="lead">Todos los días hay un jugador misterioso y una Copa nueva, iguales para todos. Jugá, mantené la racha y compartí el resultado con el grupo.</p>
+  <p class="clock">Juegos nuevos en <b id="cd">–</b> (0 h, hora argentina)</p>
+
+  <div class="sec">Del día</div>
+  <div class="grid">
+    <a class="card daily" href="quien.html">
+      <span class="go">Jugar →</span>
+      <span class="ic">🕵️</span>
+      <h2>¿Quién es?</h2>
+      <p>Adiviná el jugador de la Lepra escondido en 6 intentos, con pistas de puesto, año, partidos y goles.</p>
+      <div class="st" id="stQuien"></div>
+    </a>
+    <a class="card daily" href="copa.html?dia">
+      <span class="go">Jugar →</span>
+      <span class="ic">🏆</span>
+      <h2>Copa del Día</h2>
+      <p>Mismos planteles y misma Copa para todos. Armá tu once histórico y llegá lo más lejos posible.</p>
+      <div class="st" id="stCopa"></div>
+    </a>
+  </div>
+
+  <div class="sec">Cuando quieras</div>
+  <div class="grid">
+    <a class="card" href="copa.html">
+      <span class="go">Jugar →</span>
+      <span class="ic">🎲</span>
+      <h2>Copa libre</h2>
+      <p>Sorteá planteles desde 2008, armá tu once y jugá la Copa Argentina todas las veces que quieras.</p>
+    </a>
+    <a class="card" href="quien.html?practica">
+      <span class="go">Jugar →</span>
+      <span class="ic">🎯</span>
+      <h2>¿Quién es? · Práctica</h2>
+      <p>Un jugador misterioso al azar, sin límite. Ideal para entrenar antes del del día.</p>
+    </a>
+    <a class="card" href="index.html">
+      <span class="go">Ver →</span>
+      <span class="ic">🏟️</span>
+      <h2>La Catedral en 3D</h2>
+      <p>Recorré el estadio Bautista Gargantini tribuna por tribuna.</p>
+    </a>
+  </div>
+</main>
+
+<footer class="legal">
+  <p>La Catedral en 3D no está afiliada, patrocinada ni respaldada por ninguna liga, federación ni club. Los escudos y marcas pertenecen a sus dueños y se muestran solo para identificar a los equipos.</p>
+  <p class="by">Desarrollado por <strong>Iván Freiberg</strong></p>
+</footer>
+
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const dayKey = d => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(d || new Date());
+const keyUTC = k => Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
+const addDays = (k, n) => new Date(keyUTC(k) + n*864e5).toISOString().slice(0,10);
+const get = k => { try{ const v = localStorage.getItem('lepra.'+k); return v ? JSON.parse(v) : null; }catch(e){ return null; } };
+const today = dayKey(), ayer = addDays(today, -1);
+const live = (ult, racha) => ult && (ult===today || ult===ayer) ? racha : 0;
+const streak = n => n ? '<span class="pill streak">🔥 '+n+(n===1?' día':' días')+'</span>' : '';
+const ROUNDS = ['32avos','16avos','Octavos','Cuartos','Semifinal','Final'];
+
+// ¿Quién es?
+const q = get('quien') || {}, qh = (q.hist||{})[today], qa = get('quienarm');
+$('stQuien').innerHTML =
+  (qh ? (qh.ok ? '<span class="pill ok">✓ Lo sacaste en '+qh.n+'/6</span>' : '<span class="pill bad">✗ Hoy no salió</span>')
+      : qa && qa.day===today && qa.guesses && qa.guesses.length ? '<span class="pill todo">En juego · '+qa.guesses.length+'/6</span>'
+      : '<span class="pill todo">Te falta jugar hoy</span>') + streak(live(q.ult, q.racha||0));
+
+// Copa del Día
+const c = (get('stats') || {}).dia || {}, ch = (c.hist||{})[today];
+$('stCopa').innerHTML =
+  (ch ? '<span class="pill '+(ch.reach===6?'ok':'bad')+'">'+(ch.reach===6 ? '🏆 Campeón' : 'Afuera en '+ROUNDS[ch.reach])+'</span><span class="em">'+(ch.em||'')+'</span>'
+      : '<span class="pill todo">Te falta jugar hoy</span>') + streak(live(c.ult, c.racha||0));
+
+function tick(){
+  const now = Date.now(), off = 3*36e5, next = (Math.floor((now-off)/864e5)+1)*864e5 + off;
+  const t = Math.max(0, Math.floor((next-now)/1000));
+  $('cd').textContent = Math.floor(t/3600)+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  if(t===0) location.reload();
+}
+tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
