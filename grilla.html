@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#112063">
+<title>La grilla leprosa · Un jugador por casillero</title>
+<link rel="icon" type="image/png" href="escudo.png">
+<link rel="apple-touch-icon" href="escudo.png">
+<link rel="canonical" href="https://ivancsir.github.io/la-catedral/grilla.html">
+<meta name="description" content="Una grilla de 3x3 con pistas cruzadas: en cada casillero, nombrá un jugador de Independiente Rivadavia que cumpla las dos. Tenés 9 intentos y una grilla nueva por día.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="La Catedral en 3D">
+<meta property="og:title" content="La grilla leprosa · Un jugador por casillero">
+<meta property="og:description" content="9 casilleros, 9 intentos. ¿Cuántos jugadores de la Lepra te acordás?">
+<meta property="og:url" content="https://ivancsir.github.io/la-catedral/grilla.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bone:#f5f3ec; --royal:#112063; --night:#0a1233; --sky:#4fa3e0; --sky2:#cfe6f8;
+  --card:#fffdf8; --line:#dcdad0; --muted:#5d6784; --ok:#1f8a4c; --okbg:#e3f4ea; --gold:#d9a521; --bad:#c0392b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bone);color:var(--night);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.top{background:linear-gradient(180deg,#071533,#112063);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:14px}
+.top img{height:46px;width:auto;display:block}
+.top .brand{font-family:'Barlow Condensed';font-weight:800;letter-spacing:2px;text-transform:uppercase;line-height:1;font-size:19px}
+.top .brand span{display:block;color:var(--sky);font-size:13px;letter-spacing:3px}
+.top a.back{margin-left:auto;color:#cfe0fa;text-decoration:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.3);padding:8px 14px;border-radius:999px;white-space:nowrap}
+.top a.back:hover{background:rgba(255,255,255,.12)}
+.wrap{max-width:760px;margin:0 auto;padding:22px 20px 50px}
+.kicker{margin:0 0 4px;font-family:'Barlow Condensed';font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--royal);font-size:15px}
+h1{margin:0 0 6px;font-family:'Barlow Condensed';font-weight:800;font-size:clamp(40px,8vw,60px);line-height:.95;text-transform:uppercase;color:var(--royal)}
+h1 span{color:var(--sky)}
+.lead{margin:0 0 14px;color:var(--muted);font-size:15px;line-height:1.5}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.bar .tag{margin-right:auto;font-family:'Barlow Condensed';font-weight:800;font-size:20px;letter-spacing:1px;text-transform:uppercase;color:var(--royal)}
+.bar .tag small{font-family:Inter;font-weight:600;font-size:13px;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.btn{border:0;border-radius:11px;padding:13px 16px;font-family:'Barlow Condensed';font-weight:800;letter-spacing:1.5px;text-transform:uppercase;font-size:20px;background:var(--royal);color:#fff;box-shadow:0 4px 0 var(--night);transition:transform .1s,box-shadow .1s;text-decoration:none;text-align:center;display:inline-block}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--night)}
+.btn.sky{background:var(--sky);box-shadow:0 4px 0 #2b78b3}
+.btn.ghost{background:transparent;color:var(--royal);border:1.5px solid var(--royal);box-shadow:none;font-size:16px;padding:10px 12px}
+/* barra de opciones */
+.acts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font:700 13px Inter,system-ui,sans-serif;color:var(--royal);min-width:0;transition:border-color .12s,background .12s}
+.act:hover{border-color:var(--sky);background:var(--sky2)}
+.act .i{font-size:20px;line-height:1}
+.pract{background:#fff4d6;border:1px solid #ecd9a0;border-radius:11px;padding:9px 12px;font-size:13.5px;margin-bottom:12px;display:none;color:#5c4500}
+.pract.on{display:block}
+/* estado */
+.stat{display:flex;gap:8px;margin-bottom:12px}
+.stat div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.stat b{display:block;font:800 28px/1.05 'Barlow Condensed';color:var(--royal);letter-spacing:0}
+/* grilla */
+.board{display:grid;grid-template-columns:minmax(74px,.9fr) repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.hd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;background:var(--royal);color:#fff;border-radius:11px;padding:7px 4px;min-height:62px}
+.hd .ic{font-size:17px;line-height:1}
+.hd b{font:800 17px/1.05 'Barlow Condensed';letter-spacing:.3px;text-transform:uppercase;overflow-wrap:anywhere}
+.hd.row{min-height:0}
+.corner{display:grid;place-items:center}
+.corner img{width:46px;opacity:.9}
+.cell{position:relative;min-height:96px;border:2px dashed #c9c6b8;background:var(--card);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;text-align:center;color:var(--muted);transition:border-color .12s,background .12s,transform .1s}
+.cell:not(:disabled):hover{border-color:var(--sky);background:var(--sky2);transform:translateY(-1px)}
+.cell:disabled{cursor:default}
+.cell .plus{font:800 30px/1 'Barlow Condensed';color:#b5b3a8}
+.cell.ok{border:2px solid var(--ok);background:var(--okbg);color:var(--night);animation:pop .4s both}
+.cell .tick{font-size:22px;line-height:1;color:var(--ok);font-weight:800}
+.cell .nm{font:800 15px/1.05 'Barlow Condensed';text-transform:uppercase;letter-spacing:.3px;color:var(--night);overflow-wrap:anywhere}
+.cell .pt{font-size:11.5px;font-weight:800;color:var(--ok)}
+.cell.miss{border-style:solid;border-color:#d8b4ae;background:#fbeeec}
+.cell.miss .nm{color:#7a3b34}
+.cell.miss .pt{color:var(--muted);font-weight:600}
+.cell .eg{font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.cell.shake{animation:shake .4s}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+/* final */
+.end{display:none;background:var(--royal);color:#fff;border-radius:16px;padding:18px;margin:4px 0 16px;text-align:center}
+.end.on{display:block}
+.end h3{margin:0;font:800 34px/1 'Barlow Condensed';text-transform:uppercase;letter-spacing:1px}
+.end p{margin:8px 0 0;font-size:14.5px;line-height:1.45;color:#dbe4f7}
+.end .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.end .facts div{background:rgba(255,255,255,.1);border-radius:10px;padding:7px 4px;font-size:11px;color:#c8d4ee;font-weight:600}
+.end .facts b{display:block;font:800 26px/1.05 'Barlow Condensed';color:#fff}
+.end .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.end .acts .btn{flex:1 1 160px}
+.end .btn.ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+.end .next{margin-top:12px;font-size:13px;color:#b9c8e6}
+.end .next b{font-variant-numeric:tabular-nums;color:#fff}
+.end .next a{color:#fff}
+.giveup{display:block;margin:0 auto 6px;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline}
+/* hojas */
+.sheet{position:fixed;inset:0;z-index:100;background:rgba(5,10,30,.82);display:none;align-items:center;justify-content:center;padding:16px}
+.sheet.on{display:flex}
+.sheet.top2{align-items:flex-start;padding-top:8vh}
+.box2{background:var(--card);border-radius:18px;padding:18px;width:min(440px,100%);max-height:100%;overflow:auto}
+.box2 h3{margin:0 0 10px;font:800 28px/1 'Barlow Condensed';text-transform:uppercase;color:var(--royal)}
+.box2 p,.box2 li{font-size:14px;line-height:1.5;color:var(--night)}
+.box2 ul{padding-left:18px;margin:8px 0}
+.box2 table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+.box2 td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.box2 td:last-child{text-align:right;font-weight:800;color:var(--royal);white-space:nowrap}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 14px}
+.nums div{background:var(--sky2);border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
+.nums b{display:block;font:800 28px/1.05 'Barlow Condensed';color:var(--royal)}
+.pick .q{font:700 13px Inter;color:var(--muted);margin:0 0 4px}
+.pick .conds{font:800 22px/1.1 'Barlow Condensed';text-transform:uppercase;color:var(--royal);margin:0 0 10px}
+.pick .conds i{font-style:normal;color:var(--sky);padding:0 4px}
+.search{position:relative}
+.search input{width:100%;font:600 17px Inter,system-ui,sans-serif;padding:14px 16px;border-radius:12px;border:2px solid var(--royal);background:#fff;color:var(--night);outline:none}
+.search input:focus{box-shadow:0 0 0 4px rgba(79,163,224,.3)}
+.sug{margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow-y:auto;max-height:44vh;background:#fff}
+.sug button{display:block;width:100%;border:0;background:none;padding:9px 12px;text-align:left;border-top:1px solid #efede6}
+.sug button:first-child{border-top:0}
+.sug button:hover,.sug button.act{background:var(--sky2)}
+.sug strong{display:block;font-size:14.5px}
+.sug small{color:var(--muted);font-size:12px}
+.sug .none{padding:12px;color:var(--muted);font-size:14px}
+/* ranking */
+.rkq{margin-top:12px;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:14px;color:#fff}
+.rkq:empty{display:none}
+.rkbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.rkbtns .btn{flex:1 1 140px;font-size:16px;padding:10px 14px;box-shadow:none;background:#fff;color:var(--royal)}
+.rkbtns .btn.alt{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}
+.ck{color:var(--ok);font-weight:800}
+.linkish{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font-weight:700;cursor:pointer}
+.tabs{display:flex;justify-content:center;margin-bottom:10px}
+.seg{display:inline-flex;background:#e9e6dc;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--royal);color:#fff;box-shadow:0 2px 6px rgba(17,32,99,.25)}
+.comm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.comm div{background:var(--sky2);border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
+.comm b{display:block;font:800 24px/1.05 'Barlow Condensed';color:var(--royal)}
+.rkt{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}
+.rkt td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.rkt td:first-child{width:30px;font:800 17px 'Barlow Condensed';color:var(--muted)}
+.rkt td.r{text-align:right;white-space:nowrap}
+.rkt tr.yo td{background:#fff4d6;font-weight:700}
+.rkt tr.sep td{text-align:center;color:var(--muted);border:0;padding:2px}
+.rkt small{color:var(--muted);font-weight:500}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0 0 10px}
+.empty2{color:var(--muted);font-size:14px;text-align:center;padding:14px 0}
+.acts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.act .l{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){ .act{font-size:11.5px;padding:8px 2px} .act .i{font-size:18px} }
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--night);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:all .25s;z-index:200;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast.bad{background:var(--bad)}
+footer.note{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.5}
+.legal{margin:0;background:#0b1d42;color:#c9d3e8;text-align:center;padding:22px 20px;font-size:12.5px;line-height:1.55}
+.legal p{max-width:760px;margin:0 auto}
+.legal .by{margin-top:8px;color:#8fa0c4;font-size:12px;letter-spacing:.3px}
+.legal .by strong{color:#fff;font-weight:600}
+@media (max-width:560px){
+  .top{padding:10px 14px}.top img{height:38px}.top .brand{font-size:16px}.top a.back{font-size:13px;padding:7px 11px}
+  .wrap{padding:16px 10px 40px}
+  .board{gap:5px;grid-template-columns:minmax(88px,1.15fr) repeat(3,minmax(0,1fr))}
+  .hd b{font-size:13px;overflow-wrap:normal}.hd{padding:6px 3px}
+  .cell{min-height:84px}.cell .nm{font-size:13.5px}
+  .corner img{width:34px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="escudo.png" alt="Escudo de Independiente Rivadavia">
+  <div class="brand">La grilla<span>leprosa</span></div>
+  <a class="back" href="juegos.html">← Más juegos</a>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Independiente Rivadavia · 2008 – 2026</p>
+  <h1>La grilla <span>leprosa</span></h1>
+  <p class="lead">Nueve casilleros y nueve intentos. En cada uno tenés que nombrar a un jugador de la Lepra que cumpla <b>la pista de la fila y la de la columna</b> a la vez. Hay uno por día, igual para todos.</p>
+
+  <div class="bar"><span class="tag" id="tag"></span></div>
+  <nav class="acts4" aria-label="Opciones">
+    <button class="act" id="btnHelp" type="button"><span class="i">❓</span><span class="l">Cómo jugar</span></button>
+    <button class="act" id="btnRank" type="button"><span class="i">🏅</span><span class="l">Ranking</span></button>
+    <button class="act" id="btnStats" type="button"><span class="i">📊</span><span class="l">Mis números</span></button>
+    <button class="act" id="btnCuenta" type="button"><span class="i">👤</span><span class="l">Entrar</span></button>
+  </nav>
+  <div class="pract" id="pract"></div>
+
+  <div class="stat">
+    <div><b id="sTries">9</b>intentos</div>
+    <div><b id="sFill">0/9</b>casilleros</div>
+    <div><b id="sPts">0</b>puntos</div>
+  </div>
+
+  <div class="board" id="board"></div>
+  <button class="giveup" id="giveup" type="button">Terminar ahora</button>
+
+  <div class="end" id="end"></div>
+
+  <footer class="note">
+    Datos: Transfermarkt (temporadas 2008 a 2026). Los partidos, goles y asistencias son los que registra Transfermarkt con la Lepra en esas temporadas, que en algunos años están incompletos. El puesto es el que más jugó. Es un juego de fans, sin relación oficial con el club.
+  </footer>
+</main>
+
+<footer class="legal">
+  <p>La Catedral en 3D no está afiliada, patrocinada ni respaldada por ninguna liga, federación ni club. Los escudos y marcas pertenecen a sus dueños y se muestran solo para identificar a los equipos.</p>
+  <p class="by">Desarrollado por <strong>Iván Freiberg</strong></p>
+</footer>
+
+<div class="sheet" id="help" role="dialog" aria-modal="true" aria-label="Cómo se juega"><div class="box2">
+  <h3>Cómo se juega</h3>
+  <p>Tocá un casillero y escribí el nombre de un jugador de Independiente Rivadavia que cumpla <b>las dos pistas</b>: la de la fila (a la izquierda) y la de la columna (arriba).</p>
+  <ul>
+    <li>Tenés <b>9 intentos</b>. Cada jugador que probás gasta uno, acierte o no.</li>
+    <li>No podés usar el mismo jugador dos veces en la misma grilla.</li>
+    <li>Un casillero puede tener muchas respuestas o una sola: <b>cuanto más difícil, más puntos</b>.</li>
+    <li>Si te quedás sin intentos, los casilleros vacíos se muestran con un jugador de ejemplo.</li>
+  </ul>
+  <p>Hay una grilla nueva todos los días a las 0 h (hora argentina), igual para todos.</p>
+  <p style="margin-bottom:0"><b>Puntos:</b> cada acierto vale según cuántos jugadores cumplen las dos pistas de ese casillero.</p>
+  <table>
+    <tr><td>1 o 2 jugadores posibles (muy difícil)</td><td>30</td></tr>
+    <tr><td>3 a 5</td><td>20</td></tr>
+    <tr><td>6 a 10</td><td>12</td></tr>
+    <tr><td>11 o más (fácil)</td><td>6</td></tr>
+    <tr><td>Bonus: grilla completa, sin errores</td><td>+30</td></tr>
+  </table>
+  <p>Un error no resta puntos, pero gasta un intento. Con 9 intentos para 9 casilleros, completar la grilla es de leyenda.</p>
+  <button class="btn" style="width:100%" data-close>¡Dale!</button>
+</div></div>
+<div class="sheet" id="stats" role="dialog" aria-modal="true" aria-label="Mis números"><div class="box2" id="sbox"></div></div>
+<div class="sheet" id="rank" role="dialog" aria-modal="true" aria-label="Ranking de la grilla"><div class="box2" id="rbox"></div></div>
+<div class="sheet top2" id="pick" role="dialog" aria-modal="true" aria-label="Elegir jugador"><div class="box2 pick">
+  <p class="q">¿Qué jugador cumple las dos?</p>
+  <div class="conds" id="pconds"></div>
+  <div class="search"><input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Escribí el nombre de un jugador…" aria-label="Nombre del jugador"></div>
+  <div class="sug" id="sug" role="listbox"></div>
+  <button class="btn ghost" style="width:100%;margin-top:10px" data-close>Cancelar</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/cuenta.js"></script>
+<script src="copa-datos.js"></script>
+<script>
+(function(){
+const D = window.COPA_DATOS;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+// ---------- azar con semilla (el mismo que ¿Quién es? y la Copa) ----------
+function hashStr(s){ let h = 1779033703 ^ s.length; for(let i=0;i<s.length;i++){ h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h<<13 | h>>>19; } h = Math.imul(h ^ h>>>16, 2246822507); h = Math.imul(h ^ h>>>13, 3266489909); return (h ^ h>>>16)>>>0; }
+function seeded(s){ let a = hashStr(s); return ()=>{ a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0) / 4294967296; }; }
+function shuffle(arr, r){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+
+// ---------- fechas (hora de Argentina) ----------
+const dayKey = d => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(d || new Date());
+const keyUTC = k => Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
+const addDays = (k, n) => new Date(keyUTC(k) + n*864e5).toISOString().slice(0,10);
+const DAY0 = '2026-12-18'; // La grilla leprosa #1
+const dayNum = k => Math.round((keyUTC(k) - keyUTC(DAY0))/864e5) + 1;
+const store = {
+  get(k, def){ try{ const v = localStorage.getItem('lepra.'+k); return v ? JSON.parse(v) : def; }catch(e){ return def; } },
+  set(k, v){ try{ localStorage.setItem('lepra.'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+// ---------- jugadores: la carrera de cada uno en la Lepra ----------
+const PUESTO = {POR:'Arquero',DFC:'Defensor central',LI:'Lateral izquierdo',LD:'Lateral derecho',VOL:'Volante central',MC:'Mediocampista',MEI:'Enganche',EI:'Extremo izquierdo',ED:'Extremo derecho',DC:'Centrodelantero'};
+const P = {};
+for(const [y, lista] of Object.entries(D.temporadas)){
+  for(const [id,pos,,,pj,g,a,min,edad] of lista){
+    const j = D.jugadores[id]; if(!j) continue;
+    const p = P[id] || (P[id] = {id, n:j.n, de:j.de||'', years:[], pj:0, g:0, a:0, pm:{}, er:null});
+    p.years.push(+y); p.pj += pj; p.g += g; p.a += a;
+    p.pm[pos] = (p.pm[pos]||0) + min + 1;
+    if(edad && !p.er) p.er = [+y, edad];
+  }
+}
+const ALL = Object.values(P).map(p=>{
+  p.years.sort((a,b)=>a-b);
+  p.desde = p.years[0]; p.hasta = p.years[p.years.length-1]; p.temps = p.years.length;
+  p.pos = Object.entries(p.pm).sort((a,b)=>b[1]-a[1])[0][0];
+  p.edad = p.er ? p.er[1] - (p.er[0] - p.desde) : null;
+  p.k = norm(p.n);
+  p.rango = p.desde===p.hasta ? String(p.desde) : p.desde+'–'+p.hasta;
+  return p;
+}).sort((a,b)=>a.k.localeCompare(b.k));
+const BY = Object.fromEntries(ALL.map(p=>[p.id,p]));
+
+// ---------- pistas posibles ----------
+// Una grilla usa 6 pistas de 6 familias distintas, así ninguna fila repite el tipo de pista de una columna.
+const GRUPO = {POR:'Arquero', DFC:'Defensor', LI:'Defensor', LD:'Defensor', VOL:'Mediocampista', MC:'Mediocampista', MEI:'Mediocampista', EI:'Delantero', ED:'Delantero', DC:'Delantero'};
+const FAM = {pos:'🎽', anio:'📅', club:'🧳', gol:'⚽', pj:'👟', asi:'🅰️', temp:'⏳', edad:'🎂'};
+const CONDS = [];
+function addCond(fam, label, fn){
+  const ids = new Set(ALL.filter(fn).map(p=>p.id));
+  if(ids.size >= 2) CONDS.push({fam, label, ids, key:fam+':'+label});
+}
+for(const g of ['Arquero','Defensor','Mediocampista','Delantero']) addCond('pos', g, p=>GRUPO[p.pos]===g);
+for(let y=2008; y<=2025; y++) addCond('anio', 'Jugó en '+y, p=>p.years.includes(y));
+addCond('anio', 'Jugó en los 2010', p=>p.years.some(y=>y>=2010 && y<=2019));
+addCond('anio', 'Jugó en los 2020', p=>p.years.some(y=>y>=2020));
+{
+  const cuenta = {};
+  for(const p of ALL) if(p.de) cuenta[p.de] = (cuenta[p.de]||0) + 1;
+  for(const [de, n] of Object.entries(cuenta)){
+    if(n < 3) continue;
+    const label = de==='Inferiores' ? 'Salió de las inferiores' : de==='Libre' ? 'Llegó libre' : 'Llegó de '+de;
+    addCond('club', label, p=>p.de===de);
+  }
+}
+for(const n of [5,10,20]) addCond('gol', n+'+ goles con la Lepra', p=>p.g>=n);
+for(const n of [25,50,100,150]) addCond('pj', n+'+ partidos con la Lepra', p=>p.pj>=n);
+for(const n of [3,5,10]) addCond('asi', n+'+ asistencias con la Lepra', p=>p.a>=n);
+addCond('temp', 'Estuvo una sola temporada', p=>p.temps===1);
+addCond('temp', '3 o más temporadas', p=>p.temps>=3);
+addCond('temp', '5 o más temporadas', p=>p.temps>=5);
+addCond('edad', 'Llegó con 20 años o menos', p=>p.edad && p.edad<=20);
+addCond('edad', 'Llegó con 30 años o más', p=>p.edad && p.edad>=30);
+const FAMS = [...new Set(CONDS.map(c=>c.fam))];
+
+const inter = (a, b) => { const [s, t] = a.size <= b.size ? [a, b] : [b, a]; let n = 0; for(const x of s) if(t.has(x)) n++; return n; };
+const puntosPorN = n => n<=2 ? 30 : n<=5 ? 20 : n<=10 ? 12 : 6;
+
+function generar(semilla){
+  const r = seeded(semilla);
+  let mejor = null;
+  for(let i=0; i<4000; i++){
+    const fams = shuffle(FAMS, r).slice(0, 6);
+    const pick = fams.map(f=>{ const l = CONDS.filter(c=>c.fam===f); return l[Math.floor(r()*l.length)]; });
+    const rows = pick.slice(0,3), cols = pick.slice(3);
+    const counts = rows.map(a=>cols.map(b=>inter(a.ids, b.ids)));
+    const flat = counts.flat(), min = Math.min(...flat), duros = flat.filter(n=>n<=2).length;
+    const g = {rows, cols, counts};
+    if(min >= 2 && duros <= 3 && flat.filter(n=>n>=6).length >= 2) return g;
+    if(min >= 1 && (!mejor || min > mejor.min || (min === mejor.min && duros < mejor.duros))) mejor = {g, min, duros};
+  }
+  return mejor ? mejor.g : null;
+}
+
+// ---------- partida ----------
+const MAX = 9;
+const today = dayKey();
+const practica = new URLSearchParams(location.search).has('practica');
+let GR, G; // GR: la grilla; G: {day, sig, cells:{i:id}, wrong:[[i,id]], tries, done}
+const firma = g => g.rows.map(c=>c.key).join('|')+'#'+g.cols.map(c=>c.key).join('|');
+const celda = (g, i) => ({row:g.rows[Math.floor(i/3)], col:g.cols[i%3], n:g.counts[Math.floor(i/3)][i%3]});
+const valePuntos = i => puntosPorN(celda(GR, i).n);
+const llenos = () => Object.keys(G.cells).length;
+function puntos(){
+  let p = 0;
+  for(const i of Object.keys(G.cells)) p += valePuntos(+i);
+  if(llenos()===9) p += 30;
+  return p;
+}
+
+function start(){
+  if(practica){
+    GR = generar('PRACT-'+Math.random());
+    G = {day:null, sig:firma(GR), cells:{}, wrong:[], tries:0, done:false};
+  } else {
+    GR = generar('GRILLA-'+today);
+    const a = store.get('grillaarm', null);
+    G = a && a.day===today && a.sig===firma(GR) ? a : {day:today, sig:firma(GR), cells:{}, wrong:[], tries:0, done:false};
+  }
+  $('tag').innerHTML = practica ? 'Práctica <small>no cuenta para la racha</small>' : '#'+dayNum(today)+' <small>'+new Date(keyUTC(today)).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})+'</small>';
+  $('pract').classList.toggle('on', practica);
+  $('pract').innerHTML = practica ? '🎲 Estás en modo práctica: una grilla al azar. <a href="grilla.html">Volver a la del día</a>.' : '';
+  render(-1);
+}
+const save = () => { if(!practica) store.set('grillaarm', G); };
+
+// ---------- estadísticas ----------
+function loadStats(){
+  const s = store.get('grilla', null) || {};
+  return {jugadas:s.jugadas||0, pts:s.pts||0, max:s.max||0, completas:s.completas||0, racha:s.racha||0, maxRacha:s.maxRacha||0, ult:s.ult||null, hist:s.hist||{}};
+}
+const liveStreak = s => s.ult && (s.ult===today || s.ult===addDays(today,-1)) ? s.racha : 0;
+
+function finish(){
+  G.done = true; save();
+  if(practica) return;
+  const s = loadStats();
+  if(s.hist[today]) return;
+  const pts = puntos();
+  s.jugadas++; s.pts += pts; s.max = Math.max(s.max, pts);
+  if(llenos()===9) s.completas++;
+  s.racha = s.ult===addDays(today,-1) ? s.racha+1 : 1;
+  s.ult = today; s.maxRacha = Math.max(s.maxRacha, s.racha);
+  s.hist[today] = {pts, n:llenos(), sq:cuadritos()};
+  const ks = Object.keys(s.hist).sort(); ks.slice(0, Math.max(0, ks.length-60)).forEach(k=>delete s.hist[k]);
+  store.set('grilla', s);
+  // para el ranking: se manda cuando haya sesión o apodo (los casilleros van en orden, igual que los jugadores)
+  store.set('grillapend', {dia:today, celdas:Array.from({length:9}, (_,i)=>G.cells[i]!=null ? valePuntos(i) : 0), errores:G.wrong.length,
+    ids:Object.keys(G.cells).map(Number).sort((a,b)=>a-b).map(i=>Number(G.cells[i]))});
+}
+
+// ---------- jugar ----------
+let cur = -1;
+function abrir(i){
+  if(G.done || G.cells[i]!=null) return;
+  cur = i;
+  const c = celda(GR, i);
+  $('pconds').innerHTML = esc(c.row.label)+'<i>×</i>'+esc(c.col.label);
+  $('q').value = ''; showSug();
+  $('pick').classList.add('on');
+  setTimeout(()=>$('q').focus(), 50);
+}
+function cerrarPick(){ $('pick').classList.remove('on'); cur = -1; }
+
+function elegir(id){
+  if(cur < 0 || G.done) return;
+  const i = cur, c = celda(GR, i);
+  cerrarPick();
+  G.tries++;
+  const p = BY[id];
+  if(c.row.ids.has(id) && c.col.ids.has(id)){
+    G.cells[i] = id;
+    toast('✅ '+p.n+' · +'+puntosPorN(c.n)+' pts');
+  } else {
+    G.wrong.push([i, id]);
+    const falla = [c.row, c.col].filter(x=>!x.ids.has(id)).map(x=>x.label);
+    toast('❌ '+p.n+' no cumple: '+falla.join(' ni '), true);
+  }
+  if(llenos()===9 || G.tries>=MAX) finish(); else save();
+  render(i, c && G.cells[i]==null);
+}
+
+function ejemplo(i){
+  const c = celda(GR, i), usados = new Set(Object.values(G.cells));
+  const ok = ALL.filter(p=>c.row.ids.has(p.id) && c.col.ids.has(p.id));
+  const libres = ok.filter(p=>!usados.has(p.id));
+  return (libres.length ? libres : ok).sort((a,b)=>b.pj-a.pj)[0];
+}
+
+// ---------- pintado ----------
+function render(ultima, fallo){
+  const b = $('board');
+  let h = '<div class="hd corner"><img src="escudo.png" alt=""></div>'+GR.cols.map(c=>'<div class="hd"><span class="ic">'+FAM[c.fam]+'</span><b>'+esc(c.label)+'</b></div>').join('');
+  for(let r=0; r<3; r++){
+    const rw = GR.rows[r];
+    h += '<div class="hd row"><span class="ic">'+FAM[rw.fam]+'</span><b>'+esc(rw.label)+'</b></div>';
+    for(let k=0; k<3; k++){
+      const i = r*3+k, id = G.cells[i];
+      if(id!=null){
+        const p = BY[id];
+        h += '<button class="cell ok" type="button" disabled><span class="tick">✓</span><span class="nm">'+esc(p.n)+'</span><span class="pt">+'+valePuntos(i)+'</span></button>';
+      } else if(G.done){
+        const e = ejemplo(i), n = celda(GR, i).n;
+        h += '<button class="cell miss" type="button" disabled><span class="eg">Ejemplo</span><span class="nm">'+(e ? esc(e.n) : '—')+'</span><span class="pt">'+n+(n===1?' posible':' posibles')+'</span></button>';
+      } else {
+        h += '<button class="cell'+(i===ultima && fallo ? ' shake' : '')+'" type="button" data-i="'+i+'" aria-label="Casillero '+(i+1)+': '+esc(rw.label)+' y '+esc(GR.cols[k].label)+'"><span class="plus">+</span></button>';
+      }
+    }
+  }
+  b.innerHTML = h;
+  b.querySelectorAll('.cell[data-i]').forEach(el=>el.onclick = ()=>abrir(+el.dataset.i));
+  $('sTries').textContent = MAX - G.tries;
+  $('sFill').textContent = llenos()+'/9';
+  $('sPts').textContent = puntos();
+  $('giveup').style.display = G.done || !G.tries ? 'none' : '';
+  renderEnd();
+}
+
+function renderEnd(){
+  const e = $('end');
+  if(!G.done){ e.className = 'end'; e.innerHTML = ''; return; }
+  const n = llenos(), s = loadStats();
+  e.className = 'end on';
+  const titulo = n===9 ? '¡Grilla completa! 🏆' : n>=6 ? '¡Muy bien!' : n>=3 ? '¡Se te dio!' : n>=1 ? 'Para seguir entrenando' : '¡Uh, no salió!';
+  const racha = !practica && liveStreak(s) ? ' 🔥 Racha: '+liveStreak(s)+(liveStreak(s)===1?' día':' días')+'.' : '';
+  e.innerHTML = '<h3>'+titulo+'</h3><p>Llenaste <b>'+n+' de 9</b> casilleros'+(n===9 ? ' sin fallar ninguno' : '')+'.'+racha+'</p>'+
+    '<div class="facts"><div><b>'+puntos()+'</b>puntos</div><div><b>'+n+'/9</b>casilleros</div><div><b>'+G.wrong.length+'</b>'+(G.wrong.length===1?'error':'errores')+'</div></div>'+
+    '<div class="acts">'+
+      (practica ? '<button class="btn sky" id="eAgain">🎲 Otra de práctica</button>' : '<button class="btn sky" id="eShare">Compartir resultado</button>')+
+      '<a class="btn ghost" href="juegos.html">Más juegos</a>'+
+    '</div>'+
+    (practica ? '' : '<div class="rkq" id="rkq"></div><p class="next">Próxima grilla en <b id="cd"></b> · <a href="grilla.html?practica">jugá una de práctica</a></p>');
+  if($('eShare')) $('eShare').onclick = share;
+  rkInline();
+  if($('eAgain')) $('eAgain').onclick = ()=>{ start(); window.scrollTo({top:0,behavior:'smooth'}); };
+  tick();
+}
+
+// cuenta regresiva hasta las 0 h de Argentina (UTC-3, sin horario de verano)
+function tick(){
+  const el = $('cd'); if(!el) return;
+  const now = Date.now(), off = 3*36e5;
+  const next = (Math.floor((now - off)/864e5) + 1)*864e5 + off;
+  const t = Math.max(0, Math.floor((next - now)/1000));
+  el.textContent = Math.floor(t/3600)+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  if(t===0 && !practica) location.reload();
+}
+setInterval(tick, 1000);
+
+// ---------- compartir ----------
+const CANON = 'ivancsir.github.io/la-catedral/grilla.html';
+const link = ()=>{
+  if(!/^https?:$/.test(location.protocol) || /claude|usercontent|localhost|127\.0\.0\.1/.test(location.host)) return 'https://'+CANON;
+  return location.origin + location.pathname;
+};
+const inApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger|Line\/|musical_ly|Bytedance|TikTok|Snapchat|Twitter/i.test(navigator.userAgent);
+function cuadritos(){
+  let t = '';
+  for(let r=0; r<3; r++){ for(let k=0; k<3; k++) t += G.cells[r*3+k]!=null ? '🟩' : '⬛'; if(r<2) t += '\n'; }
+  return t;
+}
+function share(){
+  const n = llenos();
+  const text = 'La grilla leprosa · #'+dayNum(today)+' · '+n+'/9 · '+puntos()+' pts\n'+cuadritos()+'\n'+(n===9 ? 'Grilla completa 😎' : G.wrong.length+(G.wrong.length===1?' error':' errores'))+'\n¿Podés mejorarlo? '+link();
+  if(navigator.share && !inApp){
+    navigator.share({text}).catch(e=>{ if(!e || e.name!=='AbortError') copy(text); });
+  } else copy(text);
+}
+function copy(text){
+  const done = ()=>toast('Copiado. Pegalo en el grupo 📋');
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(done, ()=>window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank'));
+  else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+let tt;
+function toast(msg, bad){ const t = $('toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove('on'), 2600); }
+
+// ---------- buscador ----------
+let SUG = [], act = 0;
+function showSug(){
+  const q = norm($('q').value.trim());
+  const usados = new Set(Object.values(G.cells).map(String));
+  const malos = new Set(G.wrong.filter(w=>w[0]===cur).map(w=>String(w[1])));
+  let lista;
+  if(q.length < 2) lista = [];
+  else {
+    const words = q.split(/\s+/);
+    lista = ALL.filter(p=>!usados.has(String(p.id)) && !malos.has(String(p.id)) && words.every(w=>p.k.split(/[\s-]+/).some(x=>x.startsWith(w)) || (w.length>=3 && p.k.includes(w))))
+      .sort((a,b)=>(b.k.startsWith(q)-a.k.startsWith(q)) || b.pj-a.pj).slice(0,8);
+  }
+  SUG = lista; act = 0;
+  $('sug').innerHTML = q.length<2 ? '<div class="none">Escribí al menos 2 letras del nombre o del apellido.</div>'
+    : lista.length ? lista.map((p,i)=>'<button type="button" role="option" data-id="'+p.id+'" class="'+(i===0?'act':'')+'"><strong>'+esc(p.n)+'</strong></button>').join('')
+    : '<div class="none">No hay ningún jugador con ese nombre (o ya lo usaste).</div>';
+}
+$('q').addEventListener('input', showSug);
+$('q').addEventListener('keydown', e=>{
+  const btns = [...$('sug').querySelectorAll('button')];
+  if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+    if(!btns.length) return; e.preventDefault();
+    act = (act + (e.key==='ArrowDown'?1:-1) + btns.length) % btns.length;
+    btns.forEach((b,i)=>b.classList.toggle('act', i===act)); btns[act].scrollIntoView({block:'nearest'});
+  } else if(e.key==='Enter'){
+    e.preventDefault(); if(SUG[act]) elegir(SUG[act].id);
+  } else if(e.key==='Escape') cerrarPick();
+});
+$('sug').addEventListener('click', e=>{ const b = e.target.closest('button[data-id]'); if(b) elegir(b.dataset.id); });
+
+// ---------- ranking (Supabase) ----------
+// mirar es libre; para entrar hay que iniciar sesión con Google o poner un apodo (js/cuenta.js)
+const Cuenta = window.Cuenta;
+const rpc = (fn, args) => Cuenta ? Cuenta.rpc(fn, args) : Promise.reject(new Error('sin conexion'));
+let sending = null;
+function sendPend(){
+  const p = store.get('grillapend', null);
+  if(!p || !Cuenta) return Promise.resolve(null);
+  const conCuenta = Cuenta.user && Cuenta.apodo, conApodo = !Cuenta.user && Cuenta.apodoLocal;
+  if(!conCuenta && !conApodo) return Promise.resolve(null);
+  if(p.dia < addDays(today, -1)){ localStorage.removeItem('lepra.grillapend'); return Promise.resolve(null); } // ya no se acepta
+  if(sending) return sending;
+  const args = {p_dia:p.dia, p_celdas:p.celdas, p_errores:p.errores, p_ids:p.ids};
+  if(!conCuenta){ args.p_device = Cuenta.device(); args.p_apodo = Cuenta.apodoLocal; }
+  sending = rpc('grilla_enviar', args)
+    .then(r=>{
+      const s = loadStats(), h = s.hist[p.dia];
+      if(h){ h.puesto = r.puesto; h.total = r.total; store.set('grilla', s); }
+      localStorage.removeItem('lepra.grillapend'); return r;
+    })
+    .finally(()=>{ sending = null; });
+  return sending;
+}
+// bloque dentro de la tarjeta final: entrar con Google o con apodo, enviar y mostrar el puesto
+function rkInline(aviso){
+  const el = $('rkq'); if(!el || practica || !G.done) return;
+  const h = loadStats().hist[today], p = store.get('grillapend', null);
+  if(h && h.puesto){ el.innerHTML = '🏅 Entraste al ranking: <b>'+h.puesto+'° de '+h.total+'</b> al terminar · <button class="linkish" id="rkSee">Ver ranking</button>'; $('rkSee').onclick = ()=>openRank('dia'); return; }
+  if(h && !p && Cuenta && Cuenta.user){ el.innerHTML = '🏅 Ya estás en el ranking de hoy · <button class="linkish" id="rkSee">Ver ranking</button>'; $('rkSee').onclick = ()=>openRank('dia'); return; }
+  if(!p || p.dia!==today || !Cuenta){ el.innerHTML = ''; return; }
+  const conApodo = ()=>Cuenta.pedirApodoLocal().then(a=>{ if(a) rkInline(); });
+  const ask = (msg, botones)=>{
+    el.innerHTML = msg+'<div class="rkbtns">'+botones.map((b,i)=>'<button class="btn'+(i ? ' alt' : '')+'" type="button">'+b[0]+'</button>').join('')+'</div>';
+    el.querySelectorAll('.rkbtns button').forEach((b,i)=>b.onclick = botones[i][1]);
+  };
+  const go = ()=>{
+    el.innerHTML = 'Enviando al ranking…';
+    sendPend().then(r=>{ if(r) rkInline(); })
+      .catch(e=>{
+        if(/sin apodo/.test(e.message)) ask('🏅 Elegí tu apodo para entrar al ranking de hoy', [['Elegir apodo', ()=>Cuenta.pedirApodo()]]);
+        else if(/apodo invalido/.test(e.message)){ Cuenta.olvidarApodoLocal(); rkInline('Ese apodo no se puede usar. Probá con otro.'); }
+        else { el.innerHTML = 'No se pudo conectar con el ranking. <button class="linkish" id="rkRetry">Reintentar</button>'; $('rkRetry').onclick = go; }
+      });
+  };
+  if(Cuenta.user){
+    if(Cuenta.apodo) go(); else ask('🏅 Elegí tu apodo para entrar al ranking de hoy', [['Elegir apodo', ()=>Cuenta.pedirApodo()]]);
+  } else if(Cuenta.apodoLocal) go();
+  else ask(aviso || '🏅 <b>Entrá al ranking de hoy</b>', [
+    ['Entrar con Google', ()=>Cuenta.pedirEntrar(true).then(r=>{ if(r==='apodo') conApodo(); })],
+    ['Con apodo', conApodo]
+  ]);
+}
+
+let RK = 'dia';
+async function openRank(tab){
+  RK = tab || RK;
+  const box = $('rbox'), s = loadStats();
+  openSheet('rank');
+  const head = '<h3>Ranking · Grilla #'+dayNum(today)+'</h3><div class="tabs"><div class="seg"><button data-t="dia"'+(RK==='dia'?' class="on"':'')+'>Hoy</button><button data-t="semana"'+(RK==='semana'?' class="on"':'')+'>Semana</button><button data-t="general"'+(RK==='general'?' class="on"':'')+'>General</button></div></div>';
+  const foot = '<button class="btn" style="width:100%" data-close>Cerrar</button>';
+  const wire = ()=>{
+    box.querySelectorAll('.tabs button').forEach(b=>b.onclick = ()=>openRank(b.dataset.t));
+    if($('rkLogin')) $('rkLogin').onclick = ()=>Cuenta.pedirEntrar();
+  };
+  box.innerHTML = head+'<p class="empty2">Cargando…</p>'+foot; wire();
+  try{
+    let body = '';
+    if(RK==='dia'){
+      // el ranking del día se ve recién cuando terminaste, así no se filtra nada
+      if(!s.hist[today]){
+        body = '<p class="empty2">Terminá la de hoy para ver el ranking del día.</p>';
+      } else {
+        const [rows, sum] = await Promise.all([rpc('grilla_ranking_dia', {p_dia:today, p_device:Cuenta.device()}), rpc('grilla_resumen_dia', {p_dia:today})]);
+        body += '<div class="comm"><div><b>'+(sum.total||0)+'</b>jugaron hoy</div><div><b>'+(sum.completas||0)+'</b>la completaron</div><div><b>'+(sum.promedio || '–')+'</b>casilleros promedio</div></div>';
+        body += rows.length ? table(rows, r=>'<b>'+r.puntos+'</b> pts <small>· '+r.casilleros+'/9</small>') : '<p class="empty2">Todavía nadie entró al ranking de hoy. ¡Podés ser el primero!</p>';
+        body += '<p class="hint">Primero el que sumó más puntos y, si empatan, el que llenó más casilleros y terminó antes.</p>';
+      }
+    } else if(RK==='general'){
+      const rows = await rpc('general_ranking_semana', {p_device:Cuenta.device()});
+      body += rows.length ? table(rows, r=>'<b>'+r.puntos+'</b> pts <small>· 🕵️ '+r.quien+' · 🏆 '+r.copa+' · 🔲 '+r.grilla+'</small>') : '<p class="empty2">Todavía no hay resultados esta semana.</p>';
+      body += '<p class="hint">Suma ¿Quién es?, la Copa del Día y la grilla, de lunes a domingo. Cada juego da hasta 10 puntos por día: en la grilla, 1 por casillero lleno y 1 más si la completás.</p>';
+    } else {
+      const rows = await rpc('grilla_ranking_semana', {p_device:Cuenta.device()});
+      body += rows.length ? table(rows, r=>'<b>'+r.puntos+'</b> pts <small>· '+r.dias+(r.dias==1?' día':' días')+'</small>') : '<p class="empty2">Todavía no hay resultados esta semana.</p>';
+      body += '<p class="hint">De lunes a domingo: se suman los puntos de cada grilla.</p>';
+    }
+    body += '<p class="hint">✓ entró con su cuenta de Google.'+(Cuenta && !Cuenta.user ? ' <button class="linkish" id="rkLogin">Entrá vos también</button>.' : '')+'</p>';
+    if(!$('rank').classList.contains('on')) return;
+    box.innerHTML = head+body+foot; wire();
+  }catch(e){
+    box.innerHTML = head+'<p class="empty2">No se pudo cargar el ranking. Revisá la conexión y probá de nuevo.</p>'+foot; wire();
+  }
+}
+function table(rows, right){
+  let h = '<table class="rkt">', last = 0;
+  for(const r of rows){
+    if(r.puesto > last+1 && last>=20) h += '<tr class="sep"><td colspan="3">⋯</td></tr>';
+    h += '<tr'+(r.yo?' class="yo"':'')+'><td>'+r.puesto+'</td><td>'+esc(r.apodo)+(r.cuenta?' <span class="ck" title="Entró con Google">✓</span>':'')+(r.yo?' <small>(vos)</small>':'')+'</td><td class="r">'+right(r)+'</td></tr>';
+    last = r.puesto;
+  }
+  return h+'</table>';
+}
+
+// ---------- cuenta: mismo historial en todos los dispositivos ----------
+async function syncCuenta(){
+  if(!Cuenta || !Cuenta.user) return;
+  try{
+    await sendPend().catch(()=>{});
+    const r = await rpc('mis_resultados');
+    if(!r || !Array.isArray(r.grilla)) return;
+    const s = loadStats(); let cambio = false;
+    for(const x of r.grilla){
+      if(s.hist[x.dia]) continue;
+      s.hist[x.dia] = {pts:x.puntos, n:x.casilleros};
+      s.jugadas++; s.pts += x.puntos; s.max = Math.max(s.max, x.puntos); if(x.casilleros===9) s.completas++;
+      cambio = true;
+    }
+    if(!cambio) return;
+    // racha: días seguidos jugados
+    let racha = 0, ult = null;
+    for(const k of Object.keys(s.hist).sort()){
+      racha = ult && addDays(ult,1)===k ? racha+1 : 1; ult = k; s.maxRacha = Math.max(s.maxRacha, racha);
+    }
+    s.racha = racha; s.ult = ult;
+    store.set('grilla', s);
+    // si la de hoy ya la jugaste en otro dispositivo, se muestra terminada
+    const hoy = r.grilla.find(x=>x.dia===today);
+    if(hoy && !practica && !G.done){
+      const cells = {}; let k = 0;
+      hoy.celdas.forEach((c, i)=>{ if(c > 0) cells[i] = String(hoy.ids[k++]); });
+      G = {day:today, sig:firma(GR), cells, wrong:Array.from({length:hoy.errores}, ()=>[-1, 0]), tries:hoy.casilleros+hoy.errores, done:true};
+      save(); render(-1);
+    }
+  }catch(e){}
+}
+if(Cuenta){
+  const pintarCuenta = ()=>{
+    const b = $('btnCuenta');
+    b.innerHTML = '<span class="i">👤</span><span class="l">'+(Cuenta.user ? esc(Cuenta.apodo || 'Mi cuenta') : 'Entrar')+'</span>';
+    b.title = Cuenta.user ? 'Tu cuenta' : 'Entrar con Google';
+  };
+  $('btnCuenta').onclick = ()=>Cuenta.abrir();
+  pintarCuenta(); Cuenta.onChange(pintarCuenta);
+  let antes;
+  Cuenta.onChange(()=>{
+    const ahora = Cuenta.user ? Cuenta.user.id+'|'+(Cuenta.apodo||'') : '';
+    if(ahora===antes) return; antes = ahora;
+    rkInline(); syncCuenta().then(rkInline);
+  });
+} else $('btnCuenta').style.display = 'none';
+$('btnRank').onclick = ()=>openRank('dia');
+
+// ---------- hojas ----------
+function openSheet(id){ $(id).classList.add('on'); }
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click', e=>{
+  if(e.target===s || e.target.closest('[data-close]')){ s.classList.remove('on'); if(s.id==='pick') cur = -1; }
+}));
+$('btnHelp').onclick = ()=>openSheet('help');
+$('btnStats').onclick = ()=>{
+  const s = loadStats();
+  $('sbox').innerHTML = '<h3>Mis números</h3>'+
+    '<div class="nums"><div><b>'+s.jugadas+'</b>jugadas</div><div><b>'+(s.jugadas ? Math.round(s.pts/s.jugadas) : 0)+'</b>promedio</div><div><b>'+s.max+'</b>mejor</div><div><b>'+liveStreak(s)+'</b>🔥 racha</div></div>'+
+    '<p style="margin:0 0 12px">Grillas completas: <b>'+s.completas+'</b> · Mejor racha: <b>'+s.maxRacha+'</b></p>'+
+    (s.jugadas ? '' : '<p style="color:var(--muted)">Todavía no jugaste ninguna en este celular.</p>')+
+    '<button class="btn" style="width:100%" data-close>Cerrar</button>';
+  openSheet('stats');
+};
+$('giveup').onclick = ()=>{ if(!G.done && confirm('¿Terminar ahora? Los casilleros vacíos se van a mostrar con un ejemplo.')){ finish(); render(-1); } };
+
+start();
+if(!practica && !store.get('grillavisto', false)){ store.set('grillavisto', true); openSheet('help'); }
+})();
+</script>
+</body>
+</html>

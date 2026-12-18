@@ -13,6 +13,7 @@ Estadio Bautista Gargantini en 3D (HTML + Three.js, sin build). Se sirve la carp
   - `playon.js`, `canchas.js`, `tunel.js` (túnel, vestuarios y zonas caminables), `paisaje.js` (torres, árboles, cordillera)
   - `hora.js` (ciclo día/noche) e `interaccion.js` (cámara, interfaz, puntero, movimiento y bucle)
 - `vendor/three/`: Three.js 0.170.0 (build minificado, `OrbitControls` y `BufferGeometryUtils`, con su licencia MIT), copiado del paquete de npm para no depender de un CDN.
+- `grilla.html`: La grilla leprosa (3x3 con pistas cruzadas, 9 intentos). Usa los datos de `copa-datos.js`; la grilla del día sale de una semilla con la fecha en hora argentina (`grilla.html?practica` para una al azar). Puntos según cuántos jugadores cumplen cada casillero. Por ahora solo guarda en `localStorage` (`lepra.grilla`); no tiene ranking en Supabase.
 - `copa.html` + `copa-datos.js`: el juego de la Copa; `scripts/generar-copa-datos.mjs` genera los datos.
   - Cada partida sale de una semilla (planteles en orden y Copa). Modos: libre, Copa del Día (`copa.html?dia`, semilla de la fecha en hora argentina, una por día y en Difícil) y desafío (`copa.html?d=CÓDIGO&r=ronda&m=media[&h=1]`, el link de "Desafiá a un amigo").
   - Estadísticas, rachas, mejor once y la Copa del Día en curso se guardan en `localStorage` (claves `lepra.*`).

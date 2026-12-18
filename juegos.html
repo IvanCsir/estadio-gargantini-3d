@@ -99,13 +99,13 @@ h1 span{color:var(--sky)}
 <main class="wrap">
   <p class="kicker">Independiente Rivadavia · juegos de hinchas</p>
   <h1>Los juegos <span>de la Catedral</span></h1>
-  <p class="lead">Todos los días hay un jugador misterioso y una Copa nueva, iguales para todos. Jugá, mantené la racha y compartí el resultado con el grupo.</p>
+  <p class="lead">Todos los días hay un jugador misterioso, una grilla y una Copa nuevos, iguales para todos. Jugá, mantené la racha y compartí el resultado con el grupo.</p>
   <p class="clock">Juegos nuevos en <b id="cd">–</b> (0 h, hora argentina)</p>
 
   <section class="rank" id="rank" aria-live="polite">
-    <div class="rh"><h2>🏅 Ranking general</h2><small>de la semana · ¿Quién es? + Copa del Día</small></div>
+    <div class="rh"><h2>🏅 Ranking general</h2><small>de la semana · ¿Quién es? + Copa del Día + Grilla</small></div>
     <div id="rkBody"><p class="empty">Cargando…</p></div>
-    <p class="hint">De lunes a domingo. Cada juego da hasta 10 puntos por día: en ¿Quién es?, 10 al primer intento, 8, 6, 4, 3 y 2 al sexto; en la Copa, campeón 10, final 7, semi 5, cuartos 3, octavos 2 y 16avos 1. <span class="ck">✓</span> entró con su cuenta de Google.</p>
+    <p class="hint">De lunes a domingo. Cada juego da hasta 10 puntos por día: en ¿Quién es?, 10 al primer intento, 8, 6, 4, 3 y 2 al sexto; en la Copa, campeón 10, final 7, semi 5, cuartos 3, octavos 2 y 16avos 1; en la grilla, 1 por casillero lleno y 1 más si la completás. <span class="ck">✓</span> entró con su cuenta de Google.</p>
   </section>
 
   <div class="sec">Del día</div>  <div class="grid">
@@ -115,6 +115,13 @@ h1 span{color:var(--sky)}
       <h2>¿Quién es?</h2>
       <p>Adiviná el jugador de la Lepra escondido en 6 intentos: cada error destapa una pista nueva.</p>
       <div class="st" id="stQuien"></div>
+    </a>
+    <a class="card daily" href="grilla.html">
+      <span class="go">Jugar →</span>
+      <span class="ic">🔲</span>
+      <h2>La grilla leprosa</h2>
+      <p>Nueve casilleros, nueve intentos: nombrá un jugador de la Lepra que cumpla las dos pistas de cada uno.</p>
+      <div class="st" id="stGrilla"></div>
     </a>
     <a class="card daily" href="copa.html?dia">
       <span class="go">Jugar →</span>
@@ -175,6 +182,13 @@ $('stQuien').innerHTML =
       : qa && qa.day===today && qa.guesses && qa.guesses.length ? '<span class="pill todo">En juego · '+qa.guesses.length+'/6</span>'
       : '<span class="pill todo">Te falta jugar hoy</span>') + streak(live(q.ult, q.racha||0));
 
+// La grilla leprosa
+const g = get('grilla') || {}, gh = (g.hist||{})[today], ga = get('grillaarm');
+$('stGrilla').innerHTML =
+  (gh ? '<span class="pill '+(gh.n===9?'ok':'bad')+'">'+(gh.n===9 ? '🏆 Grilla completa' : gh.n+'/9 casilleros')+' · '+gh.pts+' pts</span>'
+      : ga && ga.day===today && ga.tries ? '<span class="pill todo">En juego · '+ga.tries+'/9 intentos</span>'
+      : '<span class="pill todo">Te falta jugar hoy</span>') + streak(live(g.ult, g.racha||0));
+
 // Copa del Día
 const c = (get('stats') || {}).dia || {}, ch = (c.hist||{})[today];
 $('stCopa').innerHTML =
@@ -202,7 +216,7 @@ async function cargarRanking(){
       const more = i >= SHOW && !r.yo;
       if(more) hidden++;
       if(r.puesto > last+1 && last>=20) h += '<tr class="sep"><td colspan="3">⋯</td></tr>';
-      h += '<tr class="'+[r.yo?'yo':'', more?'more':'', r.puesto===1?'top1':''].join(' ').trim()+'"><td>'+r.puesto+'</td><td>'+esc(r.apodo||'—')+(r.cuenta?' <span class="ck" title="Entró con Google">✓</span>':'')+(r.yo?' <small>(vos)</small>':'')+'</td><td class="r"><b>'+r.puntos+'</b> pts <small>· 🕵️ '+r.quien+' · 🏆 '+r.copa+'</small></td></tr>';
+      h += '<tr class="'+[r.yo?'yo':'', more?'more':'', r.puesto===1?'top1':''].join(' ').trim()+'"><td>'+r.puesto+'</td><td>'+esc(r.apodo||'—')+(r.cuenta?' <span class="ck" title="Entró con Google">✓</span>':'')+(r.yo?' <small>(vos)</small>':'')+'</td><td class="r"><b>'+r.puntos+'</b> pts <small>· 🕵️ '+r.quien+' · 🏆 '+r.copa+' · 🔲 '+r.grilla+'</small></td></tr>';
       last = r.puesto;
     });
     h += '</table>';
