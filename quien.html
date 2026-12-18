@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="escudo.png">
 <link rel="apple-touch-icon" href="escudo.png">
 <link rel="canonical" href="https://ivancsir.github.io/la-catedral/quien.html">
-<meta name="description" content="Un jugador de Independiente Rivadavia escondido por día. Tenés 6 intentos para adivinarlo con pistas de puesto, año, partidos y goles.">
+<meta name="description" content="Un jugador de Independiente Rivadavia escondido por día. Tenés 6 intentos y cada error destapa una pista nueva: años, puesto, partidos, goles y más.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_AR">
 <meta property="og:site_name" content="La Catedral en 3D">
@@ -60,10 +60,20 @@ h1 span{color:var(--sky)}
 .pips i{width:22px;height:7px;border-radius:4px;background:#e3e0d5}
 .pips i.u{background:var(--royal)}
 .pips i.w{background:var(--ok)}
-.clue{margin-top:9px;font-size:13px;line-height:1.35;color:var(--muted)}
-.clue.on{display:inline-block;background:#fff4d6;border:1px solid #ecd9a0;color:#5c4500;border-radius:9px;padding:6px 10px;animation:pop .4s both}
-.clue.on b{color:var(--night)}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+/* pistas */
+.hints{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px;margin-bottom:14px}
+.hn{display:flex;gap:11px;align-items:center;padding:9px 0;border-top:1px solid #efede6}
+.hn:first-child{border-top:0}
+.hn .ic{width:36px;height:36px;border-radius:50%;background:var(--sky2);display:grid;place-items:center;font-size:17px;flex:none}
+.hn .tx2{min-width:0}
+.hn .lb{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.hn .vl{font:800 22px/1.1 'Barlow Condensed';color:var(--royal);letter-spacing:.3px}
+.hn .num{margin-left:auto;font:800 14px 'Barlow Condensed';color:#b5b3a8;flex:none}
+.hn.lock .ic{background:#efede6;filter:grayscale(1);opacity:.6}
+.hn.lock .vl{font:500 13.5px/1.3 Inter,system-ui,sans-serif;color:#9a9fb1;letter-spacing:0}
+.hn.new{animation:pop .45s both}
+.hn.new .ic{background:#fff4d6;box-shadow:0 0 0 2px #ecd9a0}
 /* buscador */
 .search{position:relative;margin-bottom:14px}
 .search input{width:100%;font:600 17px Inter,system-ui,sans-serif;padding:14px 16px;border-radius:12px;border:2px solid var(--royal);background:#fff;color:var(--night);outline:none}
@@ -88,6 +98,9 @@ h1 span{color:var(--sky)}
 .gn{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;font-size:14.5px}
 .gn .av{width:26px;height:26px;border-radius:50%;overflow:hidden;background:var(--sky2);flex:none}
 .gn small{font-weight:500;color:var(--muted);font-size:12px}
+.gr .gn{margin:0}
+.gn .res{margin-left:auto;font-size:16px;flex:none}
+.gr.new{animation:pop .35s both}
 .gr.win{border-color:var(--ok);box-shadow:0 0 0 2px rgba(31,138,76,.25)}
 .t{border-radius:9px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:var(--no);text-align:center;padding:4px 2px;animation:flip .45s both}
 .t b{font:800 22px/1 'Barlow Condensed';letter-spacing:.3px}
@@ -96,7 +109,8 @@ h1 span{color:var(--sky)}
 .t.near{background:var(--near)}
 .t.x{background:#b9bccb}
 @keyframes flip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
-.empty{border:2px dashed var(--line);border-radius:13px;height:58px}
+.empty{border:2px dashed var(--line);border-radius:13px;height:44px}
+.rows{gap:7px}
 /* final */
 .end{display:none;background:var(--royal);color:#fff;border-radius:16px;padding:18px;margin:4px 0 16px;text-align:center}
 .end.on{display:block}
@@ -182,7 +196,7 @@ footer.note{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.5}
 <main class="wrap">
   <p class="kicker">Independiente Rivadavia · 2008 – 2026</p>
   <h1>¿Quién es <span>el de hoy?</span></h1>
-  <p class="lead">Hay un jugador de la Lepra escondido, el mismo para todos. Escribí un nombre: cada intento te dice si te acercaste en puesto, año de llegada, temporadas, partidos, goles y edad. Tenés <b>6 intentos</b> y la foto se aclara con cada uno.</p>
+  <p class="lead">Hay un jugador de la Lepra escondido, el mismo para todos. Arrancás con una pista: en qué años jugó. Cada vez que le errás se destapa una pista nueva y la foto se aclara un poco más. Tenés <b>6 intentos</b>.</p>
 
   <div class="bar">
     <span class="tag" id="tag"></span>
@@ -199,18 +213,18 @@ footer.note{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.5}
       <h2 id="mt">¿Quién es?</h2>
       <p id="mp">La foto se va aclarando con cada intento.</p>
       <div class="pips" id="pips"></div>
-      <div class="clue" id="clue"></div>
     </div>
   </section>
 
   <div class="end" id="end"></div>
+
+  <section class="hints" id="hints" aria-label="Pistas"></section>
 
   <div class="search" id="searchBox">
     <input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Escribí el nombre de un jugador…" aria-label="Nombre del jugador">
     <div class="sug" id="sug" role="listbox"></div>
   </div>
 
-  <div class="heads"><div>Puesto</div><div>Llegó</div><div>Tempor.</div><div>Partidos</div><div>Goles</div><div>Edad al llegar</div></div>
   <div class="rows" id="rows"></div>
 
   <footer class="note">
@@ -226,18 +240,16 @@ footer.note{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.5}
 <div class="sheet" id="help" role="dialog" aria-modal="true" aria-label="Cómo se juega"><div class="box2">
   <h3>Cómo se juega</h3>
   <p>Adiviná el jugador de Independiente Rivadavia escondido. Hay uno nuevo cada día a las 0 h (hora argentina), igual para todos.</p>
-  <div class="lg"><i style="background:var(--ok)"></i> Verde: es exacto.</div>
-  <div class="lg"><i style="background:var(--near)"></i> Amarillo: estás cerca.</div>
-  <div class="lg"><i style="background:var(--no)"></i> Gris: lejos.</div>
+  <p>Tenés 6 intentos. Arrancás con una pista y, cada vez que le errás, se destapa la siguiente:</p>
   <ul>
-    <li><b>Puesto</b>: amarillo si es de la misma línea (arquero, defensor, volante o delantero).</li>
-    <li><b>Llegó</b>: primera temporada en la Lepra. Amarillo a 2 años o menos.</li>
-    <li><b>Temporadas</b>: cuántas jugó. Amarillo a 1 o menos.</li>
-    <li><b>Partidos</b>: amarillo a 10 o menos. <b>Goles</b>: amarillo a 3 o menos.</li>
-    <li><b>Edad al llegar</b>: amarillo a 2 años o menos.</li>
-    <li>La flecha ▲ dice que el misterioso tiene <b>más</b>; ▼, que tiene <b>menos</b>.</li>
-    <li>Si fallás 3 veces, se destapa <b>de qué club llegó</b> a la Lepra.</li>
+    <li>📅 <b>En qué años jugó</b> en la Lepra (la ves desde el principio).</li>
+    <li>🎽 <b>El puesto</b> en el que más jugó.</li>
+    <li>⚽ <b>Partidos y goles</b> con la Lepra.</li>
+    <li>🧳 <b>De qué club llegó</b>.</li>
+    <li>🎂 <b>Con cuántos años llegó</b>.</li>
+    <li>🔤 <b>Sus iniciales</b>, la última ayuda.</li>
   </ul>
+  <p>La foto también se va aclarando. Cuantas menos pistas uses, más puntos sumás en el ranking de la semana.</p>
   <button class="btn" style="width:100%" data-close>¡Dale!</button>
 </div></div>
 <div class="sheet" id="stats" role="dialog" aria-modal="true" aria-label="Mis números"><div class="box2" id="sbox"></div></div>
@@ -273,7 +285,6 @@ const store = {
 };
 
 // ---------- jugadores: la carrera de cada uno en la Lepra ----------
-const LINEA = {POR:'ARQ',DFC:'DEF',LI:'DEF',LD:'DEF',VOL:'MED',MC:'MED',MEI:'MED',EI:'DEL',ED:'DEL',DC:'DEL'};
 const PUESTO = {POR:'Arquero',DFC:'Defensor central',LI:'Lateral izquierdo',LD:'Lateral derecho',VOL:'Volante central',MC:'Mediocampista',MEI:'Enganche',EI:'Extremo izquierdo',ED:'Extremo derecho',DC:'Centrodelantero'};
 const P = {};
 for(const [y, lista] of Object.entries(D.temporadas)){
@@ -303,35 +314,30 @@ function mysteryOf(k){
   return shuffle(POOL, seeded('QUIEN-'+ciclo))[((i % n) + n) % n];
 }
 
-// ---------- pistas ----------
-const TOL = {desde:2, temps:1, pj:10, g:3, edad:2};
-function compare(g, m){
-  const num = (key, show) => {
-    const a = g[key], b = m[key];
-    if(a==null || b==null) return {c:'x', v:'–'};
-    if(a===b) return {c:'ok', v:show(a)};
-    return {c: Math.abs(a-b)<=TOL[key] ? 'near' : 'no', v:show(a), ar: b>a ? '▲' : '▼'};
-  };
-  return [
-    {c: g.pos===m.pos ? 'ok' : LINEA[g.pos]===LINEA[m.pos] ? 'near' : 'no', v:g.pos, s:LINEA[g.pos]},
-    num('desde', v=>"'"+String(v).slice(2)),
-    num('temps', v=>v),
-    num('pj', v=>v),
-    num('g', v=>v),
-    num('edad', v=>v)
-  ];
-}
-const SQ = {ok:'🟩', near:'🟨', no:'⬛', x:'⬛'};
+// ---------- pistas: arranca con una y cada error destapa la siguiente ----------
 const BLUR = [22, 17, 13, 9, 6, 3];
 const MAX = 6;
-const PISTA = 3; // intentos fallidos para destapar de qué club llegó
+const plural = (n, uno, varios) => n+' '+(n===1 ? uno : varios);
 const llegoDesde = m => {
   const de = D.jugadores[m.id].de;
-  if(de==='Inferiores') return '🧳 Salió de las <b>inferiores de la Lepra</b>.';
-  if(de==='Libre') return '🧳 Llegó <b>libre</b>, sin club.';
-  if(de) return '🧳 Llegó desde <b>'+esc(de)+'</b>.';
-  return '🧳 No tenemos registrado de qué club llegó.';
+  if(de==='Inferiores') return 'De las inferiores de la Lepra';
+  if(de==='Libre') return 'Llegó libre, sin club';
+  if(de) return de;
+  return 'Sin dato del club';
 };
+function pistas(m){
+  const ini = m.n.split(/\s+/).filter(Boolean);
+  return [
+    {ic:'📅', lb:'Jugó en la Lepra', vl:(m.desde===m.hasta ? 'En '+m.desde : 'De '+m.desde+' a '+m.hasta)+' · '+plural(m.temps,'temporada','temporadas')},
+    {ic:'🎽', lb:'Puesto', vl:PUESTO[m.pos]},
+    {ic:'⚽', lb:'Con la Lepra', vl:plural(m.pj,'partido','partidos')+' · '+plural(m.g,'gol','goles')},
+    {ic:'🧳', lb:'De dónde llegó', vl:llegoDesde(m)},
+    m.edad ? {ic:'🎂', lb:'Edad al llegar', vl:'Llegó con '+m.edad+' años'} : {ic:'🅰️', lb:'Asistencias', vl:plural(m.a,'asistencia','asistencias')},
+    {ic:'🔤', lb:'Iniciales', vl:ini.map(w=>w[0].toUpperCase()+'.').join(' ')+' · '+plural(ini.length,'palabra','palabras')}
+  ];
+}
+// filas para el ranking (el servidor espera 6 cuadrados por intento)
+const fila = id => (id===G.mid ? '🟩' : '⬛').repeat(6);
 
 // ---------- modo ----------
 const today = dayKey();
@@ -390,11 +396,6 @@ function guess(id){
 function avatar(p, cls){
   return '<span class="'+cls+'">'+esc(initials(p.n))+(p.img ? '<img src="'+esc(p.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '')+'</span>';
 }
-function tileHtml(c, i, anim){
-  const st = anim ? ' style="animation-delay:'+(i*0.12)+'s"' : ' style="animation:none"';
-  const sub = c.ar ? c.ar : (c.s || '');
-  return '<div class="t '+c.c+'"'+st+'><b>'+esc(c.v)+'</b>'+(sub ? '<span>'+sub+'</span>' : '')+'</div>';
-}
 function render(animLast){
   const m = BY[G.mid];
   const ph = $('ph');
@@ -403,15 +404,18 @@ function render(animLast){
     ? '<span class="q">?</span><img src="'+esc(m.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()" style="filter:blur('+blur+'px)'+(G.done?'':' grayscale(1)')+'">'
     : '<span class="q">'+(G.done ? esc(initials(m.n)) : '?')+'</span>';
   $('mt').textContent = G.done ? m.n : '¿Quién es?';
-  $('mp').innerHTML = G.done ? esc(PUESTO[m.pos])+' · '+m.rango : (G.guesses.length ? 'Te quedan <b>'+(MAX-G.guesses.length)+'</b> '+(MAX-G.guesses.length===1?'intento':'intentos')+'.'+(m.img ? ' La foto se aclara un poco más.' : '') : 'Hay '+ALL.length+' jugadores para elegir. '+(m.img ? 'La foto se aclara con cada intento.' : 'Este no tiene foto: vas a tener que sacarlo solo con las pistas.'));
-  const clue = $('clue'), abierta = G.done || G.guesses.length >= PISTA;
-  clue.className = 'clue' + (abierta ? ' on' : '');
-  clue.innerHTML = abierta ? llegoDesde(m) : '🔒 Si fallás '+PISTA+' veces, se destapa de qué club llegó a la Lepra.';
+  $('mp').innerHTML = G.done ? esc(PUESTO[m.pos])+' · '+m.rango : (G.guesses.length ? 'Te quedan <b>'+(MAX-G.guesses.length)+'</b> '+(MAX-G.guesses.length===1?'intento':'intentos')+'. Se destapó una pista nueva.' : 'Arrancás con una pista. Cada error destapa otra y aclara la foto.');
+  // pistas a la vista: una al empezar y una más por cada error
+  const ver = G.done ? MAX : Math.min(G.guesses.length + 1, MAX), nueva = animLast && !G.done ? ver - 1 : -1;
+  $('hints').innerHTML = pistas(m).map((h, i)=> i < ver
+    ? '<div class="hn'+(i===nueva ? ' new' : '')+'"><span class="ic">'+h.ic+'</span><div class="tx2"><div class="lb">'+esc(h.lb)+'</div><div class="vl">'+esc(h.vl)+'</div></div><span class="num">'+(i+1)+'/'+MAX+'</span></div>'
+    : '<div class="hn lock"><span class="ic">🔒</span><div class="tx2"><div class="lb">Pista '+(i+1)+'</div><div class="vl">Se destapa si fallás '+(i===ver ? 'este intento' : plural(i - G.guesses.length, 'vez', 'veces') + ' más')+'</div></div></div>'
+  ).join('');
   $('pips').innerHTML =Array.from({length:MAX}, (_,i)=>'<i class="'+(i<G.guesses.length ? (G.won && i===G.guesses.length-1 ? 'w' : 'u') : '')+'"></i>').join('');
 
   const rows = G.guesses.map((id, gi)=>{
-    const p = BY[id], cs = compare(p, m), anim = animLast && gi===G.guesses.length-1;
-    return '<div class="gr'+(id===G.mid?' win':'')+'"><div class="gn">'+avatar(p,'av')+esc(p.n)+' <small>'+p.rango+'</small></div><div class="tiles">'+cs.map((c,i)=>tileHtml(c,i,anim)).join('')+'</div></div>';
+    const p = BY[id], anim = animLast && gi===G.guesses.length-1;
+    return '<div class="gr'+(id===G.mid?' win':'')+(anim?' new':'')+'"><div class="gn">'+avatar(p,'av')+'<span>'+esc(p.n)+' <small>'+esc(PUESTO[p.pos])+' · '+p.rango+'</small></span><span class="res">'+(id===G.mid ? '✅' : '❌')+'</span></div></div>';
   }).reverse();
   if(!G.done) for(let i=G.guesses.length;i<MAX;i++) rows.push('<div class="empty"></div>');
   $('rows').innerHTML = rows.join('');
@@ -461,9 +465,12 @@ const link = ()=>{
   return location.origin + location.pathname;
 };
 const inApp = /Instagram|FBAN|FBAV|FB_IAB|Messenger|Line\/|musical_ly|Bytedance|TikTok|Snapchat|Twitter/i.test(navigator.userAgent);
-function shareRows(){ const m = BY[G.mid]; return G.guesses.map(id=>compare(BY[id], m).map(c=>SQ[c.c]).join('')); }
+function shareRows(){ return G.guesses.map(fila); }
 function share(){
-  const text = '¿Quién es? · Lepra #'+dayNum(today)+' · '+(G.won ? G.guesses.length : 'X')+'/'+MAX+'\n'+shareRows().join('\n')+'\n¿Lo sacás? '+link();
+  const n = G.guesses.length;
+  const linea = G.guesses.map(id=>id===G.mid ? '✅' : '❌').join('') + '🔒'.repeat(MAX - n);
+  const txt = G.won ? (n===1 ? 'Lo saqué con una sola pista 😎' : 'Lo saqué con '+n+' pistas') : 'No lo saqué ni con las 6 pistas';
+  const text = '¿Quién es? · Lepra #'+dayNum(today)+' · '+(G.won ? n : 'X')+'/'+MAX+'\n'+linea+'\n'+txt+'\n¿Lo sacás? '+link();
   if(navigator.share && !inApp){
     navigator.share({text}).catch(e=>{ if(!e || e.name!=='AbortError') copy(text); });
   } else copy(text);
