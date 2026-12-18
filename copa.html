@@ -426,6 +426,56 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
 .sheet .tip.warn{background:#fff4d6;color:#6b4e00;border-radius:10px;padding:8px 10px}
 .mbar .mi.how b{font-family:'Barlow Condensed';font-size:19px;letter-spacing:.5px;text-transform:uppercase;color:var(--royal)}
 .mbar .mi.how small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* modos: libre, Copa del Día y desafío */
+.modes{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 10px}
+.modes .seg button{font-size:14px;padding:8px 16px;position:relative}
+.modes .seg button .new{position:absolute;top:3px;right:5px;width:8px;height:8px;border-radius:50%;background:#e0533f}
+.modes .chip{margin-left:auto}
+.minfo{display:none;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;line-height:1.45;background:var(--sky2);color:var(--night)}
+.minfo.on{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.minfo b{color:var(--royal)}
+.minfo .tx{flex:1 1 260px}
+.minfo.reto{background:#fff4d6}
+.minfo .chip{flex:none}
+.done{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center;margin-bottom:14px}
+.done.on{display:block}
+.done h2{margin:0;font:800 34px/1 'Barlow Condensed';text-transform:uppercase;color:var(--royal)}
+.done .em{font-size:30px;letter-spacing:3px;margin:12px 0 4px}
+.done p{margin:6px 0;color:var(--muted);font-size:14.5px}
+.done .row2{max-width:460px;margin:14px auto 0}
+.done .row2 .btn{font-size:17px;padding:12px 10px}
+body.daydone .game,body.daydone #copa{display:none!important}
+.result .vsfriend{margin-top:10px;background:rgba(255,255,255,.14);border-radius:10px;padding:8px 12px;font-size:14.5px}
+.result .vsfriend b{font-size:16px}
+/* mis números */
+.nums .box2{align-items:stretch;gap:12px;overflow:auto;width:min(440px,100%)}
+.nums h3{margin:0;font:800 26px/1 'Barlow Condensed';text-transform:uppercase;color:var(--royal)}
+.nums h4{margin:4px 0 0;font:800 16px 'Barlow Condensed';letter-spacing:1px;text-transform:uppercase;color:var(--royal)}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sgrid div{background:var(--sky2);border-radius:10px;padding:8px 4px;text-align:center;font-size:11px;color:var(--muted);font-weight:600;line-height:1.25}
+.sgrid b{display:block;font:800 28px/1.05 'Barlow Condensed';color:var(--royal)}
+.dist{display:flex;flex-direction:column;gap:4px}
+.dist div{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:center;font-size:12px;font-weight:600;color:var(--muted)}
+.dist i{display:block;min-width:24px;background:#c9cfdf;color:#fff;font:800 14px 'Barlow Condensed';font-style:normal;text-align:right;padding:2px 6px;border-radius:5px}
+.dist i.on{background:var(--royal)}
+.dist i.gold{background:var(--gold)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:10.5px;color:var(--muted);font-weight:600}
+.week span{display:block;font-size:20px;line-height:1.3}
+.bestxi{width:100%;border-collapse:collapse;font-size:13px}
+.bestxi td{padding:4px 5px;border-bottom:1px solid var(--line)}
+.bestxi td:first-child{width:40px;font-weight:700;color:var(--muted);font-size:11.5px}
+.bestxi td:last-child{text-align:right;font:800 16px 'Barlow Condensed';color:var(--royal)}
+.bestxi small{color:#8a8f9f}
+.nums .empty{margin:0;font-size:13.5px;color:var(--muted);background:#f1efe7;border-radius:9px;padding:10px;line-height:1.4}
+.nums .row2 .btn{font-size:17px;padding:11px 10px}
+@media (max-width:820px){
+  .modes{flex-wrap:nowrap}
+  .modes .seg{flex:1;min-width:0}.modes .seg button{flex:1;padding:9px 6px;font-size:13px;white-space:nowrap}
+  .modes .chip{margin-left:0;flex:none;padding:8px 12px}
+  .modes .chip .lng{display:none}
+  .minfo{font-size:13px;padding:9px 12px}
+  .minfo .chip{min-height:0;padding:6px 12px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -439,6 +489,13 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
   <p class="kicker">Independiente Rivadavia · 2008 – 2026</p>
   <h1>Tu once ideal <span>de la Lepra</span></h1>
   <p class="lead">Tirá el dado: te toca el plantel de un año al azar. Elegí un jugador de ese plantel y ponelo en la cancha. Completá los once y jugá la Copa Argentina (64 equipos, eliminación directa) a ver si sos campeón.</p>
+
+  <div class="modes">
+    <div class="seg" id="modes"><button data-m="libre">🎲 Libre</button><button data-m="dia">📅 Copa del Día</button></div>
+    <button class="chip" id="btnStats" aria-label="Mis números">📊<span class="lng"> Mis números</span></button>
+  </div>
+  <div class="minfo" id="minfo"></div>
+  <div class="done" id="done"></div>
 
   <section class="game">
     <div class="panel roll">
@@ -538,6 +595,7 @@ footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.5}
 </div>
 
 <div class="sheet ficha" id="ficha" role="dialog" aria-modal="true" aria-label="Ficha del jugador"><div class="box2" id="fbox"></div></div>
+<div class="sheet nums" id="stats" role="dialog" aria-modal="true" aria-label="Mis números"><div class="box2" id="sbox"></div></div>
 
 <script src="copa-datos.js"></script>
 <script>
@@ -566,27 +624,75 @@ const ALT = {POR:[],DFC:['VOL'],LI:['LD','DFC'],LD:['LI','DFC'],VOL:['MC','DFC']
 const PEN = 3;
 const SPEED = 75; // ms por minuto de partido
 const $ = id => document.getElementById(id);
-const rnd = n => Math.floor(Math.random()*n);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 const initials = s => s.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+
+// ---------- azar con semilla ----------
+// cada partida tiene una semilla: con la misma semilla salen los mismos planteles en el mismo orden
+// y la misma Copa (sorteo y resultados), así el Desafío y la Copa del Día son iguales para todos
+function hashStr(s){ let h = 1779033703 ^ s.length; for(let i=0;i<s.length;i++){ h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h<<13 | h>>>19; } h = Math.imul(h ^ h>>>16, 2246822507); h = Math.imul(h ^ h>>>13, 3266489909); return (h ^ h>>>16)>>>0; }
+function seeded(s){ let a = hashStr(s); return ()=>{ a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0) / 4294967296; }; }
+function shuffle(arr, r){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(r()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+let RNG = Math.random; // azar de la Copa en juego
+const rnd = n => Math.floor(RNG()*n);
+const newCode = ()=>{ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for(let i=0;i<6;i++) s += A[Math.floor(Math.random()*A.length)]; return s; };
+
+// ---------- fechas (hora de Argentina) ----------
+const dayKey = d => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(d || new Date());
+const keyUTC = k => Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
+const addDays = (k, n) => new Date(keyUTC(k) + n*864e5).toISOString().slice(0,10);
+const DAY0 = '2026-12-18'; // Copa del Día #1
+const dayNum = k => Math.round((keyUTC(k) - keyUTC(DAY0))/864e5) + 1;
+
+// ---------- guardado en el celular ----------
+const store = {
+  get(k, def){ try{ const v = localStorage.getItem('lepra.'+k); return v ? JSON.parse(v) : def; }catch(e){ return def; } },
+  set(k, v){ try{ localStorage.setItem('lepra.'+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem('lepra.'+k); }catch(e){} }
+};
+
+// ---------- modo de juego ----------
+// libre: semilla nueva en cada partida · dia: semilla de la fecha, una Copa por día · reto: semilla del link de un amigo
+let MODE = {kind:'libre', seed:newCode()};
+(function readUrl(){
+  const q = new URLSearchParams(location.search);
+  const d = (q.get('d') || '').toUpperCase();
+  if(/^[A-Z0-9]{4,12}$/.test(d)){
+    const r = q.get('r'), m = q.get('m');
+    MODE = {kind:'reto', seed:d, hard:q.get('h')==='1',
+      rival: r!==null && /^[0-6]$/.test(r) ? {reach:+r, media: /^\d{2}$/.test(m||'') ? +m : null} : null};
+  } else if(q.has('dia')){
+    const k = dayKey(); MODE = {kind:'dia', seed:'DIA-'+k, day:k};
+  }
+})();
 
 let S;
 let FORM = '4-3-3';
 let HARD = false; // modo difícil: no se ve la fuerza de los jugadores hasta jugar la Copa
-function fresh(){ S = {used:new Set(), rerolls:3, roll:null, sel:null, team:{}, picked:new Set(), spinning:false, tourney:null, revealed:false}; SLOTS = buildSlots(FORM); }
+// orden de los planteles de la partida: sale de la semilla, así un amigo con el mismo link recibe los mismos
+const queueFor = seed => shuffle(Object.keys(D.temporadas).filter(y=>D.temporadas[y].length>=8).sort(), seeded(seed+'|planteles'));
+function fresh(){
+  if(MODE.kind==='libre') MODE.seed = newCode();
+  if(MODE.kind==='dia') HARD = false;
+  if(MODE.kind==='reto') HARD = !!MODE.hard;
+  S = {used:new Set(), rerolls:3, roll:null, sel:null, team:{}, picked:new Set(), spinning:false, tourney:null, revealed:false, queue:queueFor(MODE.seed), qi:0, copas:0};
+  SLOTS = buildSlots(FORM);
+}
 fresh();
 const hidden = ()=>HARD && !S.revealed;
 const POS_ORDER = ['POR','DFC','LI','LD','VOL','MC','MEI','EI','ED','DC'];
 // la dificultad se elige antes del primer tiro y queda fija toda la partida
 const diffLocked = ()=>S.used.size>0 || S.spinning || Object.keys(S.team).length>0;
 function setHard(v){
-  if(diffLocked()) return;
+  if(diffLocked() || MODE.kind!=='libre') return;
   HARD = v; render();
 }
 function renderDiff(){
-  const locked = diffLocked();
+  const fixed = MODE.kind!=='libre', locked = diffLocked() || fixed;
   $('diff').querySelectorAll('button').forEach(b=>{ const on = (b.dataset.d==='1')===HARD; b.classList.toggle('on', on); b.disabled = locked && !on; b.onclick = ()=>setHard(b.dataset.d==='1'); });
-  $('diffhint').textContent = locked
+  $('diffhint').textContent = fixed
+    ? (MODE.kind==='dia' ? 'La Copa del Día se juega en Normal, igual para todos.' : 'El desafío se juega en '+(HARD?'Difícil':'Normal')+', como lo jugó tu amigo.')
+    : locked
     ? (HARD ? (S.revealed ? 'Modo difícil: la fuerza se revela al jugar la Copa.' : 'Modo difícil: no ves la fuerza de los jugadores. Queda así toda la partida.') : 'La dificultad queda fija una vez que tiraste el dado.')
     : (HARD ? 'No vas a ver la fuerza de los jugadores: elegí por lo que te acordás.' : 'Elegí la dificultad antes de tirar el dado.');
 }
@@ -604,20 +710,17 @@ function renderForms(){
 function fitPenalty(pl, slotPos){ if(pl.pos===slotPos) return 0; return (ALT[pl.pos]||[]).includes(slotPos) ? PEN : null; }
 function eligible(pl){ return SLOTS.filter(s=>!S.team[s.k] && fitPenalty(pl,s.pos)!==null); }
 
-function drawSeason(){
-  const years = Object.keys(D.temporadas).filter(y=>!S.used.has(y) && D.temporadas[y].length>=8);
-  return years[rnd(years.length)];
-}
 function startRoll(isReroll){
   if(S.spinning) return;
   const years = Object.keys(D.temporadas);
-  const target = drawSeason();
+  const target = S.queue[S.qi];
   if(!target) return;
+  S.qi++;
   S.spinning = true; S.sel = null;
   const box = $('rollbox'); box.classList.add('spin'); syncMobile();
   let i = 0; const total = 14;
   const t = setInterval(()=>{
-    box.innerHTML = '<div><div class="yr">'+years[rnd(years.length)]+'</div></div>';
+    box.innerHTML = '<div><div class="yr">'+years[Math.floor(Math.random()*years.length)]+'</div></div>';
     if(++i>=total){
       clearInterval(t); S.spinning=false; box.classList.remove('spin'); buzz(25);
       if(S.roll) S.used.delete(S.roll.year);
@@ -740,6 +843,7 @@ function render(){
   $('atkb').style.width = bar(a);
   $('defb').style.width = bar(d);
   syncMobile();
+  saveDay();
   $('tbl').innerHTML = SLOTS.map(s=>{ const t=S.team[s.k]; return '<tr><td>'+s.pos+'</td><td class="'+(t?'':'empty')+'">'+(t? t.n+' <small style="color:#8a8f9f">'+t.year+'</small>':'—')+'</td><td>'+(t?(hid?'?':t.eff):'')+'</td></tr>'; }).join('');
 }
 
@@ -758,8 +862,8 @@ function syncMobile(){
       h = '<button class="btn" id="m1"'+(busy?' disabled':'')+'>Siguiente partido →</button><button class="btn ghost" id="m2"'+(busy?' disabled':'')+'>Simular todo</button>';
       a = ()=>$('btnNext').click(); c = ()=>$('btnAll').click();
     } else {
-      h = '<button class="btn share" id="m1">📸 Compartir historia</button><button class="btn ghost" id="m2">↻ Otra Copa</button>';
-      a = ()=>openStory(); c = ()=>startCopa();
+      h = '<button class="btn share" id="m1">📸 Compartir historia</button><button class="btn ghost" id="m2">'+(MODE.kind==='libre' ? '↻ Otra Copa' : 'Modo libre')+'</button>';
+      a = ()=>openStory(); c = MODE.kind==='libre' ? ()=>startCopa() : ()=>setMode('libre');
     }
   } else if(S.sel){
     const pl = playersOfRoll().find(p=>p.id===S.sel);
@@ -799,12 +903,12 @@ function teamStats(){
   // la formación inclina el equipo: más atacantes suma ataque y resta defensa
   return {A: A+(ak.length-5)*1.2, D: Dd+(dk.length-6)*1.2};
 }
-function poisson(l){ let L=Math.exp(-l),k=0,p=1; do{k++;p*=Math.random();}while(p>L); return k-1; }
+function poisson(l){ let L=Math.exp(-l),k=0,p=1; do{k++;p*=RNG();}while(p>L); return k-1; }
 function shootout(sa,sb){
   const pa = clamp(.75+(sa-sb)/200,.6,.88), pb = clamp(.75+(sb-sa)/200,.6,.88);
   // tanda real: patean alternados y se corta apenas uno ya no puede alcanzar al otro
-  const p = [pa,pb], sc = [0,0], tk = [0,0], seq = [], first = Math.random()<.5 ? 0 : 1;
-  const kick = t=>{ const g = Math.random()<p[t]; tk[t]++; if(g) sc[t]++; seq.push({t,g}); };
+  const p = [pa,pb], sc = [0,0], tk = [0,0], seq = [], first = RNG()<.5 ? 0 : 1;
+  const kick = t=>{ const g = RNG()<p[t]; tk[t]++; if(g) sc[t]++; seq.push({t,g}); };
   for(let i=0;i<10;i++){
     kick(i%2 ? 1-first : first);
     if(sc[0]+5-tk[0] < sc[1] || sc[1]+5-tk[1] < sc[0]) break;
@@ -824,7 +928,7 @@ function scorers(n){
   const out=[]; const keys = SLOTS.map(s=>s.k); const w = k=>SCORER_W[SLOTS.find(s=>s.k===k).pos];
   const tot = keys.reduce((a,k)=>a+w(k),0);
   for(let i=0;i<n;i++){
-    let r=Math.random()*tot, k=keys[0]; for(const kk of keys){ r-=w(kk); if(r<=0){k=kk;break;} }
+    let r=RNG()*tot, k=keys[0]; for(const kk of keys){ r-=w(kk); if(r<=0){k=kk;break;} }
     out.push({n:S.team[k].n.split(' ').slice(-1)[0], m:1+rnd(90)});
   }
   return out.sort((a,b)=>a.m-b.m);
@@ -834,9 +938,9 @@ function buildTourney(){
   const mine = {name:'Independiente Rivadavia', me:true, img:null, st:null};
   const st = teamStats(); mine.A=st.A; mine.D=st.D; mine.st=(st.A+st.D)/2;
   const lpf = D.clubes.filter(c=>c.liga==='ARGC' && !/Independiente Rivadavia/i.test(c.n));
-  const pn = D.clubes.filter(c=>c.liga==='ARG2').sort(()=>Math.random()-.5).slice(0, 64-1-lpf.length);
+  const pn = shuffle(D.clubes.filter(c=>c.liga==='ARG2'), RNG).slice(0, 64-1-lpf.length);
   const rivals = [...lpf,...pn].map(c=>{ const s=clubStrength(c); return {name:c.n, img:c.img, liga:c.liga, A:s, D:s, st:s}; });
-  const all = [mine, ...rivals].sort(()=>Math.random()-.5);
+  const all = shuffle([mine, ...rivals], RNG);
   // cuadro: br[ronda][partido] = {a,b,ga,gb,pens,w}
   const br = [];
   for(let r=0;r<6;r++){ br.push(Array.from({length:32>>r},()=>({a:null,b:null,ga:null,gb:null,pens:null,w:null}))); }
@@ -1088,13 +1192,25 @@ function finish(T){
   let title, sub;
   if(T.myAlive){ title = clean ? '¡Campeón invicto y sin goles en contra!' : '¡Campeón de la Copa Argentina!';
     sub = clean ? 'La Copa sin recibir un solo gol: el equipo perfecto.' : 'Levantaste la Copa con la Lepra de todos los tiempos.'; }
-  else { const r = ROUNDS[T.round-1]; title = 'Eliminado en '+r.toLowerCase(); sub = 'Se escapó la Copa. Probá con otro sorteo o armá un equipo distinto.'; }
+  else { const r = ROUNDS[T.round-1]; title = 'Eliminado en '+r.toLowerCase(); sub = MODE.kind==='dia' ? 'Se escapó la Copa del Día. Mañana hay revancha.' : 'Se escapó la Copa. Probá con otro sorteo o armá un equipo distinto.'; }
   completeBracket(T); renderBracket(); focusBracket('final');
   if(!T.myAlive) sub += ' Campeón de la Copa: '+oppShort(T.champion.name)+'.';
-  res.innerHTML = '<img class="trophy sm" src="copa-argentina.png" alt="Trofeo de la Copa Argentina"><div><h3>'+title+'</h3><p>'+sub+'</p><div class="stats"><div><b>'+T.matches+'</b>partidos</div><div><b>'+T.goalsFor+'</b>goles a favor</div><div><b>'+T.goalsAgainst+'</b>en contra</div></div><button class="btn share" id="btnStory">📸 Compartir en historia</button></div>';
+  const rec = record(T);
+  let extra = '';
+  if(MODE.kind==='dia') extra = '<div class="vsfriend"><b>Copa del Día #'+dayNum(MODE.day)+'</b> '+emojiLine(T)+(rec.racha>1 ? ' · 🔥 '+rec.racha+' días seguidos' : '')+'</div>';
+  if(MODE.kind==='reto' && MODE.rival){
+    const me = reachOf(T), fr = MODE.rival.reach, mm = teamMedia(), fm = MODE.rival.media;
+    const verdict = me>fr ? '¡Le ganaste a tu amigo! 🙌' : me<fr ? 'Tu amigo llegó más lejos 😬' : (fm!=null && mm!==fm ? (mm>fm ? 'Llegaron igual de lejos, pero tu once tiene más media 💪' : 'Llegaron igual de lejos, pero su once tiene más media') : 'Empate: llegaron igual de lejos 🤝');
+    extra = '<div class="vsfriend"><b>'+verdict+'</b><br>Vos: '+reachName(me)+' (media '+mm+') · Tu amigo: '+reachName(fr)+(fm!=null?' (media '+fm+')':'')+'</div>';
+  }
+  res.innerHTML = '<img class="trophy sm" src="copa-argentina.png" alt="Trofeo de la Copa Argentina"><div><h3>'+title+'</h3><p>'+sub+'</p><div class="stats"><div><b>'+T.matches+'</b>partidos</div><div><b>'+T.goalsFor+'</b>goles a favor</div><div><b>'+T.goalsAgainst+'</b>en contra</div></div>'+extra+'<button class="btn share" id="btnStory">📸 Compartir en historia</button></div>';
   $('btnStory').onclick = openStory;
   prepStory(T);
-  $('btnAgain').style.display=''; $('btnNew').style.display='';
+  // la Copa del Día y el desafío se juegan una sola vez con ese equipo
+  $('btnAgain').style.display = MODE.kind==='libre' ? '' : 'none';
+  $('btnNew').textContent = MODE.kind==='dia' ? 'Jugar en modo libre' : 'Armar otro equipo';
+  $('btnNew').style.display='';
+  renderModes();
   res.scrollIntoView({behavior:'smooth',block:'nearest'});
   buzz(T.myAlive ? [40,60,40,60,120] : 30);
   // al terminar, ofrecer la imagen para compartir en el momento de más emoción
@@ -1103,7 +1219,9 @@ function finish(T){
 }
 
 function startCopa(){
-  if(busy) return;
+  if(busy || (MODE.kind!=='libre' && S.tourney)) return;
+  // la Copa también sale de la semilla: mismo equipo y misma semilla, misma Copa
+  S.copas++; RNG = seeded(MODE.seed+'|copa|'+S.copas);
   S.tourney = buildTourney(); story = null;
   if(HARD && !S.revealed){ S.revealed = true; render(); } // al jugar la Copa se revela la fuerza
   $('matches').innerHTML=''; $('result').className='result';
@@ -1114,6 +1232,155 @@ function startCopa(){
   $('copa').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+
+// ---------- resultados, rachas y modos ----------
+// hasta dónde llegó: 0..5 = ronda en la que quedó afuera, 6 = campeón
+const reachOf = T => T.myAlive ? 6 : T.path[T.path.length-1].r;
+const reachName = r => r===6 ? 'Campeón' : ROUNDS[r];
+const teamMedia = ()=>{ const e = SLOTS.map(s=>S.team[s.k]).filter(Boolean).map(t=>t.eff); return e.length ? Math.round(e.reduce((a,b)=>a+b,0)/e.length) : 0; };
+// una casilla por partido: 🟩 ganado, 🟨 ganado por penales, 🟥 perdido; 🏆 si fue campeón
+const emojiLine = T => T.path.map(p=>p.won ? (p.pens ? '🟨' : '🟩') : '🟥').join('') + (T.myAlive ? '🏆' : '');
+function loadStats(){
+  const st = store.get('stats', null) || {};
+  return {jugadas:st.jugadas||0, campeon:st.campeon||0, mejor:st.mejor==null?-1:st.mejor,
+    dist: Array.isArray(st.dist) && st.dist.length===7 ? st.dist : [0,0,0,0,0,0,0],
+    once: st.once || null,
+    dia: Object.assign({ult:null, racha:0, max:0, hist:{}}, st.dia || {})};
+}
+// racha vigente: se corta si ayer no jugaste la Copa del Día
+const liveStreak = d => d.ult && (d.ult===dayKey() || d.ult===addDays(dayKey(),-1)) ? d.racha : 0;
+function record(T){
+  const st = loadStats(), reach = reachOf(T), media = teamMedia();
+  st.jugadas++; if(reach===6) st.campeon++;
+  st.dist[reach]++; st.mejor = Math.max(st.mejor, reach);
+  if(!st.once || reach>st.once.reach || (reach===st.once.reach && media>st.once.media))
+    st.once = {reach, media, form:FORM, hard:HARD, fecha:dayKey(), team:SLOTS.map(s=>{ const t = S.team[s.k]; return {p:s.pos, n:t.n, y:t.year, e:t.eff}; })};
+  if(MODE.kind==='dia' && !st.dia.hist[MODE.day]){
+    const d = st.dia;
+    d.racha = d.ult===addDays(MODE.day,-1) ? d.racha+1 : 1;
+    d.ult = MODE.day; d.max = Math.max(d.max, d.racha);
+    d.hist[MODE.day] = {reach, em:emojiLine(T), media};
+    const ks = Object.keys(d.hist).sort(); ks.slice(0, Math.max(0, ks.length-60)).forEach(k=>delete d.hist[k]);
+  }
+  store.set('stats', st);
+  return {racha: MODE.kind==='dia' ? st.dia.racha : 0};
+}
+const dayResult = k => loadStats().dia.hist[k] || null;
+
+// Copa del Día en curso: se guarda para que un recargo no la pierda ni permita rearmarla
+function saveDay(){
+  if(MODE.kind!=='dia' || S.spinning) return;
+  store.set('diaarm', {day:MODE.day, qi:S.qi, used:[...S.used], rerolls:S.rerolls, roll:S.roll, team:S.team, picked:[...S.picked], form:FORM});
+}
+function restoreDay(){
+  const a = store.get('diaarm', null);
+  if(!a || a.day!==MODE.day) return;
+  FORM = FORMS[a.form] ? a.form : '4-3-3'; SLOTS = buildSlots(FORM);
+  Object.assign(S, {qi:a.qi||0, used:new Set(a.used||[]), rerolls:a.rerolls==null?3:a.rerolls, roll:a.roll||null, team:a.team||{}, picked:new Set(a.picked||[])});
+}
+
+function shareText(text){
+  if(navigator.share && !inApp){
+    return navigator.share({text}).catch(e=>{ if(!e || e.name!=='AbortError') window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank'); });
+  }
+  window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
+}
+const dayLink = ()=>'https://'+siteLink()+'?dia';
+function dayText(k, r){
+  return 'Copa de la Lepra · Copa del Día #'+dayNum(k)+'\n'+r.em+' '+reachName(r.reach)+'\n¿Llegás más lejos? '+dayLink();
+}
+// link de desafío: misma semilla, misma dificultad y el resultado a superar
+function dareLink(T){
+  return 'https://'+siteLink()+'?d='+MODE.seed+(HARD?'&h=1':'')+'&r='+reachOf(T)+'&m='+teamMedia();
+}
+
+function setMode(kind){
+  if(busy) return;
+  if(MODE.kind==='libre' && kind!=='libre' && Object.keys(S.team).length>0 && !(S.tourney && S.tourney.done)
+     && !confirm('Vas a dejar el equipo que estás armando. ¿Seguimos?')) return;
+  if(kind==='dia'){ const k = dayKey(); MODE = {kind:'dia', seed:'DIA-'+k, day:k}; }
+  else MODE = {kind:'libre', seed:newCode()};
+  fresh();
+  if(kind==='dia') restoreDay();
+  try{ history.replaceState(null, '', location.pathname + (kind==='dia' ? '?dia' : '')); }catch(e){}
+  closeStats(); $('sheet').classList.remove('on');
+  $('copa').classList.remove('on'); $('result').className = 'result'; $('matches').innerHTML = '';
+  render(); renderModes();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function untilTomorrow(){
+  // Argentina está en UTC-3 todo el año
+  const ms = keyUTC(addDays(dayKey(),1)) + 3*36e5 - Date.now();
+  const h = Math.floor(ms/36e5), m = Math.floor(ms%36e5/6e4);
+  return h>0 ? h+' h '+m+' min' : m+' min';
+}
+function renderModes(){
+  const today = dayKey(), played = dayResult(today), st = loadStats();
+  $('modes').querySelectorAll('button').forEach(b=>{
+    const on = b.dataset.m===MODE.kind;
+    b.classList.toggle('on', on);
+    b.innerHTML = b.dataset.m==='libre' ? '🎲 Libre' : '📅 Copa del Día'+(!played && !on ? '<i class="new" aria-label="sin jugar"></i>' : '');
+    b.onclick = ()=>{ if(!on) setMode(b.dataset.m); };
+  });
+  const info = $('minfo'), done = $('done');
+  // ya jugada: se muestra el resultado en lugar del juego
+  const showDone = MODE.kind==='dia' && played && !S.tourney;
+  document.body.classList.toggle('daydone', !!showDone);
+  done.classList.toggle('on', !!showDone);
+  if(showDone){
+    const r = played, racha = liveStreak(st.dia);
+    done.innerHTML = '<p class="kicker">Copa del Día #'+dayNum(today)+'</p><h2>'+(r.reach===6 ? '¡Campeón hoy!' : 'Hoy: '+reachName(r.reach).toLowerCase())+'</h2>'+
+      '<div class="em">'+r.em+'</div><p>Media de tu once: '+r.media+(racha ? ' · 🔥 Racha de '+racha+(racha===1?' día':' días') : '')+'</p>'+
+      '<p>La próxima Copa del Día sale en <b>'+untilTomorrow()+'</b>.</p>'+
+      '<div class="row2"><button class="btn share" id="dShare">💬 Compartir resultado</button><button class="btn ghost" id="dFree" style="flex:none">Modo libre</button></div>';
+    $('dShare').onclick = ()=>shareText(dayText(today, r));
+    $('dFree').onclick = ()=>setMode('libre');
+  }
+  info.className = 'minfo';
+  if(MODE.kind==='dia' && !showDone){
+    const racha = liveStreak(st.dia);
+    info.className = 'minfo on';
+    info.innerHTML = '<span class="tx"><b>Copa del Día #'+dayNum(today)+'</b> · mismos planteles y misma Copa para todos. Tenés <b>una sola Copa por día</b>, en Normal.'+(racha ? ' 🔥 Racha: '+racha+(racha===1?' día':' días')+'.' : '')+'</span>';
+  } else if(MODE.kind==='reto'){
+    const rv = MODE.rival;
+    info.className = 'minfo on reto';
+    info.innerHTML = '<span class="tx"><b>🤝 Desafío de un amigo:</b> te tocan los mismos planteles, en el mismo orden, y la misma Copa'+(HARD?' (en Difícil)':'')+'.'+
+      (rv ? ' Tu amigo llegó a <b>'+reachName(rv.reach).toLowerCase()+'</b>'+(rv.media!=null ? ' con media '+rv.media : '')+'. ¿Llegás más lejos?' : ' ¿Llegás más lejos?')+'</span><button class="chip" id="exitReto">Salir del desafío</button>';
+    $('exitReto').onclick = ()=>setMode('libre');
+  }
+  $('btnReset').textContent = MODE.kind==='dia' ? 'Salir al modo libre' : 'Empezar de nuevo';
+}
+
+// ---------- mis números ----------
+function openStats(){
+  const st = loadStats(), d = st.dia, today = dayKey();
+  const pct = st.jugadas ? Math.round(st.campeon*100/st.jugadas) : 0;
+  const best = st.mejor<0 ? '–' : (st.mejor===6 ? '🏆' : RSHORT[st.mejor]);
+  const max = Math.max(1, ...st.dist);
+  const labels = [...RSHORT, 'Campeón'];
+  const dist = labels.map((l,i)=>'<div><span>'+l+'</span><i class="'+(i===6?'gold':(i===st.mejor?'on':''))+'" style="width:'+(8+92*st.dist[i]/max)+'%">'+st.dist[i]+'</i></div>').reverse().join('');
+  const DOW = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const week = Array.from({length:7},(_,i)=>addDays(today, i-6)).map(k=>{
+    const r = d.hist[k], dow = DOW[new Date(keyUTC(k)).getUTCDay()];
+    return '<div>'+dow+'<span>'+(r ? (r.reach===6 ? '🏆' : '✅') : (k===today ? '⏳' : '▫️'))+'</span>'+(r ? (r.reach===6 ? 'Camp.' : RSHORT[r.reach]) : '')+'</div>';
+  }).join('');
+  const o = st.once;
+  const once = o ? '<h4>Mi mejor once</h4><p class="hint" style="margin:0">'+reachName(o.reach)+' · '+o.form+' · media '+o.media+(o.hard?' · Difícil':'')+'</p>'+
+    '<table class="bestxi">'+o.team.map(t=>'<tr><td>'+t.p+'</td><td>'+t.n+' <small>'+t.y+'</small></td><td>'+t.e+'</td></tr>').join('')+'</table>' : '';
+  $('sbox').innerHTML = '<h3>Mis números</h3>'+
+    (st.jugadas ? '' : '<p class="empty">Todavía no jugaste ninguna Copa en este celular. Cuando termines una, acá vas a ver tus campeonatos, tus rachas y tu mejor once.</p>')+
+    '<div class="sgrid"><div><b>'+st.jugadas+'</b>Copas jugadas</div><div><b>'+st.campeon+'</b>campeonatos</div><div><b>'+pct+'%</b>campeón</div>'+
+    '<div><b>'+best+'</b>mejor resultado</div><div><b>'+liveStreak(d)+'</b>🔥 racha diaria</div><div><b>'+d.max+'</b>mejor racha</div></div>'+
+    (st.jugadas ? '<h4>Hasta dónde llegaste</h4><div class="dist">'+dist+'</div>' : '')+
+    '<h4>Copa del Día · últimos 7 días</h4><div class="week">'+week+'</div>'+
+    once+
+    '<p class="hint" style="margin:0">Se guarda solo en este navegador.</p>'+
+    '<div class="row2"><button class="btn ghost" id="sClose">Cerrar</button></div>';
+  $('stats').classList.add('on');
+  $('sClose').onclick = closeStats;
+  $('sClose').focus({preventScroll:true});
+}
+function closeStats(){ $('stats').classList.remove('on'); }
 
 // ---------- historia para Instagram (1080×1920) ----------
 let story = null; // {T, blob, file, url, text}
@@ -1171,7 +1438,7 @@ async function drawStory(T){
   const eff = SLOTS.map(sl=>S.team[sl.k].eff), media = Math.round(eff.reduce((a,b)=>a+b,0)/eff.length);
   c.fillStyle = champ ? gold : sky; c.font = '700 40px '+BC;
   if(c.letterSpacing!==undefined) c.letterSpacing = '2px';
-  const line = (HARD ? 'DIFÍCIL  ·  ' : '')+FORM+'  ·  MEDIA '+media+'  ·  '+T.matches+' PJ  ·  '+T.goalsFor+' GF  ·  '+T.goalsAgainst+' GC';
+  const line = (MODE.kind==='dia' ? 'COPA DEL DÍA #'+dayNum(MODE.day)+'  ·  ' : MODE.kind==='reto' ? 'DESAFÍO  ·  ' : '')+(HARD ? 'DIFÍCIL  ·  ' : '')+FORM+'  ·  MEDIA '+media+'  ·  '+T.matches+' PJ  ·  '+T.goalsFor+' GF  ·  '+T.goalsAgainst+' GC';
   fit(c, line, W - 152, 40, 700, BC); c.fillText(line, 76, 612);
   if(c.letterSpacing!==undefined) c.letterSpacing = '0px';
   // cancha
@@ -1257,9 +1524,9 @@ async function drawStory(T){
 }
 function storyText(T){
   const last = T.path[T.path.length-1];
-  const base = T.myAlive ? 'Salí campeón de la Copa Argentina con mi once histórico de la Lepra 🏆' : 'Llegué a '+ROUNDS[last.r].toLowerCase()+' de la Copa Argentina con mi once histórico de la Lepra. ¿Llegás más lejos?';
+  const base = (MODE.kind==='dia' ? 'Copa del Día #'+dayNum(MODE.day)+': ' : '')+(T.myAlive ? 'Salí campeón de la Copa Argentina con mi once histórico de la Lepra 🏆' : 'Llegué a '+ROUNDS[last.r].toLowerCase()+' de la Copa Argentina con mi once histórico de la Lepra. ¿Llegás más lejos?');
   const link = siteLink();
-  return link ? base+' https://'+link : base;
+  return link ? base+' https://'+link+(MODE.kind==='dia' ? '?dia' : '') : base;
 }
 // ---------- historia 2: el cuadro completo de la Copa (1080×1920) ----------
 // escudos de otro sitio: se piden con permiso CORS para poder exportar el canvas
@@ -1400,9 +1667,11 @@ function prepStory(T){
   ]).then(([a,b])=>{ st.slides = [a,b]; });
 }
 function dareText(T){
+  // en la Copa del Día se desafía con la del día; si no, con un link que repite el mismo sorteo
+  if(MODE.kind==='dia'){ const r = dayResult(MODE.day); if(r) return dayText(MODE.day, r); }
   const last = T.path[T.path.length-1];
-  const base = T.myAlive ? 'Salí campeón de la Copa Argentina con mi once histórico de la Lepra 🏆 ¿Vos también?' : 'Llegué a '+ROUNDS[last.r].toLowerCase()+' de la Copa con mi once histórico de la Lepra. ¿Llegás más lejos? 🎲';
-  return base+' https://'+siteLink();
+  const base = T.myAlive ? 'Salí campeón de la Copa Argentina con mi once histórico de la Lepra 🏆' : 'Llegué a '+ROUNDS[last.r].toLowerCase()+' de la Copa con mi once histórico de la Lepra.';
+  return base+' Te desafío con los mismos planteles'+(HARD?' y en Difícil':'')+': ¿llegás más lejos? 🎲 '+dareLink(T);
 }
 const curSlide = () => story && story.slides[story.cur];
 function goSlide(i, smooth){
@@ -1440,14 +1709,7 @@ $('slides').addEventListener('scroll', ()=>{
   const sl = $('slides'), i = Math.round(sl.scrollLeft / (sl.clientWidth + 12));
   if(i!==story.cur){ story.cur = i; $('dots').querySelectorAll('button').forEach(b=>b.classList.toggle('on', +b.dataset.i===i)); updateShareUi(); }
 }, {passive:true});
-$('storyDare').onclick = async ()=>{
-  if(!story) return;
-  const text = dareText(story.T);
-  if(navigator.share && !inApp){
-    try{ await navigator.share({text}); return; }catch(e){ if(e && e.name==='AbortError') return; }
-  }
-  window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
-};
+$('storyDare').onclick = ()=>{ if(story) shareText(dareText(story.T)); };
 $('storyShare').onclick = async ()=>{
   const s = curSlide(); if(!s) return;
   if(s.file && navigator.canShare && navigator.canShare({files:[s.file]})){
@@ -1459,13 +1721,19 @@ $('storyShare').onclick = async ()=>{
 };
 $('storyClose').onclick = ()=>$('sheet').classList.remove('on');
 $('sheet').addEventListener('click', e=>{ if(e.target.id==='sheet') $('sheet').classList.remove('on'); });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ $('sheet').classList.remove('on'); closeFicha(); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ $('sheet').classList.remove('on'); closeFicha(); closeStats(); } });
 $('ficha').addEventListener('click', e=>{ if(e.target.id==='ficha') closeFicha(); });
 
 $('btnRoll').onclick = ()=>startRoll(false);
 $('btnReroll').onclick = ()=>startRoll(true);
-$('btnReset').onclick = ()=>{ fresh(); $('copa').classList.remove('on'); render(); window.scrollTo({top:0,behavior:'smooth'}); };
-$('btnNew').onclick = $('btnReset').onclick;
+$('btnReset').onclick = ()=>{
+  if(busy) return;
+  if(MODE.kind==='dia'){ setMode('libre'); return; } // la Copa del Día no se rearma
+  fresh(); $('copa').classList.remove('on'); render(); renderModes(); window.scrollTo({top:0,behavior:'smooth'});
+};
+$('btnNew').onclick = ()=>{ if(MODE.kind==='libre') $('btnReset').onclick(); else setMode('libre'); };
+$('btnStats').onclick = openStats;
+$('stats').addEventListener('click', e=>{ if(e.target.id==='stats') closeStats(); });
 $('bview').querySelectorAll('button').forEach(b=>b.onclick=()=>{ setView(b.dataset.v); focusBracket(S.tourney && S.tourney.done ? 'final' : 'me'); });
 $('goMe').onclick = ()=>focusBracket('me');
 $('goFinal').onclick = ()=>focusBracket('final');
@@ -1473,7 +1741,8 @@ $('btnSim').onclick = startCopa;
 $('btnAgain').onclick = startCopa;
 $('btnNext').onclick = ()=>stepTourney(false);
 $('btnAll').onclick = ()=>{ while(S.tourney && !S.tourney.done && !busy) stepTourney(true); };
-render();
+if(MODE.kind==='dia') restoreDay();
+render(); renderModes();
 })();
 </script>
 </body>
