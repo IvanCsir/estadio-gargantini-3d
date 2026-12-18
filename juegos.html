@@ -71,6 +71,9 @@ h1 span{color:var(--sky)}
 .rkt tr.yo td{background:#fff4d6;font-weight:700}
 .rkt tr.sep td{text-align:center;color:var(--muted);border:0;padding:2px}
 .rkt small{color:var(--muted);font-weight:500}
+.bd-m{display:none}
+.bd-d span+span:before{content:'· '}
+.bd-d span{margin-right:4px}
 .rkt tr.more{display:none}
 .rank.all .rkt tr.more{display:table-row}
 .ck{color:var(--ok);font-weight:800}
@@ -87,8 +90,9 @@ h1 span{color:var(--sky)}
   .grid{grid-template-columns:1fr}
   .rank{padding:14px 12px 10px}
   .rkt{font-size:14px}
-  .rkt td.r{white-space:normal}
-  .rkt td.r small{display:block;margin-top:2px;line-height:1.4;font-size:12px}
+  .bd-d{display:none}
+  .bd-m{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:3px;font-size:12.5px}
+  .bd-m span{white-space:nowrap}
   .rkt td:nth-child(2){word-break:break-word}
 }
 </style>
@@ -232,9 +236,10 @@ async function cargarRanking(){
     let h = '<table class="rkt">', last = 0, hidden = 0;
     rows.forEach((r, i)=>{
       const more = i >= SHOW && !r.yo;
+      const bd = [['🕵️',r.quien],['🏆',r.copa],['🔲',r.grilla],['📅',r.anio||0]].map(x=>'<span>'+x[0]+' '+x[1]+'</span>').join('');
       if(more) hidden++;
       if(r.puesto > last+1 && last>=20) h += '<tr class="sep"><td colspan="3">⋯</td></tr>';
-      h += '<tr class="'+[r.yo?'yo':'', more?'more':'', r.puesto===1?'top1':''].join(' ').trim()+'"><td>'+r.puesto+'</td><td>'+esc(r.apodo||'—')+(r.cuenta?' <span class="ck" title="Entró con Google">✓</span>':'')+(r.yo?' <small>(vos)</small>':'')+'</td><td class="r"><b>'+r.puntos+'</b> pts <small>· 🕵️ '+r.quien+' · 🏆 '+r.copa+' · 🔲 '+r.grilla+' · 📅 '+(r.anio||0)+'</small></td></tr>';
+      h += '<tr class="'+[r.yo?'yo':'', more?'more':'', r.puesto===1?'top1':''].join(' ').trim()+'"><td>'+r.puesto+'</td><td>'+esc(r.apodo||'—')+(r.cuenta?' <span class="ck" title="Entró con Google">✓</span>':'')+(r.yo?' <small>(vos)</small>':'')+'<small class="bd bd-m">'+bd+'</small></td><td class="r"><b>'+r.puntos+'</b> pts <small class="bd bd-d">'+bd+'</small></td></tr>';
       last = r.puesto;
     });
     h += '</table>';
