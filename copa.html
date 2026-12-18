@@ -697,7 +697,7 @@ let HARD = false; // modo difícil: no se ve la fuerza de los jugadores hasta ju
 const queueFor = seed => shuffle(Object.keys(D.temporadas).filter(y=>D.temporadas[y].length>=8).sort(), seeded(seed+'|planteles'));
 function fresh(){
   if(MODE.kind==='libre') MODE.seed = newCode();
-  if(MODE.kind==='dia') HARD = false;
+  if(MODE.kind==='dia') HARD = true; // la Copa del Día va siempre en Difícil
   if(MODE.kind==='reto') HARD = !!MODE.hard;
   S = {used:new Set(), rerolls:3, roll:null, sel:null, team:{}, picked:new Set(), spinning:false, tourney:null, revealed:false, queue:queueFor(MODE.seed), qi:0, copas:0};
   SLOTS = buildSlots(FORM);
@@ -715,7 +715,7 @@ function renderDiff(){
   const fixed = MODE.kind!=='libre', locked = diffLocked() || fixed;
   $('diff').querySelectorAll('button').forEach(b=>{ const on = (b.dataset.d==='1')===HARD; b.classList.toggle('on', on); b.disabled = locked && !on; b.onclick = ()=>setHard(b.dataset.d==='1'); });
   $('diffhint').textContent = fixed
-    ? (MODE.kind==='dia' ? 'La Copa del Día se juega en Normal, igual para todos.' : 'El desafío se juega en '+(HARD?'Difícil':'Normal')+', como lo jugó tu amigo.')
+    ? (MODE.kind==='dia' ? 'La Copa del Día se juega en Difícil, igual para todos: elegí por lo que te acordás.' : 'El desafío se juega en '+(HARD?'Difícil':'Normal')+', como lo jugó tu amigo.')
     : locked
     ? (HARD ? (S.revealed ? 'Modo difícil: la fuerza se revela al jugar la Copa.' : 'Modo difícil: no ves la fuerza de los jugadores. Queda así toda la partida.') : 'La dificultad queda fija una vez que tiraste el dado.')
     : (HARD ? 'No vas a ver la fuerza de los jugadores: elegí por lo que te acordás.' : 'Elegí la dificultad antes de tirar el dado.');
@@ -1315,7 +1315,7 @@ function shareText(text){
 }
 const dayLink = ()=>'https://'+siteLink()+'?dia';
 function dayText(k, r){
-  return 'Copa de la Lepra · Copa del Día #'+dayNum(k)+'\n'+r.em+' '+reachName(r.reach)+'\n¿Llegás más lejos? '+dayLink();
+  return 'Copa de la Lepra · Copa del Día #'+dayNum(k)+' · Difícil\n'+r.em+' '+reachName(r.reach)+'\n¿Llegás más lejos? '+dayLink();
 }
 // link de desafío: misma semilla, misma dificultad y el resultado a superar
 function dareLink(T){
@@ -1369,7 +1369,7 @@ function renderModes(){
   if(MODE.kind==='dia' && !showDone){
     const racha = liveStreak(st.dia);
     info.className = 'minfo on';
-    info.innerHTML = '<span class="tx"><b>Copa del Día #'+dayNum(today)+'</b> · mismos planteles y misma Copa para todos. Tenés <b>una sola Copa por día</b>, en Normal.'+(racha ? ' 🔥 Racha: '+racha+(racha===1?' día':' días')+'.' : '')+'</span>';
+    info.innerHTML = '<span class="tx"><b>Copa del Día #'+dayNum(today)+'</b> · mismos planteles y misma Copa para todos. Tenés <b>una sola Copa por día</b>, en <b>Difícil</b>: no ves la fuerza de los jugadores.'+(racha ? ' 🔥 Racha: '+racha+(racha===1?' día':' días')+'.' : '')+'</span>';
   } else if(MODE.kind==='reto'){
     const rv = MODE.rival;
     info.className = 'minfo on reto';
