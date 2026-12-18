@@ -919,7 +919,9 @@ function place(slot, pl, pen){
 // ---------- Copa ----------
 const ROUNDS = ['32avos de final','16avos de final','Octavos de final','Cuartos de final','Semifinal','Final'];
 const f = v => clamp(58 + 10*Math.log10(Math.max(v,40000)/50000), 55, 90);
-function clubStrength(c){ return clamp(f(c.v*0.75/11), 55, 88); }
+// los de Primera llevan +2: con un equipo armado perfecto se sale campeón ~2-3% de las veces (antes ~5-6%)
+const LPF_BONUS = 2;
+function clubStrength(c){ return clamp(f(c.v*0.75/11), 55, 88) + (c.liga==='ARGC' ? LPF_BONUS : 0); }
 function teamStats(){
   const eff = k=>S.team[k].eff;
   const ak = atkKeys(), dk = defKeys();
