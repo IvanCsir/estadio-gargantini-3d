@@ -109,10 +109,11 @@ body{font-family:Inter,system-ui,sans-serif;background:var(--bone);color:var(--n
       <div class="art"><span class="em s">🕵️</span><span class="em">🏆</span><span class="em s">🏅</span></div>
       <div class="body">
         <h2>Juegos</h2>
-        <p>Un jugador misterioso y una Copa nueva cada día, iguales para todos. Sumá puntos en el ranking general de la semana.</p>
+        <p>Un jugador misterioso, una Copa y una grilla nuevos cada día, iguales para todos. Sumá puntos en el ranking general de la semana.</p>
         <ul class="list">
           <li><span class="ic">🕵️</span>¿Quién es?<span id="gNum"></span><span class="st" id="gQuien"></span></li>
           <li><span class="ic">🏆</span>Copa del Día<span class="st" id="gCopa"></span></li>
+          <li><span class="ic">🔲</span>La grilla leprosa<span class="st" id="gGrilla"></span></li>
           <li><span class="ic">🏅</span>Ranking general<span class="st"><span class="pill rk">Semana</span></span></li>
         </ul>
         <span class="cta">Jugar <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
@@ -162,6 +163,12 @@ body{font-family:Inter,system-ui,sans-serif;background:var(--bone);color:var(--n
   $('gCopa').innerHTML =
     (ch ? '<span class="pill '+(ch.reach===6?'ok':'bad')+'">'+(ch.reach===6 ? '🏆 Campeón' : 'Afuera en '+ROUNDS[ch.reach])+'</span>'
         : '<span class="pill todo">Te falta</span>') + streak(live(c.ult, c.racha||0));
+
+  var g = get('grilla') || {}, gh = (g.hist||{})[today], ga = get('grillaarm');
+  $('gGrilla').innerHTML =
+    (gh ? '<span class="pill '+(gh.n===9?'ok':'bad')+'">'+(gh.n===9 ? '🏆 Completa' : gh.n+'/9')+' · '+gh.pts+' pts</span>'
+        : ga && ga.day===today ? '<span class="pill todo">En juego</span>'
+        : '<span class="pill todo">Te falta</span>') + streak(live(g.ult, g.racha||0));
 })();
 </script>
 </body>
