@@ -28,6 +28,6 @@ Enviar, el perfil y `mis_resultados` solo los puede usar `authenticated`; los ra
 
 En la pantalla de Google va a figurar la dirección `czlxunxehmzmhklqhyaf.supabase.co`; para que diga otra cosa hace falta un dominio propio en Supabase (es pago).
 
-## Por dispositivo (`ranking.sql`, se va a retirar)
+## Por dispositivo (`ranking.sql`, retirado)
 
-El esquema original: el ranking de la Copa del Día por navegador, sin cuenta (`enviar_resultado`, `ranking_dia`, `ranking_semana`, `resumen_dia`). Lo sigue usando la versión publicada de `copa.html` hasta que se publique la versión con cuentas; después se pueden borrar esas funciones y la columna `device`.
+El esquema original: el ranking de la Copa del Día por navegador, sin cuenta. De ahí siguen en uso la tabla `copa_dia`, `hoy_ar()` y `limpiar_apodo()`; sus funciones públicas (`enviar_resultado`, `ranking_dia`, `ranking_semana`, `resumen_dia`, `puesto_dia`) se borraron con `borrar-ranking-por-dispositivo.sql`. La columna `device` de `copa_dia` quedó (vacía en los resultados nuevos).
