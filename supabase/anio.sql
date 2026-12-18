@@ -147,7 +147,7 @@ language sql stable security definer set search_path = '' as $$
            s.uid is not null as cuenta, s.mio as yo
     from s left join public.perfiles p on p.user_id = s.uid
   )
-  select * from r where r.puesto <= 20 or r.yo order by r.puesto limit 21
+  select * from r order by r.puesto
 $$;
 
 -- ---------- cuenta: vincular el navegador y recuperar resultados ----------
