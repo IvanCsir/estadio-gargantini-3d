@@ -1,10 +1,33 @@
-# Ranking de la Copa del Día (Supabase)
+# Rankings de los juegos (Supabase)
 
-Proyecto `La Catedral` (región sa-east-1). `ranking.sql` es el esquema aplicado: una tabla `copa_dia` cerrada (RLS sin políticas y sin permisos para `anon`) y cuatro funciones públicas que llama `copa.html` por `/rest/v1/rpc/`:
+Proyecto `La Catedral` (región sa-east-1). Las tablas están cerradas (RLS sin políticas y sin permisos para `anon` ni `authenticated`): todo el acceso pasa por funciones que las páginas llaman por `/rest/v1/rpc/`. La clave que usan las páginas es la publicable (es pública por diseño).
 
-- `enviar_resultado`: guarda el resultado del día (uno por día y navegador, no se pisa), valida apodo, ronda, media, casillas, formación y equipo; devuelve `{puesto, total}`.
-- `ranking_dia(p_dia, p_device)`: los 20 primeros del día y tu fila.
-- `ranking_semana(p_device)`: puntos de lunes a domingo (1 por ronda superada, 10 por salir campeón).
-- `resumen_dia(p_dia)`: cuántos jugaron, cuántos salieron campeones y el jugador más elegido.
+## Con cuenta de Google (`cuentas.sql`)
 
-La clave que usa la página es la publicable (es pública por diseño); todo el acceso pasa por esas funciones.
+Para entrar a los rankings hay que iniciar sesión con Google (`js/cuenta.js`); mirarlos es libre. Cada cuenta tiene un apodo (tabla `perfiles`), que se usa en los dos juegos.
+
+- `mi_perfil()`, `guardar_apodo(p_apodo)`: el apodo de la cuenta (pasa por el mismo filtro que antes).
+- Copa del Día: `copa_enviar(...)`, `copa_ranking_dia(p_dia)`, `copa_ranking_semana()`, `copa_resumen_dia(p_dia)`.
+- ¿Quién es?: `quien_enviar(p_dia, p_intentos, p_ok, p_filas, p_ids)`, `quien_ranking_dia(p_dia)`, `quien_ranking_semana()`, `quien_resumen_dia(p_dia)`. Semana: 6 puntos si lo sacás al primer intento, 1 al sexto, 0 si no salió.
+- `mis_resultados()`: los resultados de la cuenta, para tener la misma racha en todos los dispositivos.
+
+Enviar, el perfil y `mis_resultados` solo los puede usar `authenticated`; los rankings y resúmenes, cualquiera. Un resultado por día y por cuenta (no se pisa).
+
+### Configurar el inicio de sesión con Google
+
+1. **Google Cloud Console** (console.cloud.google.com), en un proyecto nuevo o uno tuyo:
+   - *APIs y servicios → Pantalla de consentimiento de OAuth* (o *Google Auth Platform → Branding*): tipo **Externo**, nombre "La Catedral en 3D", tu mail de soporte, logo opcional. Alcances: solo los básicos (`email`, `profile`, `openid`), que no necesitan verificación. Después, en *Público*, tocá **Publicar app** (si queda "en prueba", solo pueden entrar los usuarios de prueba que cargues).
+   - *Credenciales → Crear credenciales → ID de cliente de OAuth*, tipo **Aplicación web**:
+     - Orígenes de JavaScript autorizados: `https://ivancsir.github.io`
+     - URI de redireccionamiento autorizados: `https://czlxunxehmzmhklqhyaf.supabase.co/auth/v1/callback`
+   - Copiá el **ID de cliente** y el **Secreto del cliente**.
+2. **Supabase → Authentication → Sign In / Providers → Google**: activalo y pegá el ID y el secreto. Guardá.
+3. **Supabase → Authentication → URL Configuration**:
+   - Site URL: `https://ivancsir.github.io/la-catedral/juegos.html`
+   - Redirect URLs: `https://ivancsir.github.io/la-catedral/**` y, para probar en la compu, `http://localhost:8137/**` y `http://localhost:8138/**`.
+
+En la pantalla de Google va a figurar la dirección `czlxunxehmzmhklqhyaf.supabase.co`; para que diga otra cosa hace falta un dominio propio en Supabase (es pago).
+
+## Por dispositivo (`ranking.sql`, se va a retirar)
+
+El esquema original: el ranking de la Copa del Día por navegador, sin cuenta (`enviar_resultado`, `ranking_dia`, `ranking_semana`, `resumen_dia`). Lo sigue usando la versión publicada de `copa.html` hasta que se publique la versión con cuentas; después se pueden borrar esas funciones y la columna `device`.

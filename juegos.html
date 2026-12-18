@@ -30,6 +30,8 @@ body{font-family:Inter,system-ui,sans-serif;background:var(--bone);color:var(--n
 .top .brand span{display:block;color:var(--sky);font-size:13px;letter-spacing:3px}
 .top a.back{margin-left:auto;color:#cfe0fa;text-decoration:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.3);padding:8px 14px;border-radius:999px;white-space:nowrap}
 .top a.back:hover{background:rgba(255,255,255,.12)}
+.top .acct{margin-left:auto;background:var(--sky);color:#fff;border:0;font:600 14px Inter,system-ui,sans-serif;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.top .acct + a.back{margin-left:0}
 .wrap{max-width:900px;margin:0 auto;padding:26px 20px 50px}
 .kicker{margin:0 0 4px;font-family:'Barlow Condensed';font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--royal);font-size:15px}
 h1{margin:0 0 6px;font-family:'Barlow Condensed';font-weight:800;font-size:clamp(42px,8vw,66px);line-height:.95;text-transform:uppercase;color:var(--royal)}
@@ -61,7 +63,7 @@ h1 span{color:var(--sky)}
 .legal .by{margin-top:8px;color:#8fa0c4;font-size:12px}
 .legal .by strong{color:#fff;font-weight:600}
 @media (max-width:640px){
-  .top{padding:10px 14px}.top img{height:38px}.top .brand{font-size:16px}.top a.back{font-size:13px;padding:7px 11px}
+  .top{padding:10px 14px;gap:8px}.top img{height:38px}.top .brand{font-size:16px}.top a.back,.top .acct{font-size:13px;padding:7px 11px}.top .acct{max-width:110px}
   .wrap{padding:18px 12px 40px}
   .grid{grid-template-columns:1fr}
 }
@@ -71,6 +73,7 @@ h1 span{color:var(--sky)}
 <header class="top">
   <img src="escudo.png" alt="Escudo de Independiente Rivadavia">
   <div class="brand">Los juegos<span>de la Catedral</span></div>
+  <button class="acct" id="btnCuenta" type="button">👤</button>
   <a class="back" href="index.html">← Estadio 3D</a>
 </header>
 
@@ -126,9 +129,12 @@ h1 span{color:var(--sky)}
   <p class="by">Desarrollado por <strong>Iván Freiberg</strong></p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/cuenta.js"></script>
 <script>
 (function(){
 const $ = id => document.getElementById(id);
+if(window.Cuenta) Cuenta.chip($('btnCuenta')); else $('btnCuenta').style.display = 'none';
 const dayKey = d => new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(d || new Date());
 const keyUTC = k => Date.UTC(+k.slice(0,4), +k.slice(5,7)-1, +k.slice(8,10));
 const addDays = (k, n) => new Date(keyUTC(k) + n*864e5).toISOString().slice(0,10);

@@ -128,6 +128,27 @@ h1 span{color:var(--sky)}
 .dist span{width:14px;text-align:right}
 .dist i{display:block;height:20px;border-radius:5px;background:var(--royal);color:#fff;font-style:normal;font-size:12px;padding:0 6px;line-height:20px;text-align:right;min-width:24px}
 .dist i.hl{background:var(--ok)}
+/* ranking */
+.rkq{margin-top:12px;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:14px;color:#fff}
+.rkq:empty{display:none}
+.rkq .btn{margin-top:8px;font-size:16px;padding:10px 14px;box-shadow:none;background:#fff;color:var(--royal)}
+.linkish{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font-weight:700;cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;border:1.5px solid var(--royal);background:#fff;color:var(--royal);border-radius:9px;padding:7px;font:800 16px 'Barlow Condensed';letter-spacing:1px;text-transform:uppercase}
+.tabs button.on{background:var(--royal);color:#fff}
+.comm{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.comm div{background:var(--sky2);border-radius:10px;padding:7px 4px;text-align:center;font-size:11px;color:var(--muted);font-weight:600}
+.comm b{display:block;font:800 24px/1.05 'Barlow Condensed';color:var(--royal)}
+.rkt{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}
+.rkt td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.rkt td:first-child{width:30px;font:800 17px 'Barlow Condensed';color:var(--muted)}
+.rkt td.r{text-align:right;white-space:nowrap}
+.rkt tr.yo td{background:#fff4d6;font-weight:700}
+.rkt tr.sep td{text-align:center;color:var(--muted);border:0;padding:2px}
+.rkt small{color:var(--muted);font-weight:500}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.45;margin:0 0 10px}
+.empty2{color:var(--muted);font-size:14px;text-align:center;padding:14px 0}
+@media (max-width:560px){ .bar .lng{display:none} }
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--night);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:all .25s;z-index:200;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .pract{background:#fff4d6;border:1px solid #ecd9a0;border-radius:11px;padding:9px 12px;font-size:13.5px;margin-bottom:12px;display:none;color:#5c4500}
@@ -161,8 +182,10 @@ footer.note{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.5}
 
   <div class="bar">
     <span class="tag" id="tag"></span>
-    <button class="chip" id="btnHelp">❓ Cómo se juega</button>
-    <button class="chip" id="btnStats">📊 Mis números</button>
+    <button class="chip" id="btnHelp" aria-label="Cómo se juega">❓<span class="lng"> Cómo se juega</span></button>
+    <button class="chip" id="btnRank" aria-label="Ranking">🏅<span class="lng"> Ranking</span></button>
+    <button class="chip" id="btnStats" aria-label="Mis números">📊<span class="lng"> Mis números</span></button>
+    <button class="chip" id="btnCuenta" aria-label="Tu cuenta">👤</button>
   </div>
   <div class="pract" id="pract"></div>
 
@@ -214,8 +237,11 @@ footer.note{margin-top:30px;color:var(--muted);font-size:12.5px;line-height:1.5}
   <button class="btn" style="width:100%" data-close>¡Dale!</button>
 </div></div>
 <div class="sheet" id="stats" role="dialog" aria-modal="true" aria-label="Mis números"><div class="box2" id="sbox"></div></div>
+<div class="sheet" id="rank" role="dialog" aria-modal="true" aria-label="Ranking de ¿Quién es?"><div class="box2" id="rbox"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/cuenta.js"></script>
 <script src="copa-datos.js"></script>
 <script>
 (function(){
@@ -343,6 +369,8 @@ function finish(won){
   s.hist[today] = {n:G.guesses.length, ok:won, sq:shareRows()};
   const ks = Object.keys(s.hist).sort(); ks.slice(0, Math.max(0, ks.length-60)).forEach(k=>delete s.hist[k]);
   store.set('quien', s);
+  // para el ranking: se manda cuando haya sesión y apodo
+  store.set('quienpend', {dia:today, intentos:G.guesses.length, ok:won, filas:shareRows(), ids:G.guesses.map(Number)});
 }
 
 function guess(id){
@@ -402,8 +430,9 @@ function renderEnd(anim){
       (practica ? '<button class="btn sky" id="eAgain">🎲 Otro de práctica</button>' : '<button class="btn sky" id="eShare">Compartir resultado</button>')+
       '<a class="btn ghost" href="juegos.html">Más juegos</a>'+
     '</div>'+
-    (practica ? '' : '<p class="next">Próximo jugador misterioso en <b id="cd"></b> · <a href="quien.html?practica" style="color:#fff">jugá uno de práctica</a></p>');
+    (practica ? '' : '<div class="rkq" id="rkq"></div><p class="next">Próximo jugador misterioso en <b id="cd"></b> · <a href="quien.html?practica" style="color:#fff">jugá uno de práctica</a></p>');
   if($('eShare')) $('eShare').onclick = share;
+  rkInline();
   if($('eAgain')) $('eAgain').onclick = ()=>{ start(); window.scrollTo({top:0,behavior:'smooth'}); };
   tick();
   if(anim) setTimeout(()=>e.scrollIntoView({behavior:'smooth', block:'center'}), 900);
@@ -471,6 +500,134 @@ $('q').addEventListener('keydown', e=>{
 $('sug').addEventListener('mousedown', e=>e.preventDefault());
 $('sug').addEventListener('click', e=>{ const b = e.target.closest('button[data-id]'); if(b) guess(b.dataset.id); });
 document.addEventListener('click', e=>{ if(!e.target.closest('#searchBox')) hideSug(); });
+
+// ---------- ranking (Supabase) ----------
+// mirar es libre; para entrar hay que iniciar sesión con Google (js/cuenta.js)
+const Cuenta = window.Cuenta;
+const rpc = (fn, args) => Cuenta ? Cuenta.rpc(fn, args) : Promise.reject(new Error('sin conexion'));
+let sending = null;
+function sendPend(){
+  const p = store.get('quienpend', null);
+  if(!p || !Cuenta || !Cuenta.user || !Cuenta.apodo) return Promise.resolve(null);
+  if(p.dia < addDays(today, -1)){ localStorage.removeItem('lepra.quienpend'); return Promise.resolve(null); } // ya no se acepta
+  if(sending) return sending;
+  sending = rpc('quien_enviar', {p_dia:p.dia, p_intentos:p.intentos, p_ok:p.ok, p_filas:p.filas, p_ids:p.ids})
+    .then(r=>{
+      const s = loadStats(), h = s.hist[p.dia];
+      if(h){ h.puesto = r.puesto; h.total = r.total; store.set('quien', s); }
+      localStorage.removeItem('lepra.quienpend'); return r;
+    })
+    .finally(()=>{ sending = null; });
+  return sending;
+}
+// bloque dentro de la tarjeta final: entrar con Google, elegir apodo, enviar y mostrar el puesto
+function rkInline(){
+  const el = $('rkq'); if(!el || practica || !G.done) return;
+  const h = loadStats().hist[today], p = store.get('quienpend', null);
+  if(h && h.puesto){ el.innerHTML = '🏅 Entraste al ranking: <b>'+h.puesto+'° de '+h.total+'</b> al terminar · <button class="linkish" id="rkSee">Ver ranking</button>'; $('rkSee').onclick = ()=>openRank('dia'); return; }
+  if(!p || p.dia!==today || !Cuenta){ el.innerHTML = ''; return; }
+  const ask = (msg, label, fn)=>{ el.innerHTML = msg+'<br><button class="btn" type="button" id="rkGo">'+label+'</button>'; $('rkGo').onclick = fn; };
+  const go = ()=>{
+    el.innerHTML = 'Enviando al ranking…';
+    sendPend().then(r=>{ if(r) rkInline(); else if(!(Cuenta.user && Cuenta.apodo)) { /* se cerró la sesión mientras tanto */ } })
+      .catch(e=>{
+        if(/sin apodo/.test(e.message)) ask('🏅 Elegí tu apodo para entrar al ranking de hoy', 'Elegir apodo', ()=>Cuenta.pedirApodo());
+        else { el.innerHTML = 'No se pudo conectar con el ranking. <button class="linkish" id="rkRetry">Reintentar</button>'; $('rkRetry').onclick = go; }
+      });
+  };
+  if(!Cuenta.user) ask('🏅 <b>Entrá al ranking de hoy</b> con tu cuenta de Google', 'Entrar con Google', ()=>Cuenta.entrar());
+  else if(!Cuenta.apodo) ask('🏅 Elegí tu apodo para entrar al ranking de hoy', 'Elegir apodo', ()=>Cuenta.pedirApodo());
+  else go();
+}
+
+let RK = 'dia';
+async function openRank(tab){
+  RK = tab || RK;
+  const box = $('rbox'), s = loadStats();
+  openSheet('rank');
+  const head = '<h3>Ranking · ¿Quién es? #'+dayNum(today)+'</h3><div class="tabs"><button data-t="dia"'+(RK==='dia'?' class="on"':'')+'>Hoy</button><button data-t="semana"'+(RK==='semana'?' class="on"':'')+'>Semana</button></div>';
+  const foot = '<button class="btn" style="width:100%" data-close>Cerrar</button>';
+  const wire = ()=>{
+    box.querySelectorAll('.tabs button').forEach(b=>b.onclick = ()=>openRank(b.dataset.t));
+    if($('rkLogin')) $('rkLogin').onclick = ()=>Cuenta.pedirEntrar();
+  };
+  box.innerHTML = head+'<p class="empty2">Cargando…</p>'+foot; wire();
+  try{
+    let body = '';
+    if(RK==='dia'){
+      // el ranking del día se ve recién cuando terminaste, así no se filtra nada
+      if(!s.hist[today]){
+        body = '<p class="empty2">Terminá el de hoy para ver el ranking del día.</p>';
+      } else {
+        const [rows, sum] = await Promise.all([rpc('quien_ranking_dia', {p_dia:today}), rpc('quien_resumen_dia', {p_dia:today})]);
+        body += '<div class="comm"><div><b>'+(sum.total||0)+'</b>jugaron hoy</div><div><b>'+(sum.total ? Math.round(sum.acertaron*100/sum.total) : 0)+'%</b>lo sacó</div><div><b>'+(sum.promedio || '–')+'</b>intentos promedio</div></div>';
+        body += rows.length ? table(rows, r=>r.ok ? r.intentos+'/6' : '✗') : '<p class="empty2">Todavía nadie entró al ranking de hoy. ¡Podés ser el primero!</p>';
+        body += '<p class="hint">Primero los que lo sacaron en menos intentos y, si empatan, el que terminó antes.</p>';
+      }
+    } else {
+      const rows = await rpc('quien_ranking_semana');
+      body += rows.length ? table(rows, r=>'<b>'+r.puntos+'</b> pts <small>· '+r.dias+(r.dias==1?' día':' días')+'</small>') : '<p class="empty2">Todavía no hay resultados esta semana.</p>';
+      body += '<p class="hint">De lunes a domingo: 6 puntos si lo sacás al primer intento, 5 al segundo… y 1 al sexto.</p>';
+    }
+    if(Cuenta && !Cuenta.user) body += '<p class="hint">Para aparecer en el ranking, <button class="linkish" id="rkLogin">entrá con Google</button>.</p>';
+    if(!$('rank').classList.contains('on')) return;
+    box.innerHTML = head+body+foot; wire();
+  }catch(e){
+    box.innerHTML = head+'<p class="empty2">No se pudo cargar el ranking. Revisá la conexión y probá de nuevo.</p>'+foot; wire();
+  }
+}
+function table(rows, right){
+  let h = '<table class="rkt">', last = 0;
+  for(const r of rows){
+    if(r.puesto > last+1 && last>=20) h += '<tr class="sep"><td colspan="3">⋯</td></tr>';
+    h += '<tr'+(r.yo?' class="yo"':'')+'><td>'+r.puesto+'</td><td>'+esc(r.apodo)+(r.yo?' <small>(vos)</small>':'')+'</td><td class="r">'+right(r)+'</td></tr>';
+    last = r.puesto;
+  }
+  return h+'</table>';
+}
+
+// ---------- cuenta: misma racha en todos los dispositivos ----------
+async function syncCuenta(){
+  if(!Cuenta || !Cuenta.user) return;
+  try{
+    await sendPend().catch(()=>{});
+    const r = await rpc('mis_resultados');
+    if(!r || !Array.isArray(r.quien)) return;
+    const s = loadStats(); let cambio = false;
+    for(const x of r.quien){
+      if(s.hist[x.dia]) continue;
+      s.hist[x.dia] = {n:x.intentos, ok:x.ok, sq:x.filas};
+      s.jugadas++; if(x.ok){ s.ganadas++; s.dist[x.intentos-1]++; }
+      cambio = true;
+    }
+    if(!cambio) return;
+    // racha: días seguidos acertados
+    let racha = 0, ult = null;
+    for(const k of Object.keys(s.hist).sort()){
+      const h = s.hist[k];
+      if(h.ok){ racha = ult && addDays(ult,1)===k ? racha+1 : 1; ult = k; s.max = Math.max(s.max, racha); }
+      else racha = 0;
+    }
+    s.racha = racha; s.ult = ult;
+    store.set('quien', s);
+    // si el de hoy ya lo jugaste en otro dispositivo, se muestra terminado
+    const hoy = r.quien.find(x=>x.dia===today);
+    if(hoy && !practica && !G.done){
+      G = {day:today, mid:mysteryOf(today), guesses:hoy.ids.map(String), done:true, won:hoy.ok};
+      save(); render(false);
+    }
+  }catch(e){}
+}
+if(Cuenta){
+  Cuenta.chip($('btnCuenta'));
+  let antes;
+  Cuenta.onChange(()=>{
+    const ahora = Cuenta.user ? Cuenta.user.id+'|'+(Cuenta.apodo||'') : '';
+    if(ahora===antes) return; antes = ahora;
+    rkInline(); syncCuenta().then(rkInline);
+  });
+} else $('btnCuenta').style.display = 'none';
+$('btnRank').onclick = ()=>openRank('dia');
 
 // ---------- hojas ----------
 function openSheet(id){ $(id).classList.add('on'); }
